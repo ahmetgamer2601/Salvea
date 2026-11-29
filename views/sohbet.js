@@ -97,7 +97,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   // gunAnahtar ve seriHesapla artık petmantik.js içinde (dondurma desteğiyle, test edilebilir)
   function gunlerYama(c) { const bk = gunAnahtar(new Date()), onceki = (c.gunler || {})[me.uid] || []; return onceki.includes(bk) ? {} : { ["gunler." + me.uid]: [...onceki.slice(-34), bk] }; }
   function seriChip(n, tehlike) { const s = el("span", "seri-chip" + (tehlike ? " tehlike" : "") + (n >= 30 ? " b3" : n >= 7 ? " b2" : "")); s.innerHTML = alevSvg(n); s.append(String(n)); s.title = n + " günlük seri" + (tehlike ? ". Bugün yazarsan sürer!" : ""); return s; }
-  function petAc(id) { petEkraniAc({ chatId: id, me: { uid: me.uid, ad: String(me.takmaAd || me.ad || "").split(" ")[0] }, getChat: () => chats[id] }); }
+  function petAc(id) { petEkraniAc({ chatId: id, me: { uid: me.uid, rol: me.role, ad: String(me.takmaAd || me.ad || "").split(" ")[0] }, getChat: () => chats[id] }); }
   // Hayvan paneli açılmadan da arada laf atar (başlıktaki küçük hayvanın altında kısa bir balon)
   let cpetSon = 0;
   function cpetTik(zorla) {
