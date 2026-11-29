@@ -3,10 +3,11 @@
 import { petSvg, yumurtaSvg, yildizSvg } from "./pet-cizim.js";
 import { petDurum, HAYVANLAR, SABIT, gunAnahtar, seriHesapla, dondurulabilir, camurAdimim, oySayim, oyAyir, isimTemizle, bakimEkibi, bugunGorevler, hedefler, ogrenciListe, giysiOf, giyilenler, puanBakiye } from "./petmantik.js";
 import { sozSec, dokunTepkisi, eylemSozu } from "./pet-soz.js";
-import { petSec, oyVer, besle, temizle, yeniYumurta, seriDondur } from "./pet.js";
+import { petSec, oyVer, besle, temizle, yeniYumurta, seriDondur, sergiYaz } from "./pet.js";
 import { maskotTur, maskotSec } from "./pet-rehber.js";
 import { miniKafa, alevSvg, dolapSimge } from "./pet-cizim.js";
 import { dolapEkraniAc } from "./pet-dolap.js";
+import { sergiAc } from "./pet-sergi.js";
 import { env } from "./ayar.js";
 
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
@@ -38,7 +39,12 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
   zemin.innerHTML = '<i class="pe-tepe1"></i><i class="pe-tepe2"></i><i class="pe-cim"></i>';
   const dolapB = el("button", "pe-dolap-btn"), rozet = el("span", "pe-rozet"); dolapB.type = "button"; dolapB.setAttribute("aria-label", "Kıyafet dolabı"); dolapB.innerHTML = dolapSimge(); dolapB.append(rozet); dolapB.hidden = true; rozet.hidden = true;
   dolapB.onclick = () => dolapEkraniAc({ chatId, me, getChat });
-  sahne.append(gok, zemin, ust, balon, hayvanKutu, dolapB, yardimB, kapatB); sheet.append(sahne, panel); ov.append(sheet); document.body.append(ov); document.body.classList.add("pe-kilit");
+  const sergiB = el("button", "pe-sergi-btn"); sergiB.type = "button"; sergiB.setAttribute("aria-label", "Hayvan sergisi: okuldaki diğer sınıfların hayvanları");
+  sergiB.innerHTML = '<svg class="pe-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="7" height="7" rx="1.6"/><rect x="13.5" y="4" width="7" height="7" rx="1.6"/><rect x="3.5" y="13" width="7" height="7" rx="1.6"/><path d="M14.5 17.5c1-2 2-2.6 3-2.6s2 .6 3 2.6M16 20.4h4"/></svg>';
+  sergiB.onclick = () => sergiAc({ me, getChat });
+  sahne.append(gok, zemin, ust, balon, hayvanKutu, sergiB, dolapB, yardimB, kapatB);
+  try { sergiYaz(getChat(), me.uid, me.rol).catch(() => {}); } catch (_) {}   // değişmediyse ağa hiç gitmez
+  sheet.append(sahne, panel); ov.append(sheet); document.body.append(ov); document.body.classList.add("pe-kilit");
   requestAnimationFrame(() => ov.classList.add("ac"));
 
   let giysiOnizle = null, giysiT = 0, prevTemiz = null, taslak = null, ekipAcik = false, tur = null, dokunma = 0, mod = null, secim = null, anahtar = "", konusTimer = 0, balonTimer = 0, uykuUyanik = 0, kapali = false, yazilan = "", islemde = false;
@@ -331,7 +337,7 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
     ov.classList.remove("ac"); ov.classList.add("kapan"); setTimeout(() => { ov.remove(); document.body.classList.remove("pe-kilit"); if (onKapat) onKapat(); }, 320);
   }
   const tus = e => {
-    if (document.querySelector(".dl-ov")) return;
+    if (document.querySelector(".dl-ov, .sg-ov")) return;
     if (e.key === "Escape") { if (!document.querySelector(".hr-ov")) kapat(); return; }
     if (e.key !== "Tab" || document.querySelector(".hr-ov")) return;   // odak pencerenin içinde kalsın
     const f = [...ov.querySelectorAll("button:not([disabled]),input,[tabindex]:not([tabindex='-1'])")].filter(x => x.offsetParent !== null); if (!f.length) return;
