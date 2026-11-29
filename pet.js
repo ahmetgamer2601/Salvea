@@ -134,18 +134,19 @@ export const giyOyuSifirla = (c, uid) => updateDoc(ref(c.id), { ["pet.giyOy." + 
 const lsOku = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
 const lsYaz = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
 // Okuma: en fazla 30 dakikada bir sunucuya gider; "yenile" en az 5 dakika arayla. Belge tek, yani her gidiş 1 okuma.
-export async function sergiOku(okulId, zorla = false) {
+export async function sergiOku(okulId, zorla = false) {   // zorla: true (en az 5 dk arayla) | "yeni" (önbelleği atla; kendi yazımımızdan sonra)
   const k = "salvea_sergi_" + okulId, o = lsOku(k), yas = o ? Date.now() - o.ts : Infinity;
-  if (o && yas < (zorla ? SERGI.YENILE_MS : SERGI.OMUR_MS)) return { ts: o.ts, s: o.s || {}, onbellek: true };
+  const omur = zorla === "yeni" ? 0 : zorla ? SERGI.YENILE_MS : (o && Object.keys(o.s || {}).length < 2 ? SERGI.KISA_OMUR_MS : SERGI.OMUR_MS);   // sergi neredeyse boşken boş sonuç uzun saklanmaz
+  if (o && yas < omur) return { ts: o.ts, s: o.s || {}, onbellek: true };
   const sn = await getDoc(doc(db, "sergi", okulId)), s = sn.exists() ? (sn.data().s || {}) : {}, ts = Date.now();
   lsYaz(k, { ts, s }); return { ts, s, onbellek: false };
 }
 // Yazma: yalnızca öğrenci, yalnızca kendi sınıfının anahtarına; özet değişmediyse YAZMAZ (en fazla saatte 1, değişmese de haftada 1)
-export async function sergiYaz(c, uid, rol) {
+export async function sergiYaz(c, uid, rol, zorla = false) {   // zorla: sergide kendi sınıfım yoksa saat sınırını yok say
   if (rol !== "student" || !c || !c.okulId || !ogrenciListe(c).includes(uid)) return false;
   const o = sergiOzet(c, bugun()); if (!o) return false;
   const k = "salvea_sergi_y_" + c.id, son = lsOku(k), imza = sergiImza(o), simdi = Date.now();
-  if (son && ((son.i === imza && simdi - son.t < SERGI.TAZE_MS) || (son.i !== imza && simdi - son.t < SERGI.YAZ_ARA_MS))) return false;
+  if (!zorla && son && ((son.i === imza && simdi - son.t < SERGI.TAZE_MS) || (son.i !== imza && simdi - son.t < SERGI.YAZ_ARA_MS))) return false;
   await setDoc(doc(db, "sergi", c.okulId), { s: { [c.sinifId]: { ...o, ts: simdi } } }, { merge: true });
   lsYaz(k, { i: imza, t: simdi }); return true;
 }
