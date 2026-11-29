@@ -5,6 +5,7 @@ import { petSvg } from "./pet-cizim.js";
 import { petDurum, seriHesapla, gunAnahtar, giyilenler } from "./petmantik.js";
 import { sozSec } from "./pet-soz.js";
 import { petEkraniAc } from "./pet-ekran.js";
+import { sergiYaz } from "./pet.js";
 
 const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
 const rastgele = (a, b) => a + Math.random() * (b - a);
@@ -31,7 +32,7 @@ export function yoldasBaslat(me) {
   }
   function ciz() {
     if (!dur || !dur.var || dur.mod !== "yasiyor") return; const giy = Object.values(giyilenler(chat, gunAnahtar(new Date()))).map(x => x.id), kirli = !!(dur.camur && dur.camur.var && !dur.camur.adimA), uyku = gece(), k = [chat.id, dur.tur.id, dur.evre, dur.ruh, uyku ? 1 : 0, kirli ? 1 : 0, giy.join(",")].join("|");
-    if (k === anahtar) return; anahtar = k; hayvan.innerHTML = petSvg({ tur: dur.tur.id, evre: Math.max(1, dur.evre), ruh: dur.ruh, uyku, kirli, giysi: giy, kimlik: "py" }); hayvan.setAttribute("aria-label", (dur.ad || "Sınıf hayvanı") + " ile oyna");
+    if (k === anahtar) return; anahtar = k; sergiYaz(chat, me.uid, me.role).catch(() => {}); hayvan.innerHTML = petSvg({ tur: dur.tur.id, evre: Math.max(1, dur.evre), ruh: dur.ruh, uyku, kirli, giysi: giy, kimlik: "py" }); hayvan.setAttribute("aria-label", (dur.ad || "Sınıf hayvanı") + " ile oyna");
   }
 
   /* ---------- hareket ---------- */
@@ -92,7 +93,7 @@ export function yoldasBaslat(me) {
   }
 
   /* ---------- etkileşim ---------- */
-  function acPencere() { if (!chat) return; petEkraniAc({ chatId: chat.id, me: { uid: me.uid, ad: String(me.takmaAd || me.ad || "").split(" ")[0] }, getChat: () => sohbetler[chat.id] }); }
+  function acPencere() { if (!chat) return; petEkraniAc({ chatId: chat.id, me: { uid: me.uid, rol: me.role, ad: String(me.takmaAd || me.ad || "").split(" ")[0] }, getChat: () => sohbetler[chat.id] }); }
   function kac() {
     if (mod !== "durur") return; const sag = x < innerWidth / 2, hx = sag ? max() : min();   // en uzak köşeye
     hayvan.classList.add("saklan"); git(hx, 520, "kac").then(() => { hayvan.classList.remove("saklan"); });
