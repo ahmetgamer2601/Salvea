@@ -3,7 +3,7 @@
 import { db } from "./firebase.js";
 import { doc, runTransaction, updateDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { env, envYama } from "./ayar.js";
-import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim } from "./petmantik.js";
+import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim, KATALOG_ID, alimDurumu, giyOyAyir, giyOyYaz } from "./petmantik.js";
 
 const ref = id => doc(db, "sohbetler", id);
 const bugun = () => gunAnahtar(new Date());
@@ -23,6 +23,7 @@ export async function petBakim(c) {
   if (!p) return petKur(c.id);
   if (!p.tur && !p.olum && p.secimSon && now > p.secimSon + 3000) return petOtoSec(c.id);
   if (p.tur && !p.olum && (p.sonGun || "") < gunEkle(bugun(), -1)) return gunuKapatIsle(c.id);
+  if (p.tur && !p.olum && alimDurumu(c).alinacak) return dolapAl(c.id);   // oy yetti, yıldız yetti: sınıf adına al
   return null;
 }
 export const petKur = id => islem(id, c => c.tur !== "sinif" || c.pet ? null : { pet: yeniPet(Date.now(), 1) });
@@ -30,7 +31,7 @@ export const petKur = id => islem(id, c => c.tur !== "sinif" || c.pet ? null : {
 export const petOtoSec = id => islem(id, c => { const p = c.pet; if (!p || p.tur || p.olum || Date.now() <= (p.secimSon || 0) + 3000) return null; const k = oyKarari(c); return { "pet.tur": k.tur, "pet.ad": isimTemizle(k.ad), "pet.secildi": Date.now(), "pet.sonGun": bugun() }; });
 export const gunuKapatIsle = id => islem(id, c => { const p = c.pet; if (!p) return null; const r = gunuKapat(p, bugun(), gerekSayisi(ogrenciListe(c).length), c, Date.now()); return r ? r.yama : null; });
 // Hayvan yıldıza dönünce sınıf yeni bir yumurta alır (yeni seri, yeni hayvan)
-export const yeniYumurta = id => islem(id, c => c.pet && c.pet.olum ? { pet: yeniPet(Date.now(), (c.pet.seriNo || 1) + 1) } : null);
+export const yeniYumurta = id => islem(id, c => c.pet && c.pet.olum ? { pet: yeniPet(Date.now(), (c.pet.seriNo || 1) + 1, { puan: c.pet.puan, harc: c.pet.harc, dolap: c.pet.dolap }) } : null);   // yıldız ve dolap sınıfta kalır
 
 // İlk seçim (3 gün içinde) ve tek seferlik değiştirme (mama ister)
 export async function petSec(id, tur, ad, uid, degistir = false) {
@@ -103,3 +104,28 @@ export async function kesfetOdulu(uid) {
   const bk = bugun(); if (env().kd === bk) return false;
   await envYama(uid, { mama: SABIT.KESFET_MAMA }, { kd: bk }); return true;
 }
+
+/* ---------- dolap: oyla alım, oyla giydirme (sınıfın ortak yıldızı) ---------- */
+// Alım oyu: yalnızca kendi anahtarına yazılır, istediğin kadar değiştirebilirsin
+export async function alOyVer(c, uid, id) {   // id = null: oyunu geri al
+  const p = c.pet; if (!p || !p.tur || p.olum) throw new Error("Şu an alışveriş yapılamaz.");
+  if (id !== null) { if (!KATALOG_ID[id]) throw new Error("Bilinmeyen kıyafet."); if ((p.dolap || []).includes(id)) throw new Error("Bu kıyafet zaten dolapta."); }
+  const yeni = id === null ? "" : id; if ((((p.alOy || {})[uid]) || "") === yeni) return { ayni: true };
+  await updateDoc(ref(c.id), { ["pet.alOy." + uid]: yeni }); return { ok: true };
+}
+// Oy yarıya ulaştı ve yıldız yetiyorsa alır. İşlem içinde olduğu için iki kişi aynı anda bassa da bir kez harcanır.
+export const dolapAl = id => islem(id, c => {
+  const p = c.pet; if (!p || !p.tur || p.olum) return null;
+  const a = alimDurumu(c); if (!a.alinacak) return null;
+  return { "pet.dolap": [...(p.dolap || []), a.alinacak.id], "pet.harc": (p.harc || 0) + a.alinacak.fiyat };
+});
+// Giydirme oyu: secim = { bas: "hasir", yuz: "-" } (tire: çıkar). Yalnızca dolaptaki parçalar; kendi oyuna birleşir
+export async function giyOyVer(c, uid, secim) {
+  const p = c.pet; if (!p || !p.tur || p.olum) throw new Error("Şu an giydirilemez.");
+  const sahip = p.dolap || [], b = giyOyAyir((p.giyOy || {})[uid]);   // değer null ise o yuvadaki oyun geri alınır
+  Object.entries(secim || {}).forEach(([s, id]) => { if (id === null) delete b[s]; else if (id === "-" || sahip.includes(id)) Object.assign(b, giyOyAyir(giyOyYaz({ [s]: id }))); });
+  const yeni = giyOyYaz(b);
+  if (((p.giyOy || {})[uid] || "") === yeni) return { ayni: true };
+  await updateDoc(ref(c.id), { ["pet.giyOy." + uid]: yeni }); return { ok: true };
+}
+export const giyOyuSifirla = (c, uid) => updateDoc(ref(c.id), { ["pet.giyOy." + uid]: "" });   // varsayılana dön (kendi oyunu geri çek)
