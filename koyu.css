@@ -259,9 +259,28 @@ html[data-tema="koyu"] .pe-fikir small{color:#b6d0bb}
 html[data-tema="koyu"] .pe-fikir p{color:#d9e8dc}
 html[data-tema="koyu"] .pe-kazan{color:#bccbc2}
 html[data-tema="koyu"] .pe-sira-not{background:#3f361b;color:#e8dcc2}
-html[data-tema="koyu"] .pe-dolap-b small{color:#b1c2b8}
-html[data-tema="koyu"] .pe-dolap-c small{color:#b1c2b8}
-html[data-tema="koyu"] .pe-dolap-c.ustunde{background:#1d3421}
+html[data-tema="koyu"] .pe-dolap-btn{background:rgba(27,38,34,.9);color:#dde9e3}
+html[data-tema="koyu"] .pe-rozet{background:#6d5d2f;color:#f3eddf}
+html[data-tema="koyu"] .dl-yildiz{background:#3d351a;color:#ebe2ca}
+html[data-tema="koyu"] .dl-yildiz .dl-i{color:#dacb9e}
+html[data-tema="koyu"] .dl-sahne{background:linear-gradient(180deg,#1d3421,#3a2e19 78%)}
+html[data-tema="koyu"] .dl-dekor{color:#a9c7b0}
+html[data-tema="koyu"] .dl-etiket{background:rgba(27,38,34,.92);color:#dde9e3}
+html[data-tema="koyu"] .dl-tab small{color:#b1c2b8}
+html[data-tema="koyu"] .dl-mini{background:#3b301b}
+html[data-tema="koyu"] .dl-kart.sahip{border-color:#3a5640}
+html[data-tema="koyu"] .dl-kart.giyili{background:#1d3421}
+html[data-tema="koyu"] .dl-kart small{color:#b1c2b8}
+html[data-tema="koyu"] .dl-kart .dl-durum{color:#b3d9bd}
+html[data-tema="koyu"] .dl-fiyat .dl-y{color:#dacb9e}
+html[data-tema="koyu"] .dl-fiyat span{color:#ebe2ca}
+html[data-tema="koyu"] .dl-link{color:#bed3c4}
+html[data-tema="koyu"] .dl-bilgi,html[data-tema="koyu"] .dl-bos{color:#b1c2b8}
+html[data-tema="koyu"] .dl-ipucu,html[data-tema="koyu"] .dl-not{color:#b1c2b8}
+html[data-tema="koyu"] .dl-a-ad small{color:#b1c2b8}
+html[data-tema="koyu"] .dl-btn.ikincil[aria-pressed="true"]{background:#242c24}
+html[data-tema="koyu"] .dl-oy i{background:linear-gradient(90deg,#35633f,#3f8f55)}
+html[data-tema="koyu"] .dl-oy-s{color:#bccbc2}
 
 /* ---- elle eklenen düzeltmeler ---- */
 html[data-tema="koyu"] body{background-color:var(--cream);background-image:none}
