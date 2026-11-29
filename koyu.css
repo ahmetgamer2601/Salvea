@@ -288,6 +288,7 @@ html[data-tema="koyu"] .sg-kart small{color:#b1c2b8}
 html[data-tema="koyu"] .sg-ben{color:#bce3c8;background:#1e3924}
 html[data-tema="koyu"] .sg-bos,html[data-tema="koyu"] .sg-not{color:#b1c2b8}
 html[data-tema="koyu"] .pe-sergi-btn{background:rgba(27,38,34,.9);color:#dde9e3}
+html[data-tema="koyu"] .sg-uyari{background:#361a17;color:#e3b9b4}
 
 /* ---- elle eklenen düzeltmeler ---- */
 html[data-tema="koyu"] body{background-color:var(--cream);background-image:none}
