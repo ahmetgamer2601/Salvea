@@ -281,6 +281,13 @@ html[data-tema="koyu"] .dl-a-ad small{color:#b1c2b8}
 html[data-tema="koyu"] .dl-btn.ikincil[aria-pressed="true"]{background:#242c24}
 html[data-tema="koyu"] .dl-oy i{background:linear-gradient(90deg,#35633f,#3f8f55)}
 html[data-tema="koyu"] .dl-oy-s{color:#bccbc2}
+html[data-tema="koyu"] .sg-giris{color:#bccbc2}
+html[data-tema="koyu"] .sg-grup h3{color:#bed3c4}
+html[data-tema="koyu"] .sg-kart{background:linear-gradient(180deg,#1c321e,#392e18)}
+html[data-tema="koyu"] .sg-kart small{color:#b1c2b8}
+html[data-tema="koyu"] .sg-ben{color:#bce3c8;background:#1e3924}
+html[data-tema="koyu"] .sg-bos,html[data-tema="koyu"] .sg-not{color:#b1c2b8}
+html[data-tema="koyu"] .pe-sergi-btn{background:rgba(27,38,34,.9);color:#dde9e3}
 
 /* ---- elle eklenen düzeltmeler ---- */
 html[data-tema="koyu"] body{background-color:var(--cream);background-image:none}
