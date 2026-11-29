@@ -1,7 +1,7 @@
 // Sınıf evcil hayvanı ve sohbet serisi: SAF mantık. Hiçbir dış bağımlılığı yok (tarayıcıda da node'da da çalışır, test edilebilir).
 // Durum, sınıf sohbet belgesindeki `pet` alanında durur; zaten dinlenen belge olduğu için ek okuma doğurmaz.
 
-export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1 };
+export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1, GUN_YILDIZ: 1, HAFTA_YILDIZ: 3 };
 
 export const HAYVANLAR = [
   { id: "civciv", ad: "Civciv", renk: "#f5c542", ozellik: "Meraklı ve pofuduk", isimler: ["Pofuduk", "Limon", "Mısır", "Cıvıl", "Sarı"] },
@@ -31,6 +31,64 @@ export const GIYSILER = {
 };
 export const giysiOf = (c, evre) => { const l = GIYSILER[evre]; return l ? l[hash((c.id || "") + ":giysi:" + evre + ":" + ((c.pet && c.pet.seriNo) || 1)) % l.length] : null; };
 export const giysiGecmisi = (c, evre) => [1, 2, 3, 4].filter(e => e <= evre).map(e => ({ evre: e, ...giysiOf(c, e) }));
+
+/* ---------- dolap: sınıfın ORTAK yıldızıyla alınan kıyafetler ----------
+   Yıldız kazanma: her başarılı bakım günü 1, bir haftanın (Pzt-Cum) sonunda "herkes katıldı" ise +3 (gunuKapat içinde).
+   Harcama sınıf adına: kim ne almak istiyorsa oy verir (`pet.alOy`), oy sayısı sınıfın yarısına ulaşınca ve yıldız yetince alınır.
+   Giydirme de oylamayla: her kişi her yuva için bir oy verir (`pet.giyOy`), en çok oy alan giyilir (eşitlikte gün+sınıfa göre sabit, "ilk davranan" yok).
+   Evre kıyafetleri (GIYSILER) ücretsiz ve kendiliğinden gelir; dolaptaki bir kıyafet aynı yuvadaki evre kıyafetinin yerine geçer. */
+export const SLOTLAR = [{ id: "bas", ad: "Baş" }, { id: "yuz", ad: "Yüz" }, { id: "boyun", ad: "Boyun" }, { id: "govde", ad: "Gövde" }];
+export const KATALOG = [
+  { id: "hasir", ad: "hasır şapka", slot: "bas", fiyat: 3 }, { id: "kask", ad: "bisiklet kaskı", slot: "bas", fiyat: 3 }, { id: "asci", ad: "aşçı şapkası", slot: "bas", fiyat: 4 },
+  { id: "cicektac", ad: "çiçek tacı", slot: "bas", fiyat: 5 }, { id: "korsan", ad: "korsan şapkası", slot: "bas", fiyat: 6 }, { id: "buyucu", ad: "büyücü şapkası", slot: "bas", fiyat: 6 },
+  { id: "kalingozluk", ad: "kalın çerçeveli gözlük", slot: "yuz", fiyat: 3 }, { id: "biyik", ad: "kıvrık bıyık", slot: "yuz", fiyat: 4 }, { id: "maske", ad: "kahraman maskesi", slot: "yuz", fiyat: 5 },
+  { id: "snorkel", ad: "dalış gözlüğü", slot: "yuz", fiyat: 5 }, { id: "yildizgoz", ad: "yıldız gözlük", slot: "yuz", fiyat: 6 },
+  { id: "kravat", ad: "çizgili kravat", slot: "boyun", fiyat: 3 }, { id: "bandana", ad: "bandana", slot: "boyun", fiyat: 3 }, { id: "kolye", ad: "yıldız kolye", slot: "boyun", fiyat: 4 },
+  { id: "fular", ad: "ipek fular", slot: "boyun", fiyat: 4 }, { id: "cicekcelenk", ad: "çiçek çelengi", slot: "boyun", fiyat: 5 },
+  { id: "canta", ad: "sırt çantası", slot: "govde", fiyat: 4 }, { id: "forma", ad: "sınıf forması", slot: "govde", fiyat: 5 }, { id: "kazak", ad: "kalın kazak", slot: "govde", fiyat: 5 },
+  { id: "yagmurluk", ad: "sarı yağmurluk", slot: "govde", fiyat: 6 }, { id: "kanat", ad: "melek kanadı", slot: "govde", fiyat: 8 },
+];
+export const KATALOG_ID = Object.fromEntries(KATALOG.map(k => [k.id, k]));
+const SLOT_ID = SLOTLAR.map(s => s.id);
+const EVRE_SLOT = { bere: "bas", onluk: "govde", fiyonk: "boyun", atki: "boyun", kasket: "bas", gozluk: "yuz", pelerin: "govde", gunes: "yuz", kulaklik: "bas", tac: "bas", papyon: "boyun", madalya: "govde" };
+export const giysiSlot = id => (KATALOG_ID[id] || {}).slot || EVRE_SLOT[id] || null;
+export const puanBakiye = p => Math.max(0, ((p && p.puan) || 0) - ((p && p.harc) || 0));
+// Giydirme oyu: "bas:hasir,yuz:-" (tire = bu yuvada hiçbir şey olmasın). Geçersiz parçalar yok sayılır.
+export function giyOyAyir(s) {
+  const o = {}; String(s || "").split(",").forEach(x => { const [k, v] = x.split(":"); if (SLOT_ID.includes(k) && (v === "-" || (KATALOG_ID[v] && KATALOG_ID[v].slot === k))) o[k] = v; });
+  return o;
+}
+export const giyOyYaz = o => SLOT_ID.filter(k => o && o[k]).map(k => k + ":" + o[k]).join(",");
+const ogrOylar = (c, alan) => { const ogr = new Set(ogrenciListe(c)), oy = (c.pet || {})[alan] || {}; return Object.keys(oy).filter(u => ogr.has(u)).map(u => [u, oy[u]]); };
+// Şu an hayvanın üstündekiler: { yuva: {id, ad, kaynak:"evre"|"dolap"} }
+export function giyilenler(c, gun) {
+  const p = c.pet || {}, sahip = new Set(p.dolap || []), out = {}, g = giysiOf(c, evreOf(p.gelisim));
+  if (g && giysiSlot(g.id)) out[giysiSlot(g.id)] = { id: g.id, ad: g.ad, kaynak: "evre" };
+  const oylar = ogrOylar(c, "giyOy").map(([, v]) => giyOyAyir(v));
+  SLOT_ID.forEach(s => {
+    const say = {}; oylar.forEach(o => { const k = o[s]; if (k && (k === "-" || sahip.has(k))) say[k] = (say[k] || 0) + 1; });
+    const ids = Object.keys(say).sort(); if (!ids.length) return;
+    const en = Math.max(...ids.map(i => say[i])), adaylar = ids.filter(i => say[i] === en), kazan = adaylar[hash((c.id || "") + ":giy:" + gun + ":" + s) % adaylar.length];
+    if (kazan === "-") delete out[s]; else out[s] = { id: kazan, ad: KATALOG_ID[kazan].ad, kaynak: "dolap" };
+  });
+  return out;
+}
+// Alım: en çok oy alan, oyu sınıfın yarısına ulaşmış ve yıldızı yeten parça (eşitlikte sınıfa göre sabit sıra). Kimse tek başına harcayamaz.
+export function alimDurumu(c) {
+  const p = c.pet || {}, sahip = new Set(p.dolap || []), say = {}, gerek = gerekSayisi(ogrenciListe(c).length), bakiye = puanBakiye(p);
+  ogrOylar(c, "alOy").forEach(([, id]) => { if (KATALOG_ID[id] && !sahip.has(id)) say[id] = (say[id] || 0) + 1; });
+  const sira = Object.keys(say).sort((a, b) => say[b] - say[a] || hash((c.id || "") + ":al:" + (p.harc || 0) + ":" + a) - hash((c.id || "") + ":al:" + (p.harc || 0) + ":" + b));
+  const id = sira.find(i => say[i] >= gerek && KATALOG_ID[i].fiyat <= bakiye) || null;
+  return { say, gerek, bakiye, alinacak: id ? { ...KATALOG_ID[id], oy: say[id] } : null };
+}
+// Dolap ekranının tek kaynağı
+export function dolapDurum(c, uid, gun) {
+  const p = c.pet || {}, sahip = new Set(p.dolap || []), a = alimDurumu(c), giy = giyilenler(c, gun), benim = giyOyAyir((p.giyOy || {})[uid]), benAl = (p.alOy || {})[uid] || null;
+  return {
+    puan: p.puan || 0, harc: p.harc || 0, bakiye: a.bakiye, gerek: a.gerek, alinacak: a.alinacak, giyilen: giy, benimGiyOy: benim,
+    urunler: KATALOG.map(k => ({ ...k, sahip: sahip.has(k.id), oy: a.say[k.id] || 0, benimOy: benAl === k.id, giyili: !!giy[k.slot] && giy[k.slot].id === k.id, yetiyor: k.fiyat <= a.bakiye })),
+  };
+}
 
 /* ---------- iyilik görevleri (yan görevler): iletişim, empati, yardım, takım. Dürüstlük esaslı; sınıfça konuşmayı ve yardımlaşmayı artırır ---------- */
 export const YAN_GOREVLER = [
@@ -104,7 +162,7 @@ export function dondurulabilir(c, gun, simdi = new Date()) {
 }
 
 /* ---------- hayvan durumu ---------- */
-export const yeniPet = (now, seriNo = 1) => ({ seriNo, dogum: now, secimSon: now + SABIT.SECIM_GUN * 864e5, degisti: false, gelisim: 0, ac: 0, bes: {}, cam: {}, dondur: [], sonGun: gunAnahtar(new Date(now)) });
+export const yeniPet = (now, seriNo = 1, miras = null) => ({ seriNo, dogum: now, secimSon: now + SABIT.SECIM_GUN * 864e5, degisti: false, gelisim: 0, ac: 0, bes: {}, cam: {}, dondur: [], sonGun: gunAnahtar(new Date(now)), ...(miras ? { puan: miras.puan || 0, harc: miras.harc || 0, dolap: miras.dolap || [] } : {}) });
 export const evreOf = g => { let i = 0; EVRELER.forEach((e, k) => { if ((g || 0) >= e.min) i = k; }); return i; };
 export function otoSecim(c) {
   const p = c.pet || {}, h = hash(c.id + ":" + (p.seriNo || 1)), tur = HAYVANLAR[h % HAYVANLAR.length];
@@ -174,16 +232,23 @@ export function bakimEkibi(c, simdi = new Date()) {
     return { uid: u, ad: (c.uyeAd || {})[u] || "Öğrenci", mama: l.includes(bk + "m"), su: l.includes(bk + "s"), hafta: l.filter(x => son7.has(x.slice(0, 10))).length, sira: sira.has(u), temiz: adim, temizYapti: !!(adim === "a" ? cm.adimA : adim === "b" ? cm.adimB : false), oy: oy[u] ? oyAyir(oy[u]).tur : null };
   }).sort((x, y) => ((y.sira || y.temiz) ? 1 : 0) - ((x.sira || x.temiz) ? 1 : 0) || x.ad.localeCompare(y.ad, "tr"));
 }
+// Haftalık "herkes katıldı": Cuma günü başarılıysa ve o haftanın (Pzt-Cum) günlerinde her öğrenci en az bir kez mama ya da su verdiyse true
+function haftaTamam(pet, c, d) {
+  if (tarih(d).getDay() !== 5) return false;
+  const ogr = ogrenciListe(c); if (!ogr.length) return false;
+  const gunler = [0, 1, 2, 3, 4].map(i => gunEkle(d, -i)), bes = (pet && pet.bes) || {};
+  return ogr.every(u => (bes[u] || []).some(x => gunler.includes(String(x).slice(0, 10))));
+}
 // Gün kapanışı: geçmiş okul günlerini değerlendirir. Yeterince beslendiyse gelişir, değilse acıkır; 3 okul günü aç kalırsa yıldıza döner.
 // Hafta sonu bakım gerekmez (ne gelişir ne acıkır). Döndürülen `yama`, updateDoc için noktalı alan yollarıdır.
 export function gunuKapat(pet, bugun, gerek, c, now = Date.now()) {
   if (!pet || !pet.tur || pet.olum) return null;
   const son = pet.sonGun || bugun, dun = gunEkle(bugun, -1); if (son >= dun) return null;
-  let gel = pet.gelisim || 0, ac = pet.ac || 0, olum = null, d = gunEkle(son, 1), say = 0;
+  let gel = pet.gelisim || 0, ac = pet.ac || 0, olum = null, d = gunEkle(son, 1), say = 0, yil = 0;
   while (d <= dun && say++ < 14) {
     if (!haftaSonu(tarih(d))) {
       const s = besSayim(c, d);
-      if (s.mama >= gerek && s.su >= gerek) { gel++; ac = 0; } else { ac++; if (ac >= SABIT.ACLIK_OLUM) { olum = now; break; } }
+      if (s.mama >= gerek && s.su >= gerek) { gel++; ac = 0; yil += SABIT.GUN_YILDIZ + (haftaTamam(pet, c, d) ? SABIT.HAFTA_YILDIZ : 0); } else { ac++; if (ac >= SABIT.ACLIK_OLUM) { olum = now; break; } }
     }
     d = gunEkle(d, 1);
   }
@@ -191,7 +256,8 @@ export function gunuKapat(pet, bugun, gerek, c, now = Date.now()) {
   if (gel !== (pet.gelisim || 0)) yama["pet.gelisim"] = gel;
   if (ac !== (pet.ac || 0)) yama["pet.ac"] = ac;
   if (olum) yama["pet.olum"] = olum;
-  return { yama, gelisim: gel, ac, olum };
+  if (yil) yama["pet.puan"] = (pet.puan || 0) + yil;
+  return { yama, gelisim: gel, ac, olum, yildiz: yil };
 }
 // Arayüzün tek kaynağı: her şeyi hesaplanmış verir
 export function petDurum(c, simdi = new Date()) {
