@@ -278,3 +278,32 @@ export function petDurum(c, simdi = new Date()) {
     gerek, bugun, doymus, hs, sira: siraListesi(c, bk), camur: cam, dondur: dondurHakki(c, simdi),
   };
 }
+
+/* ---------- hayvan sergisi: okuldaki sınıf hayvanlarının küçük özeti (okul başına TEK belge, sıralama ve puan yok) ---------- */
+export const SERGI = { OMUR_MS: 30 * 60 * 1000, YENILE_MS: 5 * 60 * 1000, YAZ_ARA_MS: 60 * 60 * 1000, TAZE_MS: 7 * 864e5 };
+export const evreAdi = e => (EVRELER[Math.max(0, Math.min(EVRELER.length - 1, e | 0))] || {}).ad || "";
+const GIYSI_TUM = new Set([...KATALOG.map(k => k.id), ...Object.values(GIYSILER).flat().map(g => g.id)]);
+// Sınıfın özeti (yalnızca yaşayan hayvan): { ad: "9-A", tur, hy: hayvanın adı, evre 0-4, giy: [kıyafet kimlikleri] }
+export function sergiOzet(c, gun) {
+  const d = petDurum(c); if (!d.var || d.mod !== "yasiyor" || !d.tur) return null;
+  const sid = String(c.sinifId || ""), i = sid.indexOf("_"), ad = (i >= 0 ? sid.slice(i + 1) : sid).slice(0, 24); if (!ad) return null;
+  return { ad, tur: d.tur.id, hy: String(d.ad || "").slice(0, 20), evre: d.evre, giy: d.evre >= 1 ? Object.values(giyilenler(c, gun)).map(g => g.id).slice(0, 4) : [] };
+}
+export const sergiImza = o => o ? [o.ad, o.tur, o.hy, o.evre, (o.giy || []).join(",")].join("|") : "";
+// Belgeden gelen ham veriyi güvenli listeye çevirir (bilinmeyen tür/evre/kıyafet atılır)
+export function sergiListe(s, benId) {
+  const out = [];
+  Object.entries(s || {}).forEach(([id, o]) => {
+    if (!o || typeof o !== "object") return;
+    const ev = o.evre, ad = String(o.ad || "").slice(0, 24);
+    if (!HAYVANLAR.some(h => h.id === o.tur) || !Number.isInteger(ev) || ev < 0 || ev > 4 || !ad) return;
+    out.push({ id, ad, tur: o.tur, hy: String(o.hy || "").slice(0, 20), evre: ev, giy: Array.isArray(o.giy) ? o.giy.filter(g => GIYSI_TUM.has(g)).slice(0, 4) : [], ben: id === benId, seviye: ad.split("-")[0] });
+  });
+  return out;
+}
+// Seviyeye göre gruplar; sıra yalnızca sayı/ad sırası (başarıya göre değil)
+export function sergiGrupla(liste) {
+  const g = {}; liste.forEach(x => { (g[x.seviye] = g[x.seviye] || []).push(x); });
+  const sayi = v => (/^\d+$/.test(v) ? +v : 1e6);
+  return Object.keys(g).sort((a, b) => sayi(a) - sayi(b) || a.localeCompare(b, "tr")).map(sv => ({ seviye: sv, sinifler: g[sv].sort((a, b) => a.ad.localeCompare(b.ad, "tr", { numeric: true })) }));
+}
