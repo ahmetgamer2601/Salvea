@@ -280,7 +280,7 @@ export function petDurum(c, simdi = new Date()) {
 }
 
 /* ---------- hayvan sergisi: okuldaki sınıf hayvanlarının küçük özeti (okul başına TEK belge, sıralama ve puan yok) ---------- */
-export const SERGI = { OMUR_MS: 30 * 60 * 1000, YENILE_MS: 5 * 60 * 1000, YAZ_ARA_MS: 60 * 60 * 1000, TAZE_MS: 7 * 864e5 };
+export const SERGI = { OMUR_MS: 30 * 60 * 1000, KISA_OMUR_MS: 2 * 60 * 1000, YENILE_MS: 5 * 60 * 1000, YAZ_ARA_MS: 60 * 60 * 1000, TAZE_MS: 7 * 864e5 };
 export const evreAdi = e => (EVRELER[Math.max(0, Math.min(EVRELER.length - 1, e | 0))] || {}).ad || "";
 const GIYSI_TUM = new Set([...KATALOG.map(k => k.id), ...Object.values(GIYSILER).flat().map(g => g.id)]);
 // Sınıfın özeti (yalnızca yaşayan hayvan): { ad: "9-A", tur, hy: hayvanın adı, evre 0-4, giy: [kıyafet kimlikleri] }
