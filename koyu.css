@@ -289,6 +289,22 @@ html[data-tema="koyu"] .sg-ben{color:#bce3c8;background:#1e3924}
 html[data-tema="koyu"] .sg-bos,html[data-tema="koyu"] .sg-not{color:#b1c2b8}
 html[data-tema="koyu"] .pe-sergi-btn{background:rgba(27,38,34,.9);color:#dde9e3}
 html[data-tema="koyu"] .sg-uyari{background:#361a17;color:#e3b9b4}
+html[data-tema="koyu"] .kc-chip{background:#3b3019;color:#ebe0ca}
+html[data-tema="koyu"] .kc-iz{background:linear-gradient(180deg,#1c321e,#392e18)}
+html[data-tema="koyu"] .kac-pati.bulundu ellipse{fill:#d8bb97;stroke:#e1c9af}
+html[data-tema="koyu"] .kc-kat{color:#bed3c4}
+html[data-tema="koyu"] .kc-sec.on{background:#1d3421}
+html[data-tema="koyu"] .kc-harf{background:#252f27;color:#cfe0d4}
+html[data-tema="koyu"] .kc-yazi,html[data-tema="koyu"] .kc-not,html[data-tema="koyu"] .kc-bos{color:#c1cec6}
+html[data-tema="koyu"] .kc-not{color:#afc0b6}
+html[data-tema="koyu"] .kc-sonuc.dogru .kc-baslik{color:#b6e3c2}
+html[data-tema="koyu"] .kc-sonuc.yanlis .kc-baslik{color:#e6d5bc}
+html[data-tema="koyu"] .pe-kac{background:linear-gradient(180deg,#392f19,#41341c);border:1.5px solid #665537;color:#efe6d5}
+html[data-tema="koyu"] .pe-kac-ust small{color:#e6d5bc}
+html[data-tema="koyu"] .pe-kac-say{color:#e6d5bc}
+html[data-tema="koyu"] .pe-macera small{color:#bed3c4}
+html[data-tema="koyu"] .pe-macera .pe-macera-not{color:#e6d5bc}
+html[data-tema="koyu"] .cpet.kayip{background:rgba(67,52,29,0.75)}
 
 /* ---- elle eklenen düzeltmeler ---- */
 html[data-tema="koyu"] body{background-color:var(--cream);background-image:none}
