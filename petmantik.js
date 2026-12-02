@@ -2,7 +2,7 @@ import { SORULAR } from "./sorular.js";
 // Sınıf evcil hayvanı ve sohbet serisi: SAF mantık. Hiçbir dış bağımlılığı yok (tarayıcıda da node'da da çalışır, test edilebilir).
 // Durum, sınıf sohbet belgesindeki `pet` alanında durur; zaten dinlenen belge olduğu için ek okuma doğurmaz.
 
-export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1, GUN_YILDIZ: 1, HAFTA_YILDIZ: 3, KAC_ADIM: 5, KAC_SURE_GUN: 2, KAC_CEZA_MAMA: 1, KAC_ACIK: false /* quiz ekranı bitince true yapılır; kapalıyken hiçbir sınıfta kaçış başlamaz */ };
+export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1, GUN_YILDIZ: 1, HAFTA_YILDIZ: 3, KAC_ADIM: 5, KAC_SURE_GUN: 2, KAC_CEZA_MAMA: 1, KAC_ACIK: true /* özellik anahtarı: false yapılırsa hiçbir sınıfta yeni kaçış başlamaz (süren aramalar normal biter) */ };
 
 export const HAYVANLAR = [
   { id: "civciv", ad: "Civciv", renk: "#f5c542", ozellik: "Meraklı ve pofuduk", isimler: ["Pofuduk", "Limon", "Mısır", "Cıvıl", "Sarı"] },
