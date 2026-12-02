@@ -1,7 +1,8 @@
+import { SORULAR } from "./sorular.js";
 // Sınıf evcil hayvanı ve sohbet serisi: SAF mantık. Hiçbir dış bağımlılığı yok (tarayıcıda da node'da da çalışır, test edilebilir).
 // Durum, sınıf sohbet belgesindeki `pet` alanında durur; zaten dinlenen belge olduğu için ek okuma doğurmaz.
 
-export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1, GUN_YILDIZ: 1, HAFTA_YILDIZ: 3 };
+export const SABIT = { GOREV_MAMA: 3, KESFET_MAMA: 1, SIRA_SAATI: 12, YAN_GOREV_SAYI: 3, SECIM_GUN: 3, ACLIK_OLUM: 3, DEGISTIR_MAMA: 5, DONDUR_AYLIK: 2, GUNLUK_ODUL_SU: 1, TEMIZLE_ODUL_MAMA: 1, GUN_YILDIZ: 1, HAFTA_YILDIZ: 3, KAC_ADIM: 5, KAC_SURE_GUN: 2, KAC_CEZA_MAMA: 1, KAC_ACIK: false /* quiz ekranı bitince true yapılır; kapalıyken hiçbir sınıfta kaçış başlamaz */ };
 
 export const HAYVANLAR = [
   { id: "civciv", ad: "Civciv", renk: "#f5c542", ozellik: "Meraklı ve pofuduk", isimler: ["Pofuduk", "Limon", "Mısır", "Cıvıl", "Sarı"] },
@@ -246,7 +247,7 @@ export function gunuKapat(pet, bugun, gerek, c, now = Date.now()) {
   const son = pet.sonGun || bugun, dun = gunEkle(bugun, -1); if (son >= dun) return null;
   let gel = pet.gelisim || 0, ac = pet.ac || 0, olum = null, d = gunEkle(son, 1), say = 0, yil = 0;
   while (d <= dun && say++ < 14) {
-    if (!haftaSonu(tarih(d))) {
+    if (!haftaSonu(tarih(d)) && !kayipGunu(pet, d)) {   // hayvan kayıpken (kaçmışken) o gün ne gelişir ne acıkır
       const s = besSayim(c, d);
       if (s.mama >= gerek && s.su >= gerek) { gel++; ac = 0; yil += SABIT.GUN_YILDIZ + (haftaTamam(pet, c, d) ? SABIT.HAFTA_YILDIZ : 0); } else { ac++; if (ac >= SABIT.ACLIK_OLUM) { olum = now; break; } }
     }
@@ -275,7 +276,7 @@ export function petDurum(c, simdi = new Date()) {
     ac: p.ac || 0, olmeyeKalan: Math.max(0, SABIT.ACLIK_OLUM - (p.ac || 0)),
     secimKalanMs: !p.tur && !p.olum ? Math.max(0, (p.secimSon || 0) - ms) : 0, secimBitti: !p.tur && !p.olum && ms > (p.secimSon || 0),
     degistirilebilir: !!p.tur && !p.olum && !p.degisti, oyDurumu: mod === "secim" ? oySayim(c) : null,
-    gerek, bugun, doymus, hs, sira: siraListesi(c, bk), camur: cam, dondur: dondurHakki(c, simdi),
+    gerek, bugun, doymus, hs, sira: siraListesi(c, bk), camur: cam, dondur: dondurHakki(c, simdi), kayip: mod === "yasiyor" && !!p.kac && p.kac.durum === "kayip" && bk <= p.kac.son,
   };
 }
 
@@ -307,3 +308,67 @@ export function sergiGrupla(liste) {
   const sayi = v => (/^\d+$/.test(v) ? +v : 1e6);
   return Object.keys(g).sort((a, b) => sayi(a) - sayi(b) || a.localeCompare(b, "tr")).map(sv => ({ seviye: sv, sinifler: g[sv].sort((a, b) => a.ad.localeCompare(b.ad, "tr", { numeric: true })) }));
 }
+
+/* ---------- kaçan hayvan: haftada bir kaçar, sınıf sıralı sorularla geri getirir ----------
+   Hafta başına bir kaçış (Pzt/Sal/Çar'dan biri, sınıfa özel sabit gün). Hayvan 3 okul günü içinde (başladığı gün + 2) geri getirilmezse
+   kendi döner ama aç ve yorgundur: sınıftaki herkesten 1 mama düşer (herkes kendi çantasından, kendi `env.cz` kaydıyla bir kez).
+   Quiz: adım sayısı kadar soru (sınıf büyüklüğüne göre 2-5), her öğrencinin YALNIZ BİR sırası var; doğru cevap bir adım ilerletir,
+   yanlış cevap sadece o kişinin sırasını harcar (kimin yanlış yaptığı hiçbir yerde gösterilmez). Böylece herkes katılır, kimse tek başına çözemez.
+   Hayvan kayıpken bakım gerekmez (gunuKapat o günleri atlar). */
+export const haftaBasi = k => gunEkle(k, -((tarih(k).getDay() + 6) % 7));   // o haftanın Pazartesi'si
+export const okulGunuMu = k => !haftaSonu(tarih(k));
+export function okulGunuEkle(k, n) { let d = k, say = 0; while (say < n) { d = gunEkle(d, 1); if (okulGunuMu(d)) say++; } return d; }
+export const kacGunu = (c, hk) => gunEkle(hk, hash((c.id || "") + ":kac:" + hk) % 3);   // Pazartesi, Salı ya da Çarşamba
+export const kacAdimSayisi = n => Math.max(2, Math.min(SABIT.KAC_ADIM, Math.round((n || 0) / 2)));
+export const kacHikayeNo = (c, k, n = 6) => hash((c.id || "") + ":hik:" + (k && k.id)) % n;
+// O gün hayvan evde değil mi? (süren ya da bitmiş aramanın gün aralığı)
+export function kayipGunu(pet, d) {
+  const k = pet && pet.kac; if (!k || !k.basla) return false;
+  const bitis = k.durum === "kayip" ? k.son : (k.bitis || k.basla); return k.basla <= d && d <= bitis;
+}
+// Bu hafta kaçış başlamalı mı? Evet ise yazılacak yama, hayır ise null. Yalnızca yaşayan, yumurtadan çıkmış hayvan; okul günü; sınıfta en az 2 öğrenci.
+export function kacBaslatYama(c, simdi = new Date()) {
+  if (!SABIT.KAC_ACIK) return null;
+  const p = c && c.pet; if (!p || !p.tur || p.olum || evreOf(p.gelisim) < 1) return null;
+  const bk = gunAnahtar(simdi); if (!okulGunuMu(bk)) return null;
+  const D = kacGunu(c, haftaBasi(bk)); if (bk < D) return null;
+  if (p.kac && (p.kac.id >= D || p.kac.durum === "kayip")) return null;   // bu hafta zaten oldu ya da sürüyor
+  const n = ogrenciListe(c).length; if (n < 2) return null;
+  return { "pet.kac": { id: D, basla: bk, son: okulGunuEkle(bk, SABIT.KAC_SURE_GUN), durum: "kayip", adim: 0, top: kacAdimSayisi(n), yanlis: 0, kim: {} } };
+}
+// Süre dolduysa: hayvan kendi döner (durum "kayboldu"), herkesten mama düşecek
+export function kacSureYama(c, simdi = new Date()) {
+  const k = c && c.pet && c.pet.kac; if (!k || k.durum !== "kayip" || gunAnahtar(simdi) <= k.son) return null;
+  return { "pet.kac.durum": "kayboldu", "pet.kac.bitis": k.son };
+}
+// Bu aramanın sorusu (sınıfa ve aramaya özel sabit seçim; kategori başına en çok 2; seçenek sırası da sınıfa özel karışık)
+export function kacSorulari(c, kac) {
+  const tohum = (c.id || "") + "|" + kac.id, sira = SORULAR.slice().sort((a, b) => hash(tohum + a.id) - hash(tohum + b.id) || (a.id < b.id ? -1 : 1)), sec = [], say = {};
+  for (const q of sira) { if (sec.length >= kac.top) break; if ((say[q.k] || 0) >= 2) continue; say[q.k] = (say[q.k] || 0) + 1; sec.push(q); }
+  for (const q of sira) { if (sec.length >= kac.top) break; if (!sec.includes(q)) sec.push(q); }
+  return sec.map(q => { const ix = q.o.map((_, i) => i).sort((a, b) => hash(tohum + q.id + ":" + a) - hash(tohum + q.id + ":" + b) || a - b); return { id: q.id, k: q.k, s: q.s, o: ix.map(i => q.o[i]), d: ix.indexOf(q.d) }; });
+}
+export const kacSorusu = (c, kac, adim) => kacSorulari(c, kac)[adim] || null;
+// Bir cevap: { hata } | { eski: true } (araya başkası girdi, sıra harcanmaz) | { yama, dogru, bitti }
+export function kacCevapla(c, uid, secim, beklenenAdim, simdi = new Date()) {
+  const k = c && c.pet && c.pet.kac, bk = gunAnahtar(simdi);
+  if (!k || k.durum !== "kayip") return { hata: "Hayvan şu an kayıp değil." };
+  if (!ogrenciListe(c).includes(uid)) return { hata: "Soruları öğrenciler cevaplar." };
+  if (bk > k.son) return { hata: "Arama süresi doldu." };
+  if ((k.kim || {})[uid]) return { hata: "Bu aramada senin sıran bitti. Arkadaşların devam edecek." };
+  const adim = k.adim || 0; if (adim !== beklenenAdim) return { eski: true };
+  const q = kacSorusu(c, k, adim); if (!q || !Number.isInteger(secim) || secim < 0 || secim >= q.o.length) return { hata: "Geçersiz cevap." };
+  const dogru = secim === q.d, yama = { ["pet.kac.kim." + uid]: 1 };
+  if (dogru) { yama["pet.kac.adim"] = adim + 1; if (adim + 1 >= k.top) { yama["pet.kac.durum"] = "dondu"; yama["pet.kac.bitis"] = bk; } } else yama["pet.kac.yanlis"] = (k.yanlis || 0) + 1;
+  return { yama, dogru, bitti: dogru && adim + 1 >= k.top };
+}
+// Ekranın tek kaynağı
+export function kacDurum(c, uid, simdi = new Date()) {
+  const k = c && c.pet && c.pet.kac; if (!k) return null;
+  const bk = gunAnahtar(simdi), ogr = ogrenciListe(c), kim = k.kim || {}, kayip = k.durum === "kayip" && bk <= k.son, adim = k.adim || 0;
+  let kalanGun = 0; if (kayip) for (let d = bk; d <= k.son; d = gunEkle(d, 1)) if (okulGunuMu(d)) kalanGun++;
+  return { id: k.id, durum: k.durum, kayip, sureDoldu: k.durum === "kayip" && bk > k.son, adim, top: k.top || 0, yanlis: k.yanlis || 0, son: k.son, kalanGun, katilan: Object.keys(kim).length,
+    benHakkim: kayip && ogr.includes(uid) && !kim[uid], benYaptim: !!kim[uid], soru: kayip ? kacSorusu(c, k, adim) : null, hikaye: kacHikayeNo(c, k) };
+}
+// Süre dolup hayvan kendi dönmüşse ve bu kişi cezayı henüz ödemediyse true (env.cz = en son ödenen kaçış kimliği)
+export const kacCezaBorcu = (c, cz) => { const k = c && c.pet && c.pet.kac; return !!k && k.durum === "kayboldu" && String(cz || "") !== k.id; };
