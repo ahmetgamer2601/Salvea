@@ -4,6 +4,8 @@ import { petSvg } from "./pet-cizim.js";
 import { sergiListe, sergiGrupla, sergiOzet, evreAdi, SERGI, gunAnahtar } from "./petmantik.js";
 import { sergiOku, sergiYaz } from "./pet.js";
 
+import { sheetSurukle } from "./sheet-surukle.js";
+
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const geriIk = '<svg class="sg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const yenileIk = '<svg class="sg-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>';
@@ -75,6 +77,7 @@ export function sergiAc({ me, getChat, onKapat }) {
     ov.classList.remove("ac"); ov.classList.add("kapan");
     setTimeout(() => { ov.remove(); if (!document.querySelector(".pe-ov")) document.body.classList.remove("pe-kilit"); try { onceki && onceki.focus && onceki.focus({ preventScroll: true }); } catch (_) {} if (onKapat) onKapat(); }, 300);
   }
-  geriB.onclick = kapat; ov.addEventListener("click", e => { if (e.target === ov) kapat(); }); document.addEventListener("keydown", tus, true);
+  geriB.onclick = kapat; ov.addEventListener("click", e => { if (e.target === ov) kapat(); });
+  sheetSurukle(sheet, ov, kapat, [ust]); document.addEventListener("keydown", tus, true);
   return { kapat };
 }
