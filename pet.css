@@ -235,7 +235,7 @@ body.pe-kilit{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.pe-acilir-g,.pe-acilir-b .pe-ok{transition:none}.dolap-aski{animation:none!important}}
 
 .dl-ov{position:fixed;inset:0;z-index:650;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,14,11,0);transition:background .3s;-webkit-tap-highlight-color:transparent}
-.dl-ov.ac{background:rgba(8,14,11,.55)}
+.dl-ov.ac{background:rgba(8,14,11,calc(.55*var(--ort,1)))}
 .dl-sheet{position:relative;width:100%;max-width:520px;height:min(100dvh,920px);max-height:100dvh;display:flex;flex-direction:column;background:var(--paper);border-radius:26px 26px 0 0;overflow:hidden;transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px rgba(0,0,0,.28)}
 .dl-ov.ac .dl-sheet{transform:none}.dl-ov.kapan .dl-sheet{transform:translate3d(0,100%,0);transition-duration:.3s}
 @media(min-width:700px){.dl-ov{align-items:center}.dl-sheet{border-radius:26px;height:min(92dvh,880px)}}
@@ -254,7 +254,7 @@ body.pe-kilit{overflow:hidden}
 .dl-tab small{font-size:.68rem;color:#6d7a72;font-weight:600}.dl-tab.on{background:#25382e;border-color:#25382e;color:#fff}.dl-tab.on small{color:#c8d8cd}
 .dl-izgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .dl-kart{position:relative;display:grid;gap:3px;justify-items:center;padding:8px 6px 9px;border:2px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:center}
-.dl-kart:hover{transform:translateY(-2px)}.dl-kart b{font-size:.76rem;line-height:1.2}.dl-mini{width:100%;aspect-ratio:1;border-radius:12px;background:#f3ecdf;overflow:hidden}.dl-mini svg{width:100%;height:100%}
+@media(hover:hover){.dl-kart:hover{transform:translateY(-2px)}}.dl-kart b{font-size:.76rem;line-height:1.2}.dl-mini{width:100%;aspect-ratio:1;border-radius:12px;background:#f3ecdf;overflow:hidden}.dl-mini svg{width:100%;height:100%}
 .dl-kart.kilit .dl-mini svg{filter:saturate(.55)}.dl-kart.kilit .dl-mini{opacity:.85}
 .dl-kart.sahip{border-color:#bcd9c2}.dl-kart.giyili{border-color:#4fa862;background:#eaf5ec}.dl-kart.secili{border-color:#25382e;box-shadow:0 0 0 3px rgba(37,56,46,.18)}
 .dl-kart small{display:inline-flex;align-items:center;gap:4px;font-size:.7rem;color:#6d7a72;font-weight:700}.dl-kart .dl-durum{color:#3f7f50}
@@ -280,7 +280,7 @@ body.pe-kilit{overflow:hidden}
 @media(max-height:620px){.dl-sahne{height:26%;min-height:120px}}
 @media(prefers-reduced-motion:reduce){.dl-ov *,.dl-sheet{animation:none!important;transition:none!important}}
 .sg-ov{position:fixed;inset:0;z-index:650;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,14,11,0);transition:background .3s;-webkit-tap-highlight-color:transparent}
-.sg-ov.ac{background:rgba(8,14,11,.55)}
+.sg-ov.ac{background:rgba(8,14,11,calc(.55*var(--ort,1)))}
 .sg-sheet{position:relative;width:100%;max-width:520px;height:min(100dvh,920px);max-height:100dvh;display:flex;flex-direction:column;background:var(--paper);border-radius:26px 26px 0 0;overflow:hidden;transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px rgba(0,0,0,.28)}
 .sg-ov.ac .sg-sheet{transform:none}.sg-ov.kapan .sg-sheet{transform:translate3d(0,100%,0);transition-duration:.3s}
 @media(min-width:700px){.sg-ov{align-items:center}.sg-sheet{border-radius:26px;height:min(92dvh,880px)}}
@@ -308,7 +308,7 @@ body.pe-kilit{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.sg-ov *,.sg-sheet{animation:none!important;transition:none!important}}
 .sg-uyari{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#fdecea;color:#8a2c22;font-size:.78rem;line-height:1.45}
 .kc-ov{position:fixed;inset:0;z-index:650;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,14,11,0);transition:background .3s;-webkit-tap-highlight-color:transparent}
-.kc-ov.ac{background:rgba(8,14,11,.55)}
+.kc-ov.ac{background:rgba(8,14,11,calc(.55*var(--ort,1)))}
 .kc-sheet{position:relative;width:100%;max-width:520px;height:min(100dvh,920px);max-height:100dvh;display:flex;flex-direction:column;background:var(--paper);border-radius:26px 26px 0 0;overflow:hidden;transform:translate3d(0,100%,0);transition:transform .42s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px rgba(0,0,0,.28)}
 .kc-ov.ac .kc-sheet{transform:none}.kc-ov.kapan .kc-sheet{transform:translate3d(0,100%,0);transition-duration:.3s}
 @media(min-width:700px){.kc-ov{align-items:center}.kc-sheet{border-radius:26px;height:min(92dvh,880px)}}
@@ -348,3 +348,15 @@ body.pe-kilit{overflow:hidden}
 .pe-macera{display:grid;gap:8px}.pe-macera p{margin:0;font-size:.88rem;line-height:1.55;color:var(--ink)}.pe-macera small{font-size:.74rem;font-weight:800;color:#4a6d54;letter-spacing:.02em}.pe-macera .pe-macera-not{color:#8a5a10;font-weight:700;letter-spacing:0}
 .cpet.kayip .pet-svg{filter:grayscale(.85);opacity:.55}.cpet.kayip{background:rgba(255,229,190,.75)}.cpet.kayip.dikkat::after{animation:serihaber 1s ease infinite}
 @media(prefers-reduced-motion:reduce){.pe-oyun.kacis,.pe-oyun.donus{animation:none!important}.cpet.kayip.dikkat::after{animation:none!important}}
+/* hız, dokunma ve mobil his */
+.dl-kart{contain:layout paint style;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.dl-kart:active{transform:scale(.97)}
+.dl-mini .pet-svg,.dl-mini .pet-svg *{animation:none!important;transition:none!important}
+.dl-tab,.dl-btn,.dl-link,.sg-kart,.kc-sec,.kc-btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dl-oyun.pop{animation-duration:.28s}.dl-alt{min-height:calc(138px + env(safe-area-inset-bottom))}.dl-ipucu{margin:auto 0}
+.dl-sheet,.sg-sheet,.kc-sheet{will-change:transform;backface-visibility:hidden;overscroll-behavior:contain}
+.dl-sheet::before,.sg-sheet::before,.kc-sheet::before{content:"";position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:rgba(0,0,0,.2);z-index:6;pointer-events:none}
+.dl-ust,.sg-ust,.kc-ust{padding-top:18px}.surukle{touch-action:none}
+/* pencere üst düğmeleri: simge her cihazda tam ortada (tarayıcı varsayılan iç boşluğuna ve ızgara farklarına güvenmez), aralık eşit */
+.pe-sahne>button{padding:0;display:flex;align-items:center;justify-content:center;line-height:0;box-sizing:border-box}
+.pe-sahne>button svg{display:block;flex:none;margin:0}
+.pe-sahne>.pe-kapat{right:10px}.pe-sahne>.pe-yardim{right:58px}.pe-sahne>.pe-dolap-btn{right:106px}.pe-sahne>.pe-sergi-btn{right:154px}
