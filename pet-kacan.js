@@ -5,6 +5,8 @@ import { kacCevap } from "./pet.js";
 import { kacIzSatiri } from "./pet-cizim.js";
 import { KATEGORILER } from "./sorular.js";
 
+import { sheetSurukle } from "./sheet-surukle.js";
+
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const geriIk = '<svg class="kc-i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const HARF = ["A", "B", "C", "D"];
@@ -83,6 +85,7 @@ export function kacAc({ chatId, me, getChat, onKapat }) {
     if (kapali) return; kapali = true; window.removeEventListener("salvea-sohbetler", ciz); document.removeEventListener("keydown", tus, true); ov.classList.remove("ac"); ov.classList.add("kapan");
     setTimeout(() => { ov.remove(); if (!document.querySelector(".pe-ov")) document.body.classList.remove("pe-kilit"); try { onceki && onceki.focus && onceki.focus({ preventScroll: true }); } catch (_) {} if (onKapat) onKapat(); }, 300);
   }
-  geriB.onclick = kapat; ov.addEventListener("click", e => { if (e.target === ov) kapat(); }); document.addEventListener("keydown", tus, true); window.addEventListener("salvea-sohbetler", ciz);
+  geriB.onclick = kapat; ov.addEventListener("click", e => { if (e.target === ov) kapat(); });
+  sheetSurukle(sheet, ov, kapat, [ust]); document.addEventListener("keydown", tus, true); window.addEventListener("salvea-sohbetler", ciz);
   ciz(); return { kapat };
 }
