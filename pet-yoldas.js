@@ -1,6 +1,4 @@
-// Sınıf hayvanı yoldaşı: ana sayfa ve diğer sayfalarda seni takip eder. Bazen köşeden göz atıp kaçar, arada laf atar, hapşırır, uyur.
-// Yavruyken çekingendir (yaklaşınca kaçar, saklanır); büyüdükçe merak eder ve dokunduğun yere doğru gelir.
-// Veri ek okuma doğurmaz: nav.js'in zaten dinlediği sohbet listesinden gelir. Ayarlardan kapatılabilir.
+
 import { petSvg } from "./pet-cizim.js";
 import { petDurum, seriHesapla, gunAnahtar, giyilenler } from "./petmantik.js";
 import { sozSec } from "./pet-soz.js";
