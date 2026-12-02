@@ -3,7 +3,7 @@
 import { db } from "./firebase.js";
 import { doc, runTransaction, updateDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { env, envYama } from "./ayar.js";
-import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim, KATALOG_ID, alimDurumu, giyOyAyir, giyOyYaz, SERGI, sergiOzet, sergiImza } from "./petmantik.js";
+import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim, KATALOG_ID, alimDurumu, giyOyAyir, giyOyYaz, SERGI, sergiOzet, sergiImza, kacBaslatYama, kacSureYama, kacCevapla, kacCezaBorcu } from "./petmantik.js";
 
 const ref = id => doc(db, "sohbetler", id);
 const bugun = () => gunAnahtar(new Date());
@@ -17,12 +17,14 @@ async function islem(id, fn) {
 }
 
 // Sınıf sohbeti açılınca çağrılır. Yerel kontrollerle başlar: gerek yoksa hiçbir okuma/yazma yapılmaz.
-export async function petBakim(c) {
+export async function petBakim(c, uid = null) {
   if (!c || c.tur !== "sinif" || c.kapali) return null;
   const p = c.pet, now = Date.now();
+  if (uid) kacCezaOde(c, uid).catch(() => {});   // hayvan kendi dönmüşse bu kişi cezasını (kendi çantasından, bir kez) öder
   if (!p) return petKur(c.id);
   if (!p.tur && !p.olum && p.secimSon && now > p.secimSon + 3000) return petOtoSec(c.id);
   if (p.tur && !p.olum && (p.sonGun || "") < gunEkle(bugun(), -1)) return gunuKapatIsle(c.id);
+  if (p.tur && !p.olum && (kacSureYama(c) || kacBaslatYama(c))) return kacKontrolIsle(c.id);   // süre doldu ya da bu hafta kaçma günü geldi
   if (p.tur && !p.olum && alimDurumu(c).alinacak) return dolapAl(c.id);   // oy yetti, yıldız yetti: sınıf adına al
   return null;
 }
@@ -54,6 +56,7 @@ async function kendiListeye(c, alan, kayit, uid) {
 }
 export async function besle(c, tur, uid, saat = new Date().getHours()) {   // tur: "m" (mama) | "s" (su)
   const p = c.pet; if (!p || !p.tur || p.olum) throw new Error("Hayvan şu an beslenemez.");
+  if (kayipMi(c)) throw new Error("Hayvan şu an sınıfta değil. Önce onu bulun.");
   // Önce o gün sırası gelen arkadaşlar beslesin; saat 12'den sonra herkes katılabilir
   if (ogrenciListe(c).includes(uid) && saat < SABIT.SIRA_SAATI && !siraListesi(c, bugun()).includes(uid)) throw new Error("Önce sırası gelen arkadaşların besleme şansı. Saat " + SABIT.SIRA_SAATI + "'den sonra sen de katılabilirsin.");
   if (((p.bes || {})[uid] || []).includes(bugun() + tur)) return { zatenVar: true };   // bugün zaten verdiyse çantaya bakma
@@ -64,6 +67,7 @@ export async function besle(c, tur, uid, saat = new Date().getHours()) {   // tu
 }
 // Çamur temizliği iki adımdır: "a" (köpükle) sonra "b" (durula). Adım, sıra gelen ikiliye aittir; öğleden sonra herkes yardım edebilir.
 export async function temizle(c, uid, saat = new Date().getHours()) {
+  if (kayipMi(c)) throw new Error("Hayvan şu an sınıfta değil. Önce onu bulun.");
   const cm = camurDurumu(c, bugun(), saat); if (!cm.var) throw new Error("Bugün temizlenecek bir şey yok.");
   if (cm.temiz) throw new Error("Hayvan zaten tertemiz!");
   const adim = camurAdimim(cm, uid), ikilide = cm.a === uid || cm.b === uid;
@@ -150,3 +154,24 @@ export async function sergiYaz(c, uid, rol, zorla = false) {   // zorla: sergide
   await setDoc(doc(db, "sergi", c.okulId), { s: { [c.sinifId]: { ...o, ts: simdi } } }, { merge: true });
   lsYaz(k, { i: imza, t: simdi }); return true;
 }
+
+/* ---------- kaçan hayvan ---------- */
+// Tek işlemde: süre dolduysa "kayboldu", yoksa bu hafta kaçış başlamalıysa başlat (iki öğrenci aynı anda açsa da bir kez yazılır)
+export const kacKontrolIsle = id => islem(id, c => kacSureYama(c) || kacBaslatYama(c) || null);
+// Bir cevap: işlem içinde yeniden doğrulanır (araya başkası girdiyse sıra harcanmaz). Dönüş: { hata } | { eski } | { dogru, bitti }
+export async function kacCevap(id, uid, secim, adim) {
+  return runTransaction(db, async tx => {
+    const s = await tx.get(ref(id)); if (!s.exists()) return { hata: "Sohbet bulunamadı." };
+    const r = kacCevapla({ id, ...s.data() }, uid, secim, adim, new Date());
+    if (!r.yama) return r; tx.update(ref(id), r.yama); return { dogru: r.dogru, bitti: r.bitti };
+  });
+}
+// Ceza: hayvan kendi dönmüşse herkes kendi çantasından bir kez mama öder. `env.cz` ödenen son kaçışın kimliğidir; çantada mama yoksa borç kalmaz.
+const cezaOdeniyor = new Set();   // aynı oturumda art arda gelen anlık görüntülerde iki kez düşmesin
+export async function kacCezaOde(c, uid) {
+  if (!uid || !ogrenciListe(c).includes(uid) || !kacCezaBorcu(c, env().cz)) return false;
+  const k = uid + "|" + c.pet.kac.id; if (cezaOdeniyor.has(k)) return false; cezaOdeniyor.add(k);
+  try { await envYama(uid, { mama: -SABIT.KAC_CEZA_MAMA }, { cz: c.pet.kac.id }); return true; } catch (e) { cezaOdeniyor.delete(k); throw e; }
+}
+// Hayvan kayıpken beslenemez, temizlenemez (evde yok)
+const kayipMi = c => { const k = c.pet && c.pet.kac; return !!k && k.durum === "kayip" && bugun() <= k.son; };
