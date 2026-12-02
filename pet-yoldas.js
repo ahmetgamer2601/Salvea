@@ -5,7 +5,7 @@ import { petSvg } from "./pet-cizim.js";
 import { petDurum, seriHesapla, gunAnahtar, giyilenler } from "./petmantik.js";
 import { sozSec } from "./pet-soz.js";
 import { petEkraniAc } from "./pet-ekran.js";
-import { sergiYaz } from "./pet.js";
+import { sergiYaz, kacCezaOde } from "./pet.js";
 
 const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
 const rastgele = (a, b) => a + Math.random() * (b - a);
@@ -20,7 +20,7 @@ export function yoldasBaslat(me) {
   const min = () => innerWidth >= 900 ? 112 : 10, max = () => Math.max(min() + 20, innerWidth - GENIS - 10);
   const klavye = () => { const v = window.visualViewport; return !!v && v.height < innerHeight * 0.78; };
   const rota = () => (location.hash.replace(/^#\/?/, "").split("?")[0] || "");
-  const uygun = () => acik() && !!dur && dur.var && dur.mod === "yasiyor" && dur.evre >= 1 && !/^sohbet/.test(rota()) && !document.hidden && !klavye() && !document.querySelector(".pe-ov,.hr-ov,.hr-gezi,.rh");
+  const uygun = () => acik() && !!dur && dur.var && dur.mod === "yasiyor" && !dur.kayip && dur.evre >= 1 && !/^sohbet/.test(rota()) && !document.hidden && !klavye() && !document.querySelector(".pe-ov,.hr-ov,.hr-gezi,.rh");
   const saat = () => new Date().getHours(), gece = () => saat() >= 21 || saat() < 6;
   const bekle = (ms, j) => new Promise(r => { const t = setTimeout(r, ms); uyan = () => { clearTimeout(t); r(); }; }).then(() => j === jeton);
 
@@ -28,7 +28,8 @@ export function yoldasBaslat(me) {
   function kaynak() {
     const s = window.__salveaSohbetler; sohbetler = {}; if (s) s.forEach(d => { sohbetler[d.id] = { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }; });
     const l = Object.values(sohbetler).filter(c => c.tur === "sinif" && c.pet && c.pet.tur && !c.pet.olum).sort((a, b) => a.id < b.id ? -1 : 1); chat = l[0] || null; dur = chat ? petDurum(chat) : null;
-    if (!chat) { if (!kok.hidden) gizleHemen(); return; } ciz();
+    if (chat) kacCezaOde(chat, me.uid).catch(() => {});   // hayvan kendi döndüyse, hangi sayfada olursan ol, cezanı (kendi çantandan 1 mama) bir kez öde
+    if (!chat || (dur && dur.kayip)) { anahtar = ""; if (!kok.hidden) gizleHemen(); return; } ciz();
   }
   function ciz() {
     if (!dur || !dur.var || dur.mod !== "yasiyor") return; const giy = Object.values(giyilenler(chat, gunAnahtar(new Date()))).map(x => x.id), kirli = !!(dur.camur && dur.camur.var && !dur.camur.adimA), uyku = gece(), k = [chat.id, dur.tur.id, dur.evre, dur.ruh, uyku ? 1 : 0, kirli ? 1 : 0, giy.join(",")].join("|");
