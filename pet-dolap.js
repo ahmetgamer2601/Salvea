@@ -3,6 +3,10 @@
 import { petSvg, dolapSimge } from "./pet-cizim.js";
 import { petDurum, dolapDurum, SLOTLAR, KATALOG_ID, gunAnahtar, ogrenciListe } from "./petmantik.js";
 import { alOyVer, giyOyVer, giyOyuSifirla, dolapAl } from "./pet.js";
+import { sheetSurukle } from "./sheet-surukle.js";
+
+const svgOnbellek = new Map();   // mini hayvan çizimleri: aynı (tür, evre, parça) için metin bir kez üretilir
+const tik = () => { try { navigator.vibrate && navigator.vibrate(7); } catch (_) {} };   // hafif titreşim (destekleyen telefonlarda)
 
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
 const IK = {
@@ -35,7 +39,7 @@ export function dolapEkraniAc({ chatId, me, getChat, onKapat }) {
 
   async function islem(fn, basari) {
     if (busy) return; busy = true; ov.classList.add("mesgul");
-    try { await fn(); if (basari) bildir(basari); } catch (e) { bildir((e && e.message) || "Olmadı, tekrar dene."); } finally { busy = false; ov.classList.remove("mesgul"); ciz(); }
+    try { await fn(); if (basari) { bildir(basari); tik(); } } catch (e) { bildir((e && e.message) || "Olmadı, tekrar dene."); } finally { busy = false; ov.classList.remove("mesgul"); ciz(); }
   }
   const slotAd = s => (SLOTLAR.find(x => x.id === s) || {}).ad || s;
 
@@ -44,34 +48,65 @@ export function dolapEkraniAc({ chatId, me, getChat, onKapat }) {
     const u = secili ? KATALOG_ID[secili] : null; if (u) giy[u.slot] = u.id;
     const ids = Object.values(giy), k = [d.tur.id, d.evre, ids.join(",")].join("|");
     if (k !== anahtar) {
-      anahtar = k; const kap = el("div", "dl-oyun"); kap.innerHTML = petSvg({ tur: d.tur.id, evre: Math.max(1, d.evre), ruh: "mutlu", giysi: ids, kimlik: "dls" });
+      anahtar = k; const kap = el("div", "dl-oyun"); let sv = svgOnbellek.get("sahne|" + k); if (!sv) { sv = petSvg({ tur: d.tur.id, evre: Math.max(1, d.evre), ruh: "mutlu", giysi: ids, kimlik: "dls" }); svgOnbellek.set("sahne|" + k, sv); } kap.innerHTML = sv;
       hayvanKutu.replaceChildren(kap); kap.classList.add("pop");
     }
     const adlar = Object.values(dd.giyilen).map(g => g.ad);
     etiket.textContent = u ? (dd.giyilen[u.slot] && dd.giyilen[u.slot].id === u.id ? "Şu an üstünde: " : "Önizleme: ") + u.ad : adlar.length ? "Üstünde: " + adlar.join(", ") : "Üstünde kıyafet yok";
     etiket.classList.toggle("onizleme", !!u && !(dd.giyilen[u.slot] && dd.giyilen[u.slot].id === u.id));
   }
-  function sekmeCiz(dd) {
-    sekmeler.replaceChildren();
-    [{ id: "hepsi", ad: "Hepsi" }, ...SLOTLAR].forEach(s => {
-      const l = dd.urunler.filter(x => s.id === "hepsi" || x.slot === s.id), n = l.filter(x => x.sahip).length;
-      const b = el("button", "dl-tab" + (sek === s.id ? " on" : ""), ""); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(sek === s.id)); b.dataset.sek = s.id;
-      b.append(el("span", "", s.ad), el("small", "", n + "/" + l.length)); b.onclick = () => { sek = s.id; ciz(); }; sekmeler.append(b);
+  // ---- hız: sekmeler ve kartlar bir kez kurulur (kartlar kısım kısım, kareler arasında), sonra yalnızca değişen sınıf ve metin güncellenir ----
+  let sekmeKurulu = false, izgaraAnahtar = "", kartlar = new Map(), kurJeton = 0, altImza = "", sonDd = null;
+  function sekmeGuncelle(dd) {
+    if (!sekmeKurulu) {
+      sekmeKurulu = true;
+      [{ id: "hepsi", ad: "Hepsi" }, ...SLOTLAR].forEach(sl => {
+        const b = el("button", "dl-tab"); b.type = "button"; b.setAttribute("role", "tab"); b.dataset.sek = sl.id; b.append(el("span", "", sl.ad), el("small", ""));
+        b.onclick = () => { if (sek === sl.id) return; sek = sl.id; tik(); ciz(); }; sekmeler.append(b);
+      });
+    }
+    sekmeler.querySelectorAll(".dl-tab").forEach(b => {
+      const id = b.dataset.sek, l = dd.urunler.filter(x => id === "hepsi" || x.slot === id), n = l.filter(x => x.sahip).length, on = sek === id, t = n + "/" + l.length;
+      b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
     });
   }
-  function izgaraCiz(d, dd) {
-    izgara.replaceChildren(); const evre = Math.max(1, d.evre);
-    dd.urunler.filter(u => sek === "hepsi" || u.slot === sek).forEach(u => {
-      const b = el("button", "dl-kart" + (u.sahip ? " sahip" : " kilit") + (u.giyili ? " giyili" : "") + (secili === u.id ? " secili" : "") + (u.id === yeniId ? " yeni" : "")); b.type = "button"; b.dataset.id = u.id; b.setAttribute("aria-pressed", String(secili === u.id));
-      b.setAttribute("aria-label", u.ad + ", " + slotAd(u.slot) + ", " + (u.sahip ? "dolapta" + (u.giyili ? ", üstünde" : "") : u.fiyat + " yıldız, " + u.oy + " oy"));
-      const mini = el("div", "dl-mini"); mini.innerHTML = petSvg({ tur: d.tur.id, evre, ruh: "mutlu", giysi: u.id, kimlik: "dk" + u.id }).replace('viewBox="0 0 200 200"', 'viewBox="22 26 156 156"').replace(/class="pet-svg[^"]*"/, 'class="pet-svg"');
-      const ad = el("b", "", buyuk(u.ad)), alt2 = el("small", u.sahip ? "dl-durum" : "dl-fiyat");
-      if (u.sahip) alt2.textContent = u.giyili ? "Üstünde" : "Dolapta"; else alt2.innerHTML = ik("yildiz", "dl-y") + "<span>" + u.fiyat + "</span><em>" + u.oy + " oy</em>";
-      b.append(mini, ad, alt2); b.onclick = () => { secili = secili === u.id ? null : u.id; ciz(); }; izgara.append(b);
-    });
+  const miniSvg = (tur, evre, id) => {
+    const k = tur + "|" + evre + "|" + id; let v = svgOnbellek.get(k);
+    if (!v) { v = petSvg({ tur, evre, ruh: "mutlu", giysi: id, kimlik: "dk" + id }).replace('viewBox="0 0 200 200"', 'viewBox="22 26 156 156"').replace(/class="pet-svg[^"]*"/, 'class="pet-svg"'); svgOnbellek.set(k, v); }
+    return v;
+  };
+  function kartKur(u, d, evre) {
+    const b = el("button", "dl-kart"); b.type = "button"; b.dataset.id = u.id;
+    const mini = el("div", "dl-mini"); mini.innerHTML = miniSvg(d.tur.id, evre, u.id);
+    const alt2 = el("small", ""); b.append(mini, el("b", "", buyuk(u.ad)), alt2);
+    b.onclick = () => { secili = secili === u.id ? null : u.id; tik(); ciz(); };
+    return { b, alt2, imza: "" };
+  }
+  function kartGuncelle(r, u) {
+    const imza = [u.sahip ? 1 : 0, u.giyili ? 1 : 0, secili === u.id ? 1 : 0, u.id === yeniId ? 1 : 0, u.oy, u.fiyat].join("."); if (r.imza === imza) return; r.imza = imza; const b = r.b;
+    b.classList.toggle("sahip", u.sahip); b.classList.toggle("kilit", !u.sahip); b.classList.toggle("giyili", u.giyili); b.classList.toggle("secili", secili === u.id); b.classList.toggle("yeni", u.id === yeniId);
+    b.setAttribute("aria-pressed", String(secili === u.id));
+    b.setAttribute("aria-label", u.ad + ", " + slotAd(u.slot) + ", " + (u.sahip ? "dolapta" + (u.giyili ? ", üstünde" : "") : u.fiyat + " yıldız, " + u.oy + " oy"));
+    if (u.sahip) { r.alt2.className = "dl-durum"; r.alt2.textContent = u.giyili ? "Üstünde" : "Dolapta"; } else { r.alt2.className = "dl-fiyat"; r.alt2.innerHTML = ik("yildiz", "dl-y") + "<span>" + u.fiyat + "</span><em>" + u.oy + " oy</em>"; }
+  }
+  function izgaraGuncelle(d, dd) {
+    const evre = Math.max(1, d.evre), liste = dd.urunler.filter(u => sek === "hepsi" || u.slot === sek), anahtar = [sek, d.tur.id, evre].join("|");
+    if (anahtar !== izgaraAnahtar) {
+      izgaraAnahtar = anahtar; const jeton = ++kurJeton; izgara.replaceChildren(); kartlar = new Map(); let i = 0;
+      const parca = () => {   // ilk 4 kart hemen, kalanı sonraki karelerde: açılış ve sekme geçişi takılmaz
+        if (kapali || jeton !== kurJeton) return; const fr = document.createDocumentFragment(), bitis = Math.min(liste.length, i + 4);
+        for (; i < bitis; i++) { const u = (sonDd.urunler.find(x => x.id === liste[i].id)) || liste[i], r = kartKur(u, d, evre); kartlar.set(u.id, r); fr.append(r.b); kartGuncelle(r, u); }
+        izgara.append(fr); if (i < liste.length) requestAnimationFrame(parca);
+      };
+      parca(); return;
+    }
+    liste.forEach(u => { const r = kartlar.get(u.id); if (r) kartGuncelle(r, u); });
   }
   function altCiz(dd, ogrMi, c) {
-    alt.replaceChildren(); const u = secili && dd.urunler.find(x => x.id === secili);
+    const u = secili && dd.urunler.find(x => x.id === secili);
+    const imza = JSON.stringify([secili, u ? [u.sahip, u.oy, u.benimOy, u.yetiyor, u.fiyat, dd.benimGiyOy[u.slot] || "", (dd.giyilen[u.slot] || {}).id || ""] : 0, dd.bakiye, dd.gerek, ogrMi]);
+    if (imza === altImza) return; altImza = imza;
+    alt.replaceChildren();
     if (!u) { alt.append(el("p", "dl-ipucu", "Bir kıyafete dokun: üzerinde önizle, giy ya da almak için oy ver.")); return; }
     const ustS = el("div", "dl-a-ust"), ad = el("div", "dl-a-ad"); ad.append(el("b", "", buyuk(u.ad)), el("small", "", slotAd(u.slot) + (u.sahip ? " · dolapta" : " · " + u.fiyat + " yıldız"))); ustS.append(ad);
     const kapat2 = el("button", "dl-a-x"); kapat2.type = "button"; kapat2.setAttribute("aria-label", "Seçimi kapat"); kapat2.innerHTML = ik("tik").replace("M5 12.5l4.2 4.2L19 7", "M6 6l12 12M18 6L6 18"); kapat2.onclick = () => { secili = null; ciz(); }; ustS.append(kapat2); alt.append(ustS);
@@ -92,7 +127,7 @@ export function dolapEkraniAc({ chatId, me, getChat, onKapat }) {
   function ciz() {
     if (kapali) return;
     const c = getChat(), d = c ? petDurum(c) : { var: false };
-    if (!c || !d.var || d.mod !== "yasiyor") { sekmeler.replaceChildren(); izgara.replaceChildren(el("p", "dl-bos", "Hayvan şu an dolaba hazır değil. Yeni bir yumurta çıkınca burası yine açılır.")); alt.replaceChildren(); etiket.textContent = ""; hayvanKutu.replaceChildren(); anahtar = ""; return; }
+    if (!c || !d.var || d.mod !== "yasiyor") { sekmeler.replaceChildren(); sekmeKurulu = false; izgaraAnahtar = ""; altImza = ""; izgara.replaceChildren(el("p", "dl-bos", "Hayvan şu an dolaba hazır değil. Yeni bir yumurta çıkınca burası yine açılır.")); alt.replaceChildren(); etiket.textContent = ""; hayvanKutu.replaceChildren(); anahtar = ""; return; }
     const bk = gunAnahtar(new Date()), dd = dolapDurum(c, me.uid, bk), ogrMi = ogrenciListe(c).includes(me.uid);
     const sahipSet = new Set(dd.urunler.filter(u => u.sahip).map(u => u.id));
     if (oncekiSahip && sahipSet.size > oncekiSahip.size) { const y = [...sahipSet].find(i => !oncekiSahip.has(i)); if (y) { yeniId = y; secili = y; sek = "hepsi"; bildir("Sınıfınız yeni bir kıyafet aldı: " + KATALOG_ID[y].ad + "!"); } }
@@ -100,7 +135,7 @@ export function dolapEkraniAc({ chatId, me, getChat, onKapat }) {
     if (dd.alinacak && !alimda) { alimda = true; dolapAl(chatId).catch(() => {}).finally(() => { alimda = false; }); }   // işlem içinde çalışır: iki kişi aynı anda bassa da bir kez harcanır
     yildizChip.innerHTML = ik("yildiz") + "<b>" + dd.bakiye + "</b><span>yıldız</span>"; yildizChip.setAttribute("aria-label", "Sınıfın ortak yıldızı: " + dd.bakiye);
     const odak = document.activeElement && ov.contains(document.activeElement) ? (document.activeElement.dataset.id ? '[data-id="' + document.activeElement.dataset.id + '"]' : document.activeElement.dataset.sek ? '[data-sek="' + document.activeElement.dataset.sek + '"]' : null) : null;
-    sahneCiz(d, dd); sekmeCiz(dd); izgaraCiz(d, dd); altCiz(dd, ogrMi, c);
+    sonDd = dd; sahneCiz(d, dd); sekmeGuncelle(dd); izgaraGuncelle(d, dd); altCiz(dd, ogrMi, c);
     hepsiB.disabled = sifirB.disabled = !ogrMi;
     if (odak) { const h = ov.querySelector(odak); if (h) h.focus({ preventScroll: true }); }
     yeniId = null;
@@ -120,6 +155,7 @@ export function dolapEkraniAc({ chatId, me, getChat, onKapat }) {
     setTimeout(() => { ov.remove(); if (!document.querySelector(".pe-ov")) document.body.classList.remove("pe-kilit"); try { onceki && onceki.focus && onceki.focus({ preventScroll: true }); } catch (_) {} if (onKapat) onKapat(); }, 300);
   }
   geriB.onclick = kapat; ov.addEventListener("click", e => { if (e.target === ov) kapat(); });
+  sheetSurukle(sheet, ov, kapat, [ust, sahne]);
   document.addEventListener("keydown", tus, true); window.addEventListener("salvea-sohbetler", ciz);
   ciz();
   return { kapat };
