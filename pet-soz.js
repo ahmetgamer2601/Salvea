@@ -69,3 +69,32 @@ export function dokunTepkisi(d, dokunma, x = {}, r = Math.random) {
   return { tur: "oksa", soz: doldur(sec(dokunma >= 4 ? SOZ.okşa : SOZ.okşa.concat(SOZ.guven), r), v) };
 }
 export const eylemSozu = (tur, x = {}, r = Math.random) => doldur(sec(SOZ[tur] || SOZ.genel, r), { ad: x.ad || "", es: x.es || "arkadaşın", giysi: x.giysi || "kıyafet" });
+
+/* ---------- kaçan hayvanın maceraları (6): dönünce anlatır. {ad} = hayvanın adı. Suçlayan söz YOK: bulamayan sınıf da desteklenir ---------- */
+export const KAC_HIKAYE = [
+  { yer: "Okul bahçesi",
+    dondu: ["Bir kelebeğin peşinden okul bahçesine kadar gittim.", "Yolumu kaybettim ama pati izlerimi bulduğunuzu gördüm!", "Beni birlikte bulduğunuz için çok mutluyum. Hepinize teşekkürler."],
+    kayboldu: ["Bir kelebeğin peşinden bahçeye kadar gittim, sonra yolumu şaşırdım.", "Sonunda kendi başıma döndüm ama karnım çok aç.", "Haftaya birlikte daha çabuk buluruz, değil mi?"] },
+  { yer: "Kütüphane",
+    dondu: ["Kütüphanenin sessizliğine bayıldım, bir kitabın yanında uyuyakalmışım.", "Uyandığımda sesinizi duydum ve izlerin sonuna geldiniz.", "Beni aradığınız için ne kadar şanslıyım!"],
+    kayboldu: ["Kütüphanede bir kitabın yanında uyuyakalmışım.", "Uyanınca kendi yolumu buldum ama çok yoruldum ve acıktım.", "Bir dahaki sefere sesinizi duyabilirim, birlikte arayalım."] },
+  { yer: "Spor salonu",
+    dondu: ["Spor salonundaki topların arasında saklambaç oynuyordum.", "Pati izlerimi izleyip beni buldunuz, ne kadar akıllısınız!", "Şimdi hepinizle birlikte olmak çok güzel."],
+    kayboldu: ["Spor salonunda toplarla oynarken zamanın nasıl geçtiğini anlamadım.", "Kendi başıma döndüm ama bu kadar koşunca acıktım.", "Haftaya daha dikkatli olacağım."] },
+  { yer: "Kantin",
+    dondu: ["Kantinden gelen güzel bir koku beni peşine taktı.", "İçeri girince çıkış yolunu bulamamışım.", "İzlerime bakıp beni bulduğunuz için teşekkür ederim."],
+    kayboldu: ["Kantinden gelen güzel kokunun peşinden gittim ve yolumu kaybettim.", "Kendi başıma döndüm. Midem guruldayarak kapıyı çaldı.", "Haftaya birlikte bulalım, söz."] },
+  { yer: "Müzik odası",
+    dondu: ["Müzik odasından bir ses geliyordu, merakıma yenildim.", "Davulun arkasında saklanmışım, ne komik!", "Beni bulduğunuz için sizi alkışlıyorum."],
+    kayboldu: ["Müzik odasından gelen sesi takip ettim ve davulun arkasında saklandım.", "Sonra kendi yolumu buldum ama biraz yoruldum.", "Haftaya birlikte, daha çabuk bulalım."] },
+  { yer: "Eski ağaç",
+    dondu: ["Okulun eski ağacının altında bulutlara bakıyordum.", "Siz iz iz beni bulurken ağacın dalları bile sevindi.", "Bu sınıfla birlikte olduğum için çok şanslıyım."],
+    kayboldu: ["Okulun eski ağacının altında bulutlara baktım, zaman akıp gitti.", "Kendi başıma döndüm ama bu kadar bekleyince acıktım.", "Haftaya yine arayın beni, ben de erken dönmeye çalışacağım."] },
+];
+export const KAC_GIDIS = ["Bir şey duydum, hemen dönerim!", "Şu kelebeğe bir bakıp geleceğim…", "Çok uzağa gitmem, söz!", "Bir koku aldım… hemen dönerim."];
+// no: kacDurum().hikaye (sınıfa ve aramaya göre sabit); durum: "dondu" | "kayboldu"
+export function kacHikayeAl(no, durum, x = {}) {
+  const n = KAC_HIKAYE.length, h = KAC_HIKAYE[((no | 0) % n + n) % n], v = { ad: x.ad || "Hayvanımız" };
+  return { yer: h.yer, satirlar: (durum === "dondu" ? h.dondu : h.kayboldu).map(t => doldur(t, v)) };
+}
+export const kacGidisSozu = no => KAC_GIDIS[((no | 0) % KAC_GIDIS.length + KAC_GIDIS.length) % KAC_GIDIS.length];
