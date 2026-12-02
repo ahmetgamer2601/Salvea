@@ -1,13 +1,14 @@
 // Sınıf hayvanı penceresi (TikTok tarzı tam ekran alt sayfa). Canlı sahne, seçim, besleme, çamur temizliği, seri ve bakıcı listesi.
 // Veri ek okuma doğurmaz: getChat() zaten dinlenen sınıf sohbet belgesini döndürür; yenileme "salvea-sohbetler" olayıyla gelir.
 import { petSvg, yumurtaSvg, yildizSvg } from "./pet-cizim.js";
-import { petDurum, HAYVANLAR, SABIT, gunAnahtar, seriHesapla, dondurulabilir, camurAdimim, oySayim, oyAyir, isimTemizle, bakimEkibi, bugunGorevler, hedefler, ogrenciListe, giysiOf, giyilenler, puanBakiye } from "./petmantik.js";
-import { sozSec, dokunTepkisi, eylemSozu } from "./pet-soz.js";
+import { petDurum, HAYVANLAR, SABIT, gunAnahtar, seriHesapla, dondurulabilir, camurAdimim, oySayim, oyAyir, isimTemizle, bakimEkibi, bugunGorevler, hedefler, ogrenciListe, giysiOf, giyilenler, puanBakiye, kacDurum } from "./petmantik.js";
+import { sozSec, dokunTepkisi, eylemSozu, kacHikayeAl, kacGidisSozu } from "./pet-soz.js";
 import { petSec, oyVer, besle, temizle, yeniYumurta, seriDondur, sergiYaz } from "./pet.js";
 import { maskotTur, maskotSec } from "./pet-rehber.js";
-import { miniKafa, alevSvg, dolapSimge } from "./pet-cizim.js";
+import { miniKafa, alevSvg, dolapSimge, kacBosSvg } from "./pet-cizim.js";
 import { dolapEkraniAc } from "./pet-dolap.js";
 import { sergiAc } from "./pet-sergi.js";
+import { kacKartCiz, kacAc } from "./pet-kacan.js";
 import { env } from "./ayar.js";
 
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
@@ -56,6 +57,12 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
     if (!m || kapali) return; balon.textContent = m; balon.classList.remove("goster"); void balon.offsetWidth; balon.classList.add("goster");
     clearTimeout(balonTimer); balonTimer = setTimeout(() => balon.classList.remove("goster"), 5600);
   }
+  // Dönünce hayvan başından geçenleri 3 cümlede anlatır (balonda sırayla); sonrasında panelde "macera" kartından tekrar okunur
+  const hikayeT = [];
+  function hikayeOynat(kd) {
+    if (kapali) return; const { d } = veri(); const h = kacHikayeAl(kd.hikaye, kd.durum, { ad: d.ad });
+    h.satirlar.forEach((t, i) => hikayeT.push(setTimeout(() => konus(t), i * 5200)));
+  }
   function kalpler(n = 5) { for (let i = 0; i < n; i++) { const k = el("span", "pe-kalp"); k.innerHTML = ik("kalp"); k.style.setProperty("--x", (Math.random() * 120 - 60) + "px"); k.style.setProperty("--g", (i * 90) + "ms"); k.style.setProperty("--b", (14 + Math.random() * 14) + "px"); hayvanKutu.append(k); setTimeout(() => k.remove(), 1700 + i * 90); } }
   function konfeti(n = 36) { const R = ["#f6c945", "#ef8fa5", "#7cc4f0", "#9bd36b", "#ffb15c", "#b69cf2"]; for (let i = 0; i < n; i++) { const k = el("i", "pe-konfeti"); k.style.setProperty("--x", (Math.random() * 280 - 140) + "px"); k.style.setProperty("--y", (-120 - Math.random() * 160) + "px"); k.style.setProperty("--r", (Math.random() * 720 - 360) + "deg"); k.style.background = R[i % R.length]; k.style.animationDelay = (Math.random() * 180) + "ms"; sahne.append(k); setTimeout(() => k.remove(), 1900); } }
 
@@ -63,18 +70,25 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
   function sahneCiz(zorla) {
     const { c, d, saat } = veri(); if (!c || !d.var) return;
     dolapB.hidden = d.mod !== "yasiyor"; rozet.textContent = puanBakiye(c.pet); rozet.hidden = !puanBakiye(c.pet); dolapB.setAttribute("aria-label", "Kıyafet dolabı, sınıfın " + puanBakiye(c.pet) + " yıldızı var");
+    // Kaçış ve dönüş animasyonu: her öğrenci her aramada bir kez görür (görüldü kaydı yerelde)
+    const kd0 = c.pet && c.pet.kac && d.mod === "yasiyor" ? kacDurum(c, me.uid) : null; let kacFaz = "";
+    if (kd0) { const gk = "salvea_kac_g_" + c.id; let gor = ""; try { gor = localStorage.getItem(gk) || ""; } catch (_) {}
+      if (kd0.kayip && gor !== kd0.id + ":k" && gor !== kd0.id + ":d") { kacFaz = "git"; try { localStorage.setItem(gk, kd0.id + ":k"); } catch (_) {} setTimeout(() => { if (!kapali) sahneCiz(true); }, 1900); konus(kacGidisSozu(kd0.hikaye)); }
+      else if (!kd0.kayip && gor !== kd0.id + ":d") { kacFaz = "don"; try { localStorage.setItem(gk, kd0.id + ":d"); } catch (_) {} setTimeout(() => hikayeOynat(kd0), 1300); setTimeout(() => { if (!kapali) sahneCiz(true); }, 1500); } }
     const gece = saat >= 21 || saat < 6, aksam = saat >= 17 && !gece, uyku = gece && !uykuUyanik && d.mod === "yasiyor";
     sahne.className = "pe-sahne " + (gece ? "gece" : aksam ? "aksam" : "gunduz");
     const cm0 = d.camur || {}, kirli = !!(cm0.var && !cm0.adimA) && d.mod === "yasiyor", kopuklu = !!(cm0.var && cm0.adimA && !cm0.temiz) && d.mod === "yasiyor";
-    const giy = d.mod === "yasiyor" && d.evre >= 1 ? Object.values(giyilenler(c, gunAnahtar(new Date()))).map(x => x.id) : null, lider = d.mod === "secim" && d.oyDurumu && d.oyDurumu.toplam ? Object.keys(d.oyDurumu.dag).sort((a, b) => d.oyDurumu.dag[b] - d.oyDurumu.dag[a])[0] : "", onizle = mod === "degistir" ? (secim || "") : d.mod === "secim" ? ((taslak && taslak.tur) || lider || "") : "", k = [d.mod, d.tur && d.tur.id, d.evre, d.ruh, uyku ? 1 : 0, kirli ? 1 : 0, kopuklu ? 1 : 0, onizle, mod, giy].join("|");
+    const giy = d.mod === "yasiyor" && d.evre >= 1 ? Object.values(giyilenler(c, gunAnahtar(new Date()))).map(x => x.id) : null, lider = d.mod === "secim" && d.oyDurumu && d.oyDurumu.toplam ? Object.keys(d.oyDurumu.dag).sort((a, b) => d.oyDurumu.dag[b] - d.oyDurumu.dag[a])[0] : "", onizle = mod === "degistir" ? (secim || "") : d.mod === "secim" ? ((taslak && taslak.tur) || lider || "") : "", k = [d.mod, d.tur && d.tur.id, d.evre, d.ruh, uyku ? 1 : 0, kirli ? 1 : 0, kopuklu ? 1 : 0, onizle, mod, giy, d.kayip ? "k" + ((kacDurum(c, me.uid) || {}).adim || 0) : "", kacFaz].join("|");
     if (k === anahtar && !zorla) return; const ilkMi = !anahtar; anahtar = k;
     const kap = el("div", "pe-oyun"); kap.tabIndex = 0; kap.setAttribute("role", "button"); kap.setAttribute("aria-label", d.ad ? d.ad + " ile oyna" : "Hayvanla oyna");
-    kap.innerHTML = onizle ? petSvg({ tur: onizle, evre: 2, kimlik: "pe" }) : d.mod === "yildiz" ? yildizSvg() : d.mod === "secim" ? yumurtaSvg(null, { kimlik: "pe" }) : d.evre === 0 ? yumurtaSvg(d.tur.id, { kimlik: "pe" }) : petSvg({ tur: d.tur.id, evre: d.evre, ruh: d.ruh, uyku, kirli, kopuklu, giysi: giy, kimlik: "pe" });
+    kap.innerHTML = d.kayip && kacFaz !== "git" ? kacBosSvg((kacDurum(c, me.uid) || {}).adim || 0, (kacDurum(c, me.uid) || {}).top || 4) : onizle ? petSvg({ tur: onizle, evre: 2, kimlik: "pe" }) : d.mod === "yildiz" ? yildizSvg() : d.mod === "secim" ? yumurtaSvg(null, { kimlik: "pe" }) : d.evre === 0 ? yumurtaSvg(d.tur.id, { kimlik: "pe" }) : petSvg({ tur: d.tur.id, evre: d.evre, ruh: d.ruh, uyku, kirli, kopuklu, giysi: giy, kimlik: "pe" });
     kap.onclick = () => oyna(); kap.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); oyna(); } };
+    if (kacFaz === "git") kap.classList.add("kacis"); else if (kacFaz === "don") kap.classList.add("donus");
     hayvanKutu.querySelector(".pe-oyun")?.remove(); hayvanKutu.prepend(kap); if (!ilkMi && !zorla) { kap.classList.add("pop"); }
   }
   function oyna() {
     const { d, saat } = veri(); if (!d.var || d.mod === "yildiz") return; const kap = hayvanKutu.querySelector(".pe-oyun"); if (!kap) return;
+    if (d.kayip) { konus("Yatak boş… Soruları cevaplayıp izleri bulalım!"); return; }
     if (sahne.dataset.kaydi) return; dokunma++;
     if ((saat >= 21 || saat < 6) && d.mod === "yasiyor" && !uykuUyanik) { uykuUyanik = Date.now(); sahneCiz(true); setTimeout(() => { uykuUyanik = 0; sahneCiz(true); }, 20000); konus("Hm? Uyanıyorum… günaydın… yani iyi geceler."); return; }
     const t = dokunTepkisi(d, dokunma, { ad });
@@ -210,6 +224,10 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
     const alt = d.evre === 0 ? "İlk bakım gününde çatlayacak." : d.evreAd + " · " + d.gelisim + " bakım günü";
     bas.append(el("p", "pe-alt", alt)); k.append(bas);
     if (d.sonrakiEvre) { const g = el("div", "pe-gel"); const e0 = [0, 1, 5, 12, 24][d.evre], e1 = [0, 1, 5, 12, 24][d.evre + 1]; g.append(bar(d.gelisim - e0, e1 - e0, "gel"), el("small", "", d.sonrakiEvre.ad + " olmasına " + d.sonrakiEvre.kalan + " bakım günü")); k.append(g); }
+    if (d.kayip) {   // hayvan evde değil: bakım yok, arama kartı var
+      k.append(kacKartCiz({ d, c, me, ac: () => kacAc({ chatId, me, getChat }) }));
+      k.append(acilir("Mama, su ve yıldız nasıl kazanılır?", kazanCiz())); k.append(ekipCiz(d, c)); return k;
+    }
     // seri
     const sat = el("div", "pe-seri"); const chip = el("span", "pe-seri-chip" + (sr.n >= 30 ? " b3" : sr.n >= 7 ? " b2" : "")); chip.innerHTML = alevSvg(sr.n) + "<b>" + sr.n + "</b> günlük seri"; sat.append(chip);
     if (sr.dondurulmus) sat.append(el("span", "pe-donuk", "Bugün donduruldu"));
@@ -235,6 +253,8 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
       if (bekletildi) k.append(el("p", "pe-sira-not", "Önce sırası gelen arkadaşlar besler: " + d.sira.map(u => ad1(c, u)).join(", ") + ". Saat " + SABIT.SIRA_SAATI + "’den sonra herkes katılabilir."));
       k.append(el("p", "pe-canta", "Çantan: " + e.mama + " mama · " + e.su + " su"));
     }
+    const kdP = c.pet && c.pet.kac ? kacDurum(c, me.uid) : null;
+    if (kdP && !kdP.kayip && kdP.durum !== "kayip") { const h = kacHikayeAl(kdP.hikaye, kdP.durum === "dondu" ? "dondu" : "kayboldu", { ad: d.ad }), ic = el("div", "pe-macera"); ic.append(el("small", "", "Gittiği yer: " + h.yer)); h.satirlar.forEach(t => ic.append(el("p", "", t))); if (kdP.durum !== "dondu") ic.append(el("small", "pe-macera-not", "Süre dolduğu için bu hafta herkesin çantasından " + SABIT.KAC_CEZA_MAMA + " mama düştü.")); k.append(acilir((d.ad || "Hayvanımız") + " nerede kalmıştı?", ic)); }
     k.append(acilir("Günün iyilik fikri", fikirCiz())); k.append(acilir("Mama, su ve yıldız nasıl kazanılır?", kazanCiz()));
     k.append(ekipCiz(d, c));
     if (d.degistirilebilir && d.evre >= 0) { const l = el("button", "pe-link", "Hayvanı değiştir (bir kez, " + SABIT.DEGISTIR_MAMA + " mama)"); l.type = "button"; l.onclick = () => { mod = "degistir"; secim = null; yazilan = ""; panelCiz(); }; k.append(l); }
@@ -333,11 +353,11 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
   /* ---------- yaşam döngüsü ---------- */
   function yenile() { if (kapali) return; const { d } = veri(), t = d.var && d.camur ? d.camur.temiz : null; if (prevTemiz === false && t === true && !islemde) { kalpler(8); konfeti(26); const c = getChat(); konus(ad1(c, d.camur.yapanA || d.camur.a) + " ve " + ad1(c, d.camur.yapanB || d.camur.b) + " beni tertemiz yaptı, teşekkürler!"); } prevTemiz = t; sahneCiz(); if (!islemde) panelCiz(); evreKontrol(); }
   function kapat() {
-    if (kapali) return; kapali = true; clearInterval(zaman); clearTimeout(konusTimer); clearTimeout(balonTimer); clearTimeout(giysiT); window.removeEventListener("salvea-sohbetler", yenile); document.removeEventListener("keydown", tus); window.removeEventListener("resize", vvGuncelle); if (vv) { vv.removeEventListener("resize", vvGuncelle); vv.removeEventListener("scroll", vvGuncelle); } if (tur) tur.kapat();
+    if (kapali) return; kapali = true; hikayeT.forEach(clearTimeout); clearInterval(zaman); clearTimeout(konusTimer); clearTimeout(balonTimer); clearTimeout(giysiT); window.removeEventListener("salvea-sohbetler", yenile); document.removeEventListener("keydown", tus); window.removeEventListener("resize", vvGuncelle); if (vv) { vv.removeEventListener("resize", vvGuncelle); vv.removeEventListener("scroll", vvGuncelle); } if (tur) tur.kapat();
     ov.classList.remove("ac"); ov.classList.add("kapan"); setTimeout(() => { ov.remove(); document.body.classList.remove("pe-kilit"); if (onKapat) onKapat(); }, 320);
   }
   const tus = e => {
-    if (document.querySelector(".dl-ov, .sg-ov")) return;
+    if (document.querySelector(".dl-ov, .sg-ov, .kc-ov")) return;
     if (e.key === "Escape") { if (!document.querySelector(".hr-ov")) kapat(); return; }
     if (e.key !== "Tab" || document.querySelector(".hr-ov")) return;   // odak pencerenin içinde kalsın
     const f = [...ov.querySelectorAll("button:not([disabled]),input,[tabindex]:not([tabindex='-1'])")].filter(x => x.offsetParent !== null); if (!f.length) return;
