@@ -175,6 +175,17 @@ function giysiBirles(giysi) {
 }
 // Dolap simgesi (emojisiz, çizgi): iki kapılı dolap, içinde askıda elbise; hover/odakta askı sallanır
 export const dolapSimge = () => `<svg class="dolap-simge" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="32" height="37" rx="3.5"/><path d="M24 5v37M8 38h32M13 42v3M35 42v3"/><circle cx="21" cy="25" r="1.3" fill="currentColor"/><circle cx="27" cy="25" r="1.3" fill="currentColor"/><g class="dolap-aski"><path d="M16 14.5v-2a2.3 2.3 0 1 1 2.3 2.3"/><path d="M10.5 23l5.5-8.2 5.5 8.2z"/></g></svg>`;
+
+// Kaçan hayvan: pati izi satırı (bulunan izler dolu ve sıcak renk, bulunmayanlar silik kesikli) ve hayvan yokken boş sahne
+const PATI = (x, y, r, dolu) => `<g transform="translate(${x} ${y}) rotate(${r})" class="kac-pati ${dolu ? "bulundu" : "yok"}"><ellipse cx="0" cy="3" rx="6.4" ry="5.4"/><ellipse cx="-7.6" cy="-4.4" rx="2.6" ry="3.4" transform="rotate(-18 -7.6 -4.4)"/><ellipse cx="-2.6" cy="-9" rx="2.6" ry="3.6"/><ellipse cx="2.6" cy="-9" rx="2.6" ry="3.6"/><ellipse cx="7.6" cy="-4.4" rx="2.6" ry="3.4" transform="rotate(18 7.6 -4.4)"/></g>`;
+export function kacIzSatiri(adim, top) {
+  const n = Math.max(1, top | 0), w = n * 34 + 10;
+  return `<svg class="kac-iz-svg" viewBox="0 0 ${w} 44" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${Array.from({ length: n }, (_, i) => PATI(24 + i * 34, i % 2 ? 28 : 20, i % 2 ? 12 : -12, i < adim)).join("")}</svg>`;
+}
+export function kacBosSvg(adim = 0, top = 4) {
+  const n = Math.max(1, top | 0), yol = Array.from({ length: n }, (_, i) => { const t = (i + 1) / (n + 1); return PATI(Math.round(112 + t * 70), Math.round(142 - t * 64 - Math.sin(t * 6) * 6), 28 + i * 6, i < adim); }).join("");
+  return `<svg class="pet-svg kac-bos" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hayvanın yatağı boş, pati izleri uzaklaşıyor"><ellipse cx="86" cy="168" rx="60" ry="9" fill="rgba(0,0,0,.14)"/><path d="M30 150 Q28 188 86 188 Q144 188 142 150 Z" fill="#c9965c" stroke="#9a6a36" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="86" cy="150" rx="56" ry="15" fill="#e9c58f" stroke="#9a6a36" stroke-width="2.2"/><ellipse cx="86" cy="152" rx="40" ry="9" fill="#d7a96b"/><path d="M52 150 q10 -7 22 -3 q14 -6 28 1" fill="none" stroke="#f7e3bd" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M30 150 q4 22 28 30M142 150 q-4 22 -28 30" fill="none" stroke="#9a6a36" stroke-width="1.6" opacity=".35"/>${yol}<g transform="translate(86 108)"><g class="kac-soru-isareti"><circle r="15" fill="#fff" stroke="#c9965c" stroke-width="2.2"/><text x="0" y="7" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="21" fill="#9a6a36">?</text></g></g></svg>`;
+}
 export const GIYSI_KIMLIKLERI = Object.keys(GIY);
 
 // çamur lekeleri (kirli hâl)
