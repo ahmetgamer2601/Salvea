@@ -16,6 +16,7 @@ const ROTA = {
   gorev: { key: "gorev", baslik: "Görevler", mod: () => import("./views/gorev.js") },
   program: { key: "program", baslik: "Program", mod: () => import("./views/program.js") },
   kultur: { key: "kultur", baslik: "Bilgi kartları", mod: () => import("./views/kultur.js") },
+  soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
   sohbet: { key: "sohbet", baslik: "Sohbet", mod: () => import("./views/sohbet.js") },
   randevu: { key: "randevu", baslik: "Randevu", mod: () => import("./views/randevu.js") },
   ayarlar: { key: "ayarlar", baslik: "Ayarlar", mod: () => import("./views/ayarlar.js") },
