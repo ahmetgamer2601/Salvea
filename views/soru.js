@@ -4,7 +4,7 @@
 //
 // Sığma: akışın yüksekliği ekrana göre ölçülür (olc); görsel, kalan boşluğa sığacak biçimde küçülür. Dar ekranda yine de sığmayan
 // bir şey olursa kartın sağ üstündeki "büyüt" düğmesi soruyu, görseli ve şıkları tam ekran bir pencerede gösterir.
-// Performans: görseller kart ekrana yaklaşınca çizilir, uzaktaki kartlar çizilmez (content-visibility), harita geometrisi tek kez tutulur.
+// Performans/bellek: yalnızca ekrana yakın birkaç kartın içi doldurulur (diğerleri boş kabuk), görseller o sırada çizilir, harita geometrisi tek kez tutulur.
 import { KONULAR, SEVIYELER, SORU_BANKASI } from "../soru-bankasi.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Soru akışı</b><span id="sqSub"></span></div><button type="button" class="sq-ftr" id="sqFtr" aria-controls="sqFiltre" aria-expanded="true">Filtre</button></header>
@@ -72,24 +72,39 @@ export default async function mount(ctx) {
   // ---- Kart parçaları
   const pips = sv => { const p = el("span", "sq-pips"); p.setAttribute("role", "img"); p.setAttribute("aria-label", "Seviye: " + SEVIYELER[sv]); p.dataset.sv = String(sv); for (let i = 1; i <= 3; i++) p.append(el("i", i <= sv ? "on" : "")); p.append(el("em", "", SEVIYELER[sv])); return p; };
 
-  function kart(q, i, n) {
+  // Bellek tasarrufu: her soru için hafif bir "kabuk" vardır; içi yalnızca ekrana yakınken doldurulur (doldur), uzaklaşınca boşaltılır (bosalt).
+  // Cevap durumu kabukta (_st) saklanır; kart yeniden doldurulunca cevaplanmış hâliyle çizilir.
+  function kabuk(q, i, n) {
     const c = el("section", "sq-card kk-" + q.k + (q.g ? "" : " sq-metin")); c.dataset.id = q.id;
+    c._i = i; c._n = n; c._st = { sira: karistir([0, 1, 2, 3]), cevap: null };
+    return c;
+  }
+
+  function doldur(c) {
+    if (c.classList.contains("hid")) return;
+    const q = BANKA[c.dataset.id], st = c._st;
     const ust = el("div", "sq-ust"), kn = el("span", "sq-konu k-" + q.k); kn.append(ikon(q.k), document.createTextNode(KONULAR[q.k]));
     ust.append(kn, pips(q.sv));
     if (q.cikti) { const ct = el("span", "sq-cikti", q.cikti); ct.title = q.sinif + ". sınıf Maarif öğrenme çıktısı"; ust.append(ct); }
-    ust.append(el("span", "sq-no", (i + 1) + " / " + n));
+    ust.append(el("span", "sq-no", (c._i + 1) + " / " + c._n));
     if (q.g || q.s.length > 90) { const bt = el("button", "sq-buyut"); bt.type = "button"; bt.setAttribute("aria-label", "Soruyu büyüt"); bt.title = "Soruyu büyüt"; bt.append(ikon("buyut", 17)); ust.append(bt); }
     const sol = el("div", "sq-sol"); sol.append(el("h2", "sq-soru" + (q.s.length > 110 ? " uzun" : ""), q.s));
     if (q.g) { const g = el("div", "sq-gorsel"); g.title = "Büyütmek için dokun"; sol.append(g); }
     const sag = el("div", "sq-sag"), sec = el("div", "sq-sec"); sec.setAttribute("role", "group"); sec.setAttribute("aria-label", "Seçenekler");
-    karistir([0, 1, 2, 3]).forEach((oi, p) => {
+    st.sira.forEach((oi, p) => {
       const b = el("button", "sq-opt"); b.type = "button"; b.dataset.oi = String(oi);
       b.append(el("i", "sq-harf", "ABCD"[p]), el("span", "", q.o[oi])); sec.append(b);
     });
     const fb = el("div", "sq-fb"); fb.hidden = true;
     sag.append(sec, fb, el("div", "sq-ipucu", "Cevapla, sonra kaydır"));
-    c.append(ust, sol, sag);
-    return c;
+    c.append(ust, sol, sag); c.classList.add("hid");
+    if (st.cevap !== null) cevapGoster(c, q, st.cevap, false);
+    if (q.g) gorselCiz(c);
+  }
+
+  function bosalt(c) {
+    if (!c.classList.contains("hid")) return;
+    c.replaceChildren(); c.classList.remove("hid", "in", "kisa", "dogru", "yanlis", "kapali");
   }
 
   function son() {
@@ -117,7 +132,7 @@ export default async function mount(ctx) {
   }
   const pop = id => { const b = $(id); b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); };
 
-  // ---- Görseller: kart ekrana yaklaşınca çizilir, bir kez
+  // ---- Görseller: kartın içi doldurulurken çizilir
   async function gorselCiz(card) {
     const k = card.querySelector(".sq-gorsel"); if (!k) return;
     if (k._soz) return k._soz;
@@ -127,9 +142,10 @@ export default async function mount(ctx) {
     })();
     return k._soz;
   }
-  const ioGorsel = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ioGorsel.unobserve(e.target); gorselCiz(e.target); } }), { root: feed, rootMargin: "0px 0px 200% 0px" });
+  // ekrana 1,5 ekran mesafesindeki kartlar dolu, daha uzaktakiler boş kabuk
+  const ioYakin = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) doldur(e.target); else bosalt(e.target); }), { root: feed, rootMargin: "150% 0px 150% 0px" });
   const ioAktif = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { aktif = e.target; e.target.classList.add("in"); } }), { root: feed, threshold: 0.6 });
-  ctx.leave(() => { ioGorsel.disconnect(); ioAktif.disconnect(); });
+  ctx.leave(() => { ioYakin.disconnect(); ioAktif.disconnect(); });
 
   // ---- Deste: önce hiç çözülmemişler, sonra yanlışlar, en sonda doğrular
   function kur() {
@@ -137,13 +153,13 @@ export default async function mount(ctx) {
     const grup = x => karistir(liste.filter(q => kayit[q.id] === x));
     S.deste = [...karistir(liste.filter(q => kayit[q.id] === undefined)), ...grup(0), ...grup(1)];
     S.dogru = S.seri = S.cevap = 0; aktif = null; sonKart = null;
-    ioGorsel.disconnect(); ioAktif.disconnect();
+    ioYakin.disconnect(); ioAktif.disconnect();
     const parca = document.createDocumentFragment();
     if (!S.deste.length) parca.append(bos());
-    else { S.deste.forEach((q, i) => parca.append(kart(q, i, S.deste.length))); parca.append(son()); }
+    else { S.deste.forEach((q, i) => parca.append(kabuk(q, i, S.deste.length))); parca.append(son()); }
     feed.replaceChildren(parca); feed.scrollTop = 0;
     olc();
-    feed.querySelectorAll(".sq-card").forEach(c => { ioAktif.observe(c); if (c.querySelector(".sq-gorsel")) ioGorsel.observe(c); });
+    feed.querySelectorAll(".sq-card[data-id]").forEach(c => { ioYakin.observe(c); ioAktif.observe(c); });
     sayac();
   }
 
@@ -161,25 +177,33 @@ export default async function mount(ctx) {
     card.append(fx); setTimeout(() => fx.remove(), 1000);
   }
 
-  function cevapla(card, btn) {
-    if (card.dataset.done) return;
-    const q = BANKA[card.dataset.id], dogru = +btn.dataset.oi === q.d; card.dataset.done = "1";
-    card.querySelectorAll(".sq-opt").forEach(b => { b.disabled = true; const oi = +b.dataset.oi; b.classList.add(oi === q.d ? "ok" : b === btn ? "no" : "sol"); });
-    card.classList.add(dogru ? "dogru" : "yanlis");
-    S.cevap++; S.seri = dogru ? S.seri + 1 : 0; if (dogru) S.dogru++;
-    kayit[q.id] = dogru ? 1 : 0; kaydet();
+  // Cevap durumunu karta çizer. canli=false: kart bellekten yeniden doldurulurken (animasyonsuz).
+  function cevapGoster(card, q, secilen, canli) {
+    const dogru = secilen === q.d;
+    card.querySelectorAll(".sq-opt").forEach(b => { b.disabled = true; const oi = +b.dataset.oi; b.classList.add(oi === q.d ? "ok" : oi === secilen ? "no" : "sol"); });
+    card.classList.add(dogru ? "dogru" : "yanlis"); if (!canli) card.classList.add("kapali");
     const fb = card.querySelector(".sq-fb"), nx = el("button", "btn sm sq-next", card.nextElementSibling && card.nextElementSibling.classList.contains("sq-son") ? "Özeti gör" : "Sonraki soru");
     nx.type = "button";
     fb.append(el("b", dogru ? "ok" : "no", dogru ? "Doğru!" : "Doğru cevap: " + q.o[q.d]));
-    if (dogru && S.seri >= 3) fb.append(el("span", "sq-rozet", S.seri + " doğru üst üste"));
+    if (canli && dogru && S.seri >= 3) fb.append(el("span", "sq-rozet", S.seri + " doğru üst üste"));
     fb.append(el("p", "", q.a), nx); fb.hidden = false;
     card.querySelector(".sq-ipucu").hidden = true;
+    return { dogru, fb, nx };
+  }
+
+  function cevapla(card, btn) {
+    if (card._st.cevap !== null) return;
+    const q = BANKA[card.dataset.id], secilen = +btn.dataset.oi, dogru = secilen === q.d;
+    card._st.cevap = secilen; card.dataset.done = "1";
+    S.cevap++; S.seri = dogru ? S.seri + 1 : 0; if (dogru) S.dogru++;
+    kayit[q.id] = dogru ? 1 : 0; kaydet();
+    const { fb, nx } = cevapGoster(card, q, secilen, true);
     sayac(); pop("sqDogru"); if (dogru) { pop("sqSeri"); konfeti(card, btn); }
     if (!dogru && navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
     nx.focus({ preventScroll: true });
     // Şıklar çekildikten sonra hâlâ yer yetmiyorsa görseli küçült; açıklama ve "Sonraki" düğmesi her zaman görünür kalsın
     setTimeout(() => {
-      if (!card.isConnected) return;
+      if (!card.isConnected || !card.classList.contains("hid")) return;
       if (card.scrollHeight > card.clientHeight + 2 && card.querySelector(".sq-gorsel")) card.classList.add("kisa");
       fb.scrollIntoView({ block: "nearest", behavior: azalt() ? "auto" : "smooth" });
     }, 640);
