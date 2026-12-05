@@ -22,21 +22,23 @@ export default async function mount(ctx) {
   try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const id in v) if (BANKA[id] && (v[id] === 0 || v[id] === 1)) kayit[id] = v[id]; } catch (_) {}
   const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(kayit)); } catch (_) {} };
 
-  const feed = $("sqFeed"), S = { konu: "hepsi", sv: 0, deste: [], dogru: 0, seri: 0, cevap: 0 };
+  const feed = $("sqFeed"), S = { konu: "hepsi", sv: 0, sinif: 0, deste: [], dogru: 0, seri: 0, cevap: 0 };
   let aktif = null, sonKart = null;
-  $("sqSub").textContent = SORU_BANKASI.length + " soru · kolay, orta, zor";
+  $("sqSub").textContent = SORU_BANKASI.length + " soru · " + SORU_BANKASI.filter(q => q.g).length + " görselli";
 
   // ---- Filtre düğmeleri
-  const chipGrubu = (host, liste, secili, sec) => {
+  const chipGrubu = (host, liste, secili, sec, grup) => {
     liste.forEach(([anahtar, etiket]) => {
-      const b = el("button", "sq-chip", etiket); b.type = "button"; b.dataset.v = String(anahtar);
+      const b = el("button", "sq-chip", etiket); b.type = "button"; b.dataset.v = String(anahtar); b.dataset.g = grup;
       b.setAttribute("aria-pressed", String(String(anahtar) === String(secili)));
-      b.onclick = () => { host.querySelectorAll(".sq-chip").forEach(x => x.setAttribute("aria-pressed", String(x === b))); sec(anahtar); kur(); };
+      b.onclick = () => { host.querySelectorAll('.sq-chip[data-g="' + grup + '"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); sec(anahtar); kur(); };
       host.append(b);
     });
   };
-  chipGrubu($("sqKonu"), [["hepsi", "Tümü"], ...Object.entries(KONULAR)], "hepsi", v => { S.konu = v; });
-  chipGrubu($("sqSev"), [[0, "Her seviye"], ...Object.entries(SEVIYELER)], 0, v => { S.sv = +v; });
+  chipGrubu($("sqKonu"), [["hepsi", "Tümü"], ...Object.entries(KONULAR)], "hepsi", v => { S.konu = v; }, "k");
+  chipGrubu($("sqSev"), [[0, "Her seviye"], ...Object.entries(SEVIYELER)], 0, v => { S.sv = +v; }, "sv");
+  $("sqSev").append(el("span", "sq-ayrac"));
+  chipGrubu($("sqSev"), [[0, "Tüm sorular"], [9, "9. sınıf"], [10, "10. sınıf"], [11, "11. sınıf"]], 0, v => { S.sinif = +v; }, "sn");
 
   // ---- Kart parçaları
   const pips = sv => { const p = el("span", "sq-pips"); p.setAttribute("role", "img"); p.setAttribute("aria-label", "Seviye: " + SEVIYELER[sv]); p.dataset.sv = String(sv); for (let i = 1; i <= 3; i++) p.append(el("i", i <= sv ? "on" : "")); p.append(el("em", "", SEVIYELER[sv])); return p; };
@@ -44,14 +46,18 @@ export default async function mount(ctx) {
   function kart(q, i, n) {
     const c = el("section", "sq-card"); c.dataset.id = q.id;
     const ust = el("div", "sq-ust");
-    ust.append(el("span", "sq-konu k-" + q.k, KONULAR[q.k]), pips(q.sv), el("span", "sq-no", (i + 1) + " / " + n));
+    ust.append(el("span", "sq-konu k-" + q.k, KONULAR[q.k]), pips(q.sv));
+    if (q.cikti) { const ct = el("span", "sq-cikti", q.cikti); ct.title = q.sinif + ". sınıf Maarif öğrenme çıktısı"; ust.append(ct); }
+    ust.append(el("span", "sq-no", (i + 1) + " / " + n));
     const sec = el("div", "sq-sec"); sec.setAttribute("role", "group"); sec.setAttribute("aria-label", "Seçenekler");
     karistir([0, 1, 2, 3]).forEach((oi, p) => {
       const b = el("button", "sq-opt"); b.type = "button"; b.dataset.oi = String(oi);
       b.append(el("i", "sq-harf", "ABCD"[p]), el("span", "", q.o[oi])); sec.append(b);
     });
     const fb = el("div", "sq-fb"); fb.hidden = true;
-    c.append(ust, el("h2", "sq-soru", q.s), sec, fb, el("div", "sq-ipucu", "Cevapla, sonra kaydır"));
+    c.append(ust, el("h2", "sq-soru", q.s));
+    if (q.g) c.append(el("div", "sq-gorsel"));
+    c.append(sec, fb, el("div", "sq-ipucu", "Cevapla, sonra kaydır"));
     return c;
   }
 
@@ -64,7 +70,7 @@ export default async function mount(ctx) {
   }
 
   function bos() {
-    const c = el("section", "sq-card sq-son"); c.append(el("h2", "sq-soru", "Bu seçimde soru yok"), el("p", "sq-alt", "Başka bir ders ya da seviye seç."));
+    const c = el("section", "sq-card sq-son"); c.append(el("h2", "sq-soru", "Bu seçimde soru yok"), el("p", "sq-alt", S.sinif ? "Bu sınıf için etiketli soru bu derste henüz yok. Başka bir ders seç ya da “Tüm sorular”a dön." : "Başka bir ders ya da seviye seç."));
     return c;
   }
 
@@ -79,7 +85,7 @@ export default async function mount(ctx) {
 
   // ---- Deste: önce hiç çözülmemişler, sonra yanlışlar, en sonda doğrular
   function kur() {
-    const liste = SORU_BANKASI.filter(q => (S.konu === "hepsi" || q.k === S.konu) && (!S.sv || q.sv === S.sv));
+    const liste = SORU_BANKASI.filter(q => (S.konu === "hepsi" || q.k === S.konu) && (!S.sv || q.sv === S.sv) && (!S.sinif || q.sinif === S.sinif));
     const grup = x => karistir(liste.filter(q => kayit[q.id] === x));
     S.deste = [...karistir(liste.filter(q => kayit[q.id] === undefined)), ...grup(0), ...grup(1)];
     S.dogru = S.seri = S.cevap = 0; aktif = null; sonKart = null;
@@ -88,7 +94,18 @@ export default async function mount(ctx) {
     else { S.deste.forEach((q, i) => feed.append(kart(q, i, S.deste.length))); feed.append(son()); }
     feed.scrollTop = 0;
     feed.querySelectorAll(".sq-card").forEach(c => io.observe(c));
-    sayac();
+    sayac(); gorselleriYukle();
+  }
+
+  // Görsel motoru yalnızca görselli bir soru varsa yüklenir (harita verisi de ancak harita sorusu varsa).
+  async function gorselleriYukle() {
+    const kutular = [...feed.querySelectorAll(".sq-gorsel")];
+    if (!kutular.length) return;
+    let m; try { m = await import("../gorsel.js"); } catch (_) { kutular.forEach(k => { k.textContent = "Görsel yüklenemedi."; }); return; }
+    for (const k of kutular) {
+      const q = BANKA[k.parentElement.dataset.id];
+      try { const svg = await m.gorselOlustur(q.g); if (k.isConnected) k.replaceChildren(svg); } catch (_) { if (k.isConnected) k.textContent = "Görsel yüklenemedi."; }
+    }
   }
 
   function cevapla(card, btn) {
