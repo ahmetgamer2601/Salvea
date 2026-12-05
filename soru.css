@@ -24,27 +24,31 @@ html[data-tema="koyu"] .sq-stats .hot{background:linear-gradient(180deg,#3a2f17,
 /* ---- Akış ve kart ---- */
 .sq-feed{height:calc(100vh - 320px);height:var(--sq-h,calc(100dvh - 320px));min-height:330px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;border-radius:26px;outline-offset:3px}
 .sq-feed::-webkit-scrollbar{display:none}
-.sq-card{--h:150;position:relative;isolation:isolate;box-sizing:border-box;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;overflow-y:auto;scrollbar-width:none;
-  background:radial-gradient(120% 60% at 100% 0%,hsl(var(--h) 55% 50% / .14),transparent 60%),var(--paper);border:1.5px solid var(--line);border-radius:26px;transition:border-color .35s;
-  content-visibility:auto;contain-intrinsic-size:auto 480px}
+.sq-card{--h:150;position:relative;box-sizing:border-box;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:10px;padding:16px 16px 14px;overflow-y:auto;scrollbar-width:none;
+  border:1.5px solid transparent;border-radius:26px;transition:border-color .35s}
+/* Bellek: akışta 133 kabuk vardır ama yalnızca ekrana yakın birkaç kartın içi doldurulur (hid). Boş kabuğa arka plan çizilmez. */
+.sq-card.hid,.sq-card.sq-son{border-color:var(--line);
+  background:linear-gradient(180deg,transparent 0,var(--paper) 62%),var(--motif,none),radial-gradient(120% 60% at 100% 0%,hsl(var(--h) 55% 50% / .14),transparent 60%),var(--paper)}
 .sq-card::-webkit-scrollbar{display:none}
-.sq-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;z-index:1;background:linear-gradient(90deg,hsl(var(--h) 55% 48%),hsl(calc(var(--h) + 30) 60% 55%));transform-origin:left;transform:scaleX(.2);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.sq-card.in::before{transform:none}
+.sq-card::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,hsl(var(--h) 55% 48%),hsl(calc(var(--h) + 30) 60% 55%));transform-origin:left;opacity:0}
+.sq-card.hid::before,.sq-card.sq-son::before{opacity:1}
+.sq-card.in::before{animation:sqcizgi .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sqcizgi{from{transform:scaleX(.2)}to{transform:none}}
 .sq-card.dogru{border-color:rgba(63,143,99,.75)}.sq-card.yanlis{border-color:rgba(196,87,74,.65)}
 .sq-card.yanlis{animation:sqkart .4s ease}
 .k-mat{--h:210}.k-geo{--h:265}.k-edb{--h:335}.k-tar{--h:28}.k-cog{--h:150}.k-fen{--h:188}
 .kk-mat{--h:210}.kk-geo{--h:265}.kk-edb{--h:335}.kk-tar{--h:28}.kk-cog{--h:150}.kk-fen{--h:188}
-/* derse özgü, yalnızca CSS ile çizilen arka plan dokusu: matematik noktalı kağıt, geometri eğik ızgara, edebiyat satırlı defter, tarih dalga, coğrafya izohips, fen ışın */
-.sq-card::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 0,transparent 65%);mask-image:linear-gradient(180deg,#000 0,transparent 65%)}
-.kk-mat::after{background:radial-gradient(hsl(var(--h) 45% 50% / .26) 1.2px,transparent 1.7px) 0 0/20px 20px}
-.kk-geo::after{background:repeating-linear-gradient(60deg,hsl(var(--h) 45% 50% / .14) 0 1px,transparent 1px 24px),repeating-linear-gradient(-60deg,hsl(var(--h) 45% 50% / .14) 0 1px,transparent 1px 24px)}
-.kk-edb::after{background:repeating-linear-gradient(180deg,hsl(var(--h) 45% 50% / .17) 0 1px,transparent 1px 26px)}
-.kk-tar::after{background:repeating-radial-gradient(circle at 100% 0,hsl(var(--h) 55% 50% / .16) 0 2px,transparent 2px 24px)}
-.kk-cog::after{background:repeating-radial-gradient(ellipse at 0 100%,hsl(var(--h) 45% 45% / .2) 0 1.5px,transparent 1.5px 17px)}
-.kk-fen::after{background:repeating-conic-gradient(from 0deg at 100% 0,hsl(var(--h) 55% 50% / .12) 0 8deg,transparent 8deg 16deg)}
-.sq-card>.sq-ust,.sq-card>.sq-sol,.sq-card>.sq-sag{opacity:0;transform:translateY(12px)}
-.sq-card.in>.sq-ust,.sq-card.in>.sq-sol,.sq-card.in>.sq-sag{opacity:1;transform:none;transition:opacity .45s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-.sq-card.in>.sq-sol{transition-delay:.07s}.sq-card.in>.sq-sag{transition-delay:.14s}
+/* derse özgü doku (yalnızca CSS, tek arka plan katmanı): matematik noktalı kağıt, geometri eğik ızgara, edebiyat satırlı defter, tarih dalga, coğrafya izohips, fen ışın */
+.kk-mat{--motif:radial-gradient(hsl(var(--h) 45% 50% / .26) 1.2px,transparent 1.7px) 0 0/20px 20px}
+.kk-geo{--motif:repeating-linear-gradient(60deg,hsl(var(--h) 45% 50% / .14) 0 1px,transparent 1px 24px)}
+.kk-edb{--motif:repeating-linear-gradient(180deg,hsl(var(--h) 45% 50% / .17) 0 1px,transparent 1px 26px)}
+.kk-tar{--motif:repeating-radial-gradient(circle at 100% 0,hsl(var(--h) 55% 50% / .16) 0 2px,transparent 2px 24px)}
+.kk-cog{--motif:repeating-radial-gradient(circle at 0 100%,hsl(var(--h) 45% 45% / .2) 0 1.5px,transparent 1.5px 17px)}
+.kk-fen{--motif:repeating-linear-gradient(120deg,hsl(var(--h) 55% 50% / .12) 0 2px,transparent 2px 20px)}
+.sq-card.in .sq-soru,.sq-card.in .sq-gorsel{animation:sqgir .5s cubic-bezier(.2,.8,.2,1) both}
+.sq-card.in .sq-gorsel{animation-delay:.07s}
+@keyframes sqgir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.sq-card.kapali .sq-opt.sol{display:none;animation:none}
 .sq-ust{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sq-konu{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;letter-spacing:.02em;padding:5px 11px;border-radius:999px;color:hsl(var(--h) 55% 36%);background:hsl(var(--h) 55% 50% / .15)}
 html[data-tema="koyu"] .sq-konu{color:hsl(var(--h) 65% 74%)}
@@ -121,9 +125,8 @@ html[data-tema="koyu"] .sq-harf{color:hsl(var(--h) 65% 76%)}
 html[data-tema="koyu"] .sq-gorsel,html[data-tema="koyu"] .sq-dlg-g{--g-vurgu:hsl(var(--h) 70% 68%);--g-mavi:#6aa5e0;--g-kirmizi:#e08a7e;--g-s1:#5db98a;--g-s2:#e0aa4a;--g-s3:#6aa5e0}
 .sq-gorsel{position:relative;flex:1 1 0;min-height:90px;border-radius:18px;background:var(--cream);border:1.5px solid var(--line);color:var(--sage);font-size:.85rem;display:grid;place-items:center;cursor:zoom-in;transition:border-color .2s}
 .sq-gorsel:hover{border-color:hsl(var(--h) 55% 48%)}
-.sq-gorsel:empty{background:linear-gradient(100deg,var(--cream) 30%,var(--mist) 50%,var(--cream) 70%);background-size:220% 100%;animation:sqkay 1.2s linear infinite}
+.sq-gorsel:empty{background:var(--cream)}
 .sq-gorsel>.g-svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);max-height:none}
-@keyframes sqkay{to{background-position:-120% 0}}
 .g-svg{width:100%;height:auto;display:block}
 .g-gizli{position:absolute;width:0;height:0;overflow:hidden}
 .g-cz{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -144,7 +147,7 @@ ellipse.g-cz{stroke:var(--g-vurgu);stroke-width:1.6}
 
 /* ---- Büyütme penceresi ---- */
 .sq-dlg{border:0;padding:0;background:transparent;width:min(96vw,1100px);max-width:none;max-height:96dvh;color:var(--ink)}
-.sq-dlg::backdrop{background:rgba(10,18,14,.66);backdrop-filter:blur(4px)}
+.sq-dlg::backdrop{background:rgba(10,18,14,.7)}
 .sq-dlg[open]{animation:sqdlg .3s cubic-bezier(.2,.8,.2,1)}
 .sq-dlg [hidden]{display:none!important}
 @keyframes sqdlg{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
@@ -165,9 +168,8 @@ ellipse.g-cz{stroke:var(--g-vurgu);stroke-width:1.6}
 .sq-dlg .sq-harf{flex:none}
 
 @media(prefers-reduced-motion:reduce){
-  .sq-card>.sq-ust,.sq-card>.sq-sol,.sq-card>.sq-sag,.sq-card.in>.sq-ust,.sq-card.in>.sq-sol,.sq-card.in>.sq-sag{opacity:1;transform:none;transition:none}
-  .sq-card::before{transform:none;transition:none}
-  .sq-opt.sol,.sq-opt.ok,.sq-opt.no,.sq-opt.ok::after,.sq-fb,.sq-rozet,.sq-stats b.pop,.sq-card.yanlis,.sq-card.in .sq-pips i.on,.sq-dlg[open],.sq-gorsel:empty{animation:none}
+  .sq-card.in .sq-soru,.sq-card.in .sq-gorsel,.sq-card.in::before{animation:none}
+  .sq-opt.sol,.sq-opt.ok,.sq-opt.no,.sq-opt.ok::after,.sq-fb,.sq-rozet,.sq-stats b.pop,.sq-card.yanlis,.sq-card.in .sq-pips i.on,.sq-dlg[open]
   .sq-bar i,.sq-opt,.sq-chip,.sq-dlg-g .g-svg{transition:none}
 }
 
