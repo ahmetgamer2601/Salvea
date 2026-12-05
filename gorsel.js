@@ -4,12 +4,17 @@
 const NS = "http://www.w3.org/2000/svg";
 const SAYISAL = new Set(["x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "width", "height"]);
 const METIN = new Set(["class", "points", "d", "viewBox", "role", "aria-label", "text-anchor", "aria-hidden"]);
+const KIMLIK = /^#?[a-z0-9-]{1,40}$/;   // id ve href yalnızca bu biçimde kabul edilir
 const f = v => { const n = Number(v); return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0; };
 const mt = v => String(v == null ? "" : v);
 
 function e(tag, at, txt) {
   const n = document.createElementNS(NS, tag);
-  for (const k in (at || {})) { if (SAYISAL.has(k)) n.setAttribute(k, f(at[k])); else if (METIN.has(k)) n.setAttribute(k, mt(at[k])); }
+  for (const k in (at || {})) {
+    if (SAYISAL.has(k)) n.setAttribute(k, f(at[k]));
+    else if (METIN.has(k)) n.setAttribute(k, mt(at[k]));
+    else if ((k === "id" || k === "href") && KIMLIK.test(mt(at[k]))) n.setAttribute(k, mt(at[k]));
+  }
   if (txt != null) n.textContent = mt(txt);
   return n;
 }
@@ -137,10 +142,23 @@ function yigin(sp) {
 }
 
 // ---- Türkiye haritası (il düzeyi). v: vurgulu il kimlikleri, v2: ikinci renk
+// İl geometrisi sayfada yalnızca bir kez (gizli bir <svg> içinde) tutulur; her harita <use> ile ona başvurur. Böylece onlarca harita kartı
+// belleği ve çizim süresini şişirmez.
+let tanim = null;
+function haritaTanimlari() {
+  return tanim || (tanim = import("./harita-tr.js").then(({ HARITA, HARITA_VB }) => {
+    if (!document.getElementById("sq-harita-tanim")) {
+      const s = e("svg", { id: "sq-harita-tanim", class: "g-gizli", "aria-hidden": "true", width: 0, height: 0 }), d = e("defs");
+      for (const id in HARITA) d.append(e("path", { id: "il-" + id, d: HARITA[id].d }));
+      s.append(d); document.body.append(s);
+    }
+    return { HARITA, HARITA_VB };
+  }));
+}
 async function harita(sp) {
-  const { HARITA, HARITA_VB } = await import("./harita-tr.js");
+  const { HARITA, HARITA_VB } = await haritaTanimlari();
   const svg = kok(0, 0, sp.alt, HARITA_VB), v = new Set(sp.v || []), v2 = new Set(sp.v2 || []);
-  for (const id in HARITA) svg.append(e("path", { d: HARITA[id].d, class: "g-il" + (v.has(id) ? " v" : v2.has(id) ? " v2" : "") }));
+  for (const id in HARITA) svg.append(e("use", { href: "#il-" + id, class: "g-il" + (v.has(id) ? " v" : v2.has(id) ? " v2" : "") }));
   if (v.size && v.size <= 3) for (const id of v) { const p = HARITA[id]; if (p) svg.append(e("circle", { cx: p.m[0], cy: p.m[1], r: 34, class: "g-halka" })); }   // küçük illeri gözle bulmak için halka
   svg.setAttribute("class", "g-svg g-harita");
   return svg;
