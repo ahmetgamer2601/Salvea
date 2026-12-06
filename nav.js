@@ -18,7 +18,7 @@ const IC = {
   kisi: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
   randevu: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   program: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  soru: '<path d="M4 4h16v12H8l-4 4z"/><path d="M9.5 8.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 14h.01"/>',
+  salvion: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/>',  soru: '<path d="M4 4h16v12H8l-4 4z"/><path d="M9.5 8.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.4M12 14h.01"/>',
   kultur: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
   duyuru: '' + STILLER.duyuru.ikon,
   sinif: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
@@ -48,6 +48,7 @@ export function mountNav(me, active) {
     kisi: ["Kişiler", "#/kisi", "Okuldakilerle tanış"],
     gorev: ["Görevler", "#/gorev", ""],
     program: ["Program", "#/program", "Ders ve çalışma planın"],
+    salvion: ["Salvion", "#/salvion", t ? "Canlı yarışma başlat" : "Canlı bilgi yarışması"],
     soru: ["Soru akışı", "#/soru", "Ders soruları: kolay, orta, zor"],
     kultur: ["Bilgi kartları", "#/kultur", "Öğren, eğlen, tekrar et"],
     sohbet: ["Sohbet", "#/sohbet", ""],
@@ -57,7 +58,7 @@ export function mountNav(me, active) {
     sinif: ["Sınıfım", "#/sinif", t ? "Sınıf sohbeti, onaylar, otomatik sorular" : "Sınıf öğretmenin ve sınıf sohbeti"]
   };
   const prim = t ? ["home", "gorev", "sohbet", "randevu"] : ["home", "akis", "gorev", "sohbet"];
-  const more = t ? ["akis", "soru", "kisi", "sinif", "duyuru", "program", "kultur", "ayarlar"] : ["soru", "kisi", "sinif", "duyuru", "program", "randevu", "kultur", "ayarlar"];
+  const more = t ? ["salvion", "akis", "soru", "kisi", "sinif", "duyuru", "program", "kultur", "ayarlar"] : ["salvion", "soru", "kisi", "sinif", "duyuru", "program", "randevu", "kultur", "ayarlar"];
 
   const dock = el("nav", "dock"); dock.setAttribute("aria-label", "Ana gezinme");
   prim.forEach(k => {
