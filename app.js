@@ -19,6 +19,7 @@ const ROTA = {
   soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
+  sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
   sohbet: { key: "sohbet", baslik: "Sohbet", mod: () => import("./views/sohbet.js") },
   randevu: { key: "randevu", baslik: "Randevu", mod: () => import("./views/randevu.js") },
   ayarlar: { key: "ayarlar", baslik: "Ayarlar", mod: () => import("./views/ayarlar.js") },
