@@ -8,11 +8,12 @@
 // Puanı düzenleyenin tarayıcısı hesaplar; süre sunucu saatiyle ölçülür (bas ve ts = serverTimestamp).
 // Tüm metinler textContent ile yazılır (innerHTML'e veri girmez). Hafif DOM: tek soru ekranı, sürekli animasyon yok.
 import { db } from "../firebase.js";
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { SORU_BANKASI, KONULAR, SEVIYELER } from "../soru-bankasi.js";
 import { SABLONLAR } from "../salvion-sablon.js";
 import { ISIMLER } from "../veri.js";
 import { bildir } from "../push.js";
+import * as Ses from "../salvion-ses.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Salvion</b><span id="svSub"></span></div></header><div class="sv" id="sv"></div>`;
 export const max = "760px";
@@ -50,25 +51,52 @@ function konfeti() {
   for (let i = 0; i < 24; i++) { const x = el("i"); x.style.cssText = "left:" + Math.round(Math.random() * 100) + "%;--r:" + Math.round(Math.random() * 540) + "deg;--x:" + Math.round(Math.random() * 120 - 60) + "px;animation-delay:" + Math.round(Math.random() * 400) + "ms;background:hsl(" + Math.round(Math.random() * 360) + " 70% 55%)"; k.append(x); }
   document.body.append(k); setTimeout(() => k.remove(), 2600);
 }
+const titret = p => { try { if (!hafif() && navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
+/* Soru türleri: sec (çoktan seçmeli, doğru/yanlış, emoji), anket (puansız), yaz (yazarak cevap), sira (sıralama) */
+export const tipOf = q => q.tur === "anket" || q.tur === "yaz" || q.tur === "sira" ? q.tur : "sec";
+const kat = x => String(x || "").toLocaleLowerCase("tr").replace(/[çğıöşü]/g, c => ({ "ç": "c", "ğ": "g", "ı": "i", "ö": "o", "ş": "s", "ü": "u" }[c])).replace(/[^a-z0-9]+/g, "");
+export const eslesir = (y, anah) => { const k = kat(y); return !!k && String(anah).split("|").some(a => kat(a) === k); };
+const AYLAR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+const sezonKod = (kaydir = 0) => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + kaydir); return d.toISOString().slice(0, 7); };
+const sezonAd = kod => AYLAR[+kod.slice(5, 7) - 1] + " Ligi";
+/* Yarışma + gizli anahtar + oda belgelerini yazar (liste ekranı ve şablon kitaplığı kullanır). sorular: t alanı dahil, cevapsız. */
+export async function etkinlikKaydet(me, o) {
+  const ek = doc(collection(db, "etkinlikler"));
+  await setDoc(ek, { okulId: me.okulId, olusturan: me.uid, olusturanAd: (me.ad + " " + (me.soyad || "")).trim().slice(0, 80), baslik: o.baslik, aciklama: (o.aciklama || "").slice(0, 300), tur: "quiz", stil: "salvion", baslangic: Date.now(), durum: "planli", kapsam: o.kapsam, siniflar: o.kapsam === "siniflar" ? o.siniflar : [], takimli: !!o.takimli, takimBoyut: 4, sorular: o.sorular, onayGerekli: false, ts: serverTimestamp() });
+  await setDoc(doc(db, "etkinlikler", ek.id, "gizli", "anahtar"), { d: o.d, a: o.a });
+  await setDoc(doc(db, "etkinlikler", ek.id, "durum", "anlik"), { durum: "bekleme", soruNo: -1, sayac: {}, toplam: 0, ts: serverTimestamp() });
+  await setDoc(doc(db, "etkinlikler", ek.id, "skor", "anlik"), { p: {}, no: -1 });
+  return ek.id;
+}
+function ilk3(L, benimMi, yaz) {
+  const o = el("ol", "sv-top"), mx = Math.max(1, ...L.map(x => x.p)), ben = L.findIndex(benimMi), g = L.slice(0, 3).map((x, i) => [x, i]);
+  if (ben >= 3) g.push([L[ben], ben]);
+  g.forEach(([x, i]) => { const li = yaz(x, i); if (benimMi(x)) li.classList.add("ben"); const b = el("i", "sv-cb"); b.style.setProperty("--w", Math.max(6, Math.round(100 * x.p / mx)) + "%"); li.prepend(b); o.append(li); });
+  return o;
+}
 let _g = null;
 async function gorselCiz(kap, gs) { try { _g = _g || import("../gorsel.js"); const m = await _g; const svg = await m.gorselOlustur(JSON.parse(gs)); if (kap.isConnected) kap.replaceChildren(svg); } catch (_) { kap.remove(); } }
 
 export default async function mount(ctx) {
-  const me = ctx.me, root = ctx.$("sv"), yonetici = me.role === "teacher" || me.admin === true, id = ctx.query.get("id");
+  const me = ctx.me, root = ctx.$("sv"), yonetici = me.role === "teacher" || me.admin === true, yazar = (me.role === "teacher" || me.admin === true) || me.salvionYetki === true, id = ctx.query.get("id");
   ctx.$("svSub").textContent = (me.okul ? me.okul + " · " : "") + "Salvea'nın yarışma salonu";
   const toast = m => { const t = el("div", "sv-toast", m); t.setAttribute("role", "status"); root.append(t); setTimeout(() => t.remove(), 4000); };
+  const sesAc = () => Ses.ac(); document.addEventListener("pointerdown", sesAc, true); ctx.leave(() => { document.removeEventListener("pointerdown", sesAc, true); Ses.dur(); });
   const hata = e => root.replaceChildren(el("div", "empty", "Bir sorun oluştu. (" + ((e && (e.code || e.message)) || e) + ")"));
 
   // ===================================================================== LİSTE
   function liste() {
-    const kap = el("div", "sv-liste"), hero = el("section", "sv-hero"), bar = el("div", "sv-barust");
-    const lg = logo("sv-logo-b"), oz = el("div", "sv-ozellik"); ["Canlı yarış", "Sınıf ligi", "Herkese yer var"].forEach(x => oz.append(el("span", "", x)));
-    hero.append(lg, el("p", "sv-slogan", "Salvea'nın yarışma salonu"), el("p", "", "Herkes kendi cihazından katılır, puanlar sınıfına yazılır. Doğruluk, hızdan daha çok puan getirir; kimse dışarıda kalmaz."), oz);
+    const kap = el("div", "sv-liste"), hero = el("section", "sv-hero"), bar = el("div", "sv-barust"), ligK = el("section", "sv-lig"), gecK = el("section", "sv-gecmis");
+    const oz = el("div", "sv-ozellik"); ["Canlı yarış", "Sınıf ligi", "Herkese yer var"].forEach(x => oz.append(el("span", "", x)));
+    hero.append(logo("sv-logo-b"), el("p", "sv-slogan", "Salvea'nın yarışma salonu"), el("p", "", "Herkes kendi cihazından katılır, puanlar sınıfına yazılır. Doğruluk, hızdan daha çok puan getirir; kimse dışarıda kalmaz."), oz);
     if (yonetici) bar.append(dugme("Yeni yarışma", olustur));
+    if (yazar) bar.append(dugme("Şablon kitaplığı", () => ctx.go("sablon")));
     bar.append(dugme("Yenile", yukle, "btn sm ghost"));
-    const ef = dugme(hafif() ? "Efektler: kapalı" : "Efektler: açık", () => { try { localStorage.setItem("salvion_hafif", hafif() ? "0" : "1"); } catch (_) {} ef.textContent = hafif() ? "Efektler: kapalı" : "Efektler: açık"; }, "btn sm ghost"); bar.append(ef);
-    root.replaceChildren(hero, bar, kap);
+    const ef = dugme(hafif() ? "Efektler: kapalı" : "Efektler: açık", () => { try { localStorage.setItem("salvion_hafif", hafif() ? "0" : "1"); } catch (_) {} ef.textContent = hafif() ? "Efektler: kapalı" : "Efektler: açık"; }, "btn sm ghost");
+    const sb = dugme(Ses.modKisa(), () => { Ses.modSonraki(); sb.textContent = Ses.modKisa(); }, "btn sm ghost"); bar.append(ef, sb);
+    root.replaceChildren(hero, bar, kap, ligK, gecK);
     ctx.every(() => { if (!document.hidden) yukle(); }, 45000);
+    ligYukle(); gecmisYukle();
     return yukle();
     async function yukle() {
       if (!me.okulId) return kap.replaceChildren(el("div", "empty", "Okul bilgin bulunamadı."));
@@ -78,7 +106,7 @@ export default async function mount(ctx) {
       if (!r.length) return kap.replaceChildren(el("div", "empty", "Yarışmalar okunamadı: " + (h1.code || h1.message))); if (h1) console.warn("Salvion listesi kısmen okunamadı:", h1.message);
       const m = new Map(); r.forEach(s => s.forEach(d => m.set(d.id, { id: d.id, ...d.data() })));
       const L = [...m.values()].filter(e => e.stil === "salvion").sort((a, b) => (b.durum === "canli") - (a.durum === "canli") || (b.baslangic || 0) - (a.baslangic || 0));
-      kap.replaceChildren(...(L.length ? L.map(kart) : [el("div", "empty", yonetici ? "Açık yarışma yok. “Yeni yarışma” ile başlat." : "Şu an açık bir yarışma yok. Öğretmenin başlattığında burada ve bildirim olarak göreceksin.")]));
+      kap.replaceChildren(...(L.length ? L.map(kart) : [el("div", "empty", yazar ? "Açık yarışma yok. Yeni yarışma ya da şablon kitaplığıyla başlayabilirsin." : "Şu an açık bir yarışma yok. Öğretmenin başlattığında burada ve bildirim olarak göreceksin.")]));
     }
     function kart(e) {
       const k = el("article", "sv-kart"), canli = e.durum === "canli", r = el("div", "sv-satir");
@@ -86,6 +114,28 @@ export default async function mount(ctx) {
       k.append(r, el("small", "", (e.sorular || []).length + " soru · " + (e.kapsam === "okul" ? "Tüm okul" : (e.siniflar || []).join(", ")) + (e.takimli ? " · Takımlı" : "") + " · " + (e.olusturanAd || "")));
       const a = el("a", "btn sm fcta", e.olusturan === me.uid ? "Yönet" : canli ? "Katıl" : "Bekle"); a.href = "#/salvion?id=" + encodeURIComponent(e.id); a.style.textDecoration = "none"; k.append(a);
       return k;
+    }
+    async function ligYukle() {
+      if (!me.okulId) return;
+      const oku = async k => { try { const s = await getDoc(doc(db, "salvionLig", me.okulId + "_" + k)); return s.exists() ? s.data() : null; } catch (_) { return null; } };
+      const [bu, onceki] = await Promise.all([oku(sezonKod()), oku(sezonKod(-1))]);
+      ligK.replaceChildren(el("h3", "", sezonAd(sezonKod())));
+      const L = Object.entries((bu && bu.siniflar) || {}).map(([k, v]) => ({ k, p: v.p || 0, m: v.m || 0 })).sort((a, b) => b.p - a.p);
+      if (!L.length) ligK.append(el("p", "sv-not", "Bu ay henüz sayılan bir maç yok. İlk maçtan sonra sınıf sıralaması burada belirir."));
+      else {
+        ligK.append(ilk3(L, x => x.k === sk(me), (x, i) => { const li = el("li"); li.append(el("b", "", (i + 1) + ". " + x.k), el("small", "", x.m + " maç"), el("span", "", x.p + " puan")); return li; }));
+        const son = ((bu && bu.sonuclar) || []).slice(-3).reverse(); if (son.length) { const o = el("div", "sv-sonmac"); son.forEach(x => o.append(el("small", "", x.baslik + (x.ilk && x.ilk[0] ? " · 1. " + x.ilk[0].k : "")))); ligK.append(o); }
+      }
+      if (onceki && onceki.sampiyon) ligK.append(el("p", "sv-sampiyon", "Geçen ayın şampiyonu: " + onceki.sampiyon.k + " · " + onceki.sampiyon.p + " puan"));
+    }
+    async function gecmisYukle() {
+      if (!me.okulId) return;
+      const c = collection(db, "etkinlikler"), A = where("okulId", "==", me.okulId), B = where("durum", "==", "bitti"), O = orderBy("baslangic", "desc"), Lm = limit(8);
+      const sor = yonetici ? [query(c, A, B, O, Lm)] : [query(c, A, B, where("kapsam", "==", "okul"), O, Lm), query(c, A, B, where("siniflar", "array-contains", sk(me)), O, Lm)];
+      const r = (await Promise.all(sor.map(q => getDocs(q).catch(e => { console.warn("Salvion geçmişi için Firestore dizini gerekebilir:", e.message); return null; })))).filter(Boolean);
+      const m = new Map(); r.forEach(sn => sn.forEach(d => m.set(d.id, { id: d.id, ...d.data() })));
+      const L = [...m.values()].filter(e => e.stil === "salvion").sort((a, b) => (b.baslangic || 0) - (a.baslangic || 0)).slice(0, 8);
+      gecK.replaceChildren(...(L.length ? [el("h3", "", "Son sonuçlar"), ...L.map(e => { const k = el("a", "sv-gec"); k.href = "#/salvion?id=" + encodeURIComponent(e.id); k.append(el("b", "", e.baslik), el("small", "", new Date(e.baslangic).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " · " + (e.sorular || []).length + " soru")); return k; })] : []));
     }
   }
 
@@ -144,12 +194,8 @@ export default async function mount(ctx) {
         const x = { id: q.id, s: q.s, o, t: F.sure }; if (q.g) x.gs = JSON.stringify(q.g); return x;
       });
       try {
-        const ek = doc(collection(db, "etkinlikler"));
-        await setDoc(ek, { okulId: me.okulId, olusturan: me.uid, olusturanAd: (me.ad + " " + me.soyad).slice(0, 80), baslik, aciklama: temaAd().slice(0, 300), tur: "quiz", stil: "salvion", baslangic: Date.now(), durum: "planli", kapsam: F.kapsam, siniflar: F.kapsam === "siniflar" ? [...F.sec] : [], takimli: F.takimli, takimBoyut: 4, sorular, onayGerekli: false, ts: serverTimestamp() });
-        await setDoc(doc(db, "etkinlikler", ek.id, "gizli", "anahtar"), { d, a });
-        await setDoc(doc(db, "etkinlikler", ek.id, "durum", "anlik"), { durum: "bekleme", soruNo: -1, sayac: {}, toplam: 0, ts: serverTimestamp() });
-        await setDoc(doc(db, "etkinlikler", ek.id, "skor", "anlik"), { p: {}, no: -1 });
-        ctx.go("salvion", "id=" + ek.id);
+        const eid = await etkinlikKaydet(me, { baslik, aciklama: temaAd(), kapsam: F.kapsam, siniflar: [...F.sec], takimli: F.takimli, sorular, d, a });
+        ctx.go("salvion", "id=" + eid);
       } catch (e) { F.bekle = false; ciz(); toast("Oluşturulamadı: " + (e.code || e.message)); }
     }
   }
@@ -160,7 +206,7 @@ export default async function mount(ctx) {
     let e0; try { const s = await getDoc(etkRef); if (!s.exists()) return root.replaceChildren(el("div", "empty", "Bu yarışma bulunamadı ya da silinmiş.")); e0 = { id, ...s.data() }; } catch (e) { return hata(e); }
     if (e0.stil !== "salvion") return root.replaceChildren(el("div", "empty", "Bu etkinlik türü bu sürümde desteklenmiyor."));
     const host = e0.olusturan === me.uid, oyuncu = !host && me.role === "student";
-    const S = { e: e0, d: null, skor: { p: {} }, kat: new Map(), katildim: false, cev: {}, kontrol: {}, say: {}, gor: new Set(), otomatik: true, ui: null, anahtar: null };
+    const S = { e: e0, d: null, skor: { p: {} }, kat: new Map(), katildim: false, cev: {}, kontrol: {}, say: {}, gor: new Set(), sira: {}, yaz: {}, otomatik: true, ui: null, anahtar: null };
     if (host) { try { S.anahtar = (await getDoc(doc(db, "etkinlikler", id, "gizli", "anahtar"))).data(); } catch (e) { return hata(e); } }
     if (oyuncu) { try { S.katildim = (await getDoc(doc(db, "etkinlikler", id, "katilimcilar", me.uid))).exists(); } catch (_) {} }
 
@@ -173,8 +219,9 @@ export default async function mount(ctx) {
     ctx.leave(() => { clearTimeout(S.tm); clearTimeout(S.sy); });
     ctx.every(() => {
       const u = S.ui; if (!u || !u.bar.isConnected || !S.bitis) return;
-      const kalan = Math.max(0, (S.bitis - Date.now()) / 1000);
-      u.bar.style.transform = "scaleX(" + Math.min(1, kalan / (S.sure || 1)) + ")"; u.sn.textContent = String(Math.ceil(kalan)); u.bar.parentNode.classList.toggle("az", kalan <= 5);
+      const kalan = Math.max(0, (S.bitis - Date.now()) / 1000), sn = Math.ceil(kalan);
+      u.bar.style.transform = "scaleX(" + Math.min(1, kalan / (S.sure || 1)) + ")"; u.sn.textContent = String(sn); u.bar.parentNode.classList.toggle("az", kalan <= 5);
+      if (sn >= 1 && sn <= 5 && S.sonTik !== S.bitisNo + ":" + sn) { S.sonTik = S.bitisNo + ":" + sn; Ses.efekt(sn === 1 ? "son" : "tik"); }
     }, 250);
 
     const taban = () => { const t = {}; if (S.d) for (const k of ["sayac", "toplam", "takim", "takimAd"]) if (S.d[k] !== undefined) t[k] = S.d[k]; return t; };
@@ -183,6 +230,7 @@ export default async function mount(ctx) {
 
     // ---- düzenleyen işlemleri
     async function ac() {
+      Ses.ac();
       try { await updateDoc(etkRef, { durum: "canli", canliTs: serverTimestamp() }); } catch (e) { return toast("Oda açılamadı: " + (e.code || e.message)); }
       bildir("etkinlik", { id }).then(r => { if (r && !r.hata && r.gonderilen != null) toast("Bildirim " + r.gonderilen + " kişiye gönderildi."); }).catch(() => {});
     }
@@ -190,7 +238,7 @@ export default async function mount(ctx) {
       const uids = [...S.kat.keys()]; if (!uids.length) return toast("Henüz kimse katılmadı.");
       const yeni = { sayac: sayacHesap(), toplam: uids.length };
       if (S.e.takimli) { const k = karistir(uids), n = k.length < 4 ? 1 : Math.max(2, Math.ceil(k.length / 5)), takim = {}; k.forEach((u, i) => { takim[u] = i % n; }); yeni.takim = takim; yeni.takimAd = Array.from({ length: n }, (_, i) => ISIMLER[i % ISIMLER.length] + " Takımı"); }
-      await soruyaGec(0, yeni);
+      Ses.efekt("basla"); await soruyaGec(0, yeni);
     }
     async function soruyaGec(i, yeni) {
       try { await setDoc(durumRef, { ...(yeni || taban()), durum: "soru", soruNo: i, sure: S.e.sorular[i].t, bas: serverTimestamp(), ts: serverTimestamp() }); } catch (e) { S.ilerledi = -1; toast("Soru açılamadı: " + (e.code || e.message)); }
@@ -204,17 +252,21 @@ export default async function mount(ctx) {
     async function kapat(i) {
       if (S.kapaniyor === i) return; S.kapaniyor = i; clearTimeout(S.tm);
       try {
-        const q = S.e.sorular[i], dg = S.anahtar.d[i], baz = (S.skor && S.skor.p) || {}; let p = {}; const sayi = [0, 0, 0, 0];
+        const q = S.e.sorular[i], tip = tipOf(q), dg = S.anahtar.d[i], baz = (S.skor && S.skor.p) || {}; let p = {}; const sayi = [0, 0, 0, 0];
         if (S.skor && S.skor.no === i) p = baz;
         else {
           const [ds, ys] = await Promise.all([getDoc(durumRef), getDocs(query(collection(db, "etkinlikler", id, "yanitlar"), where("soruNo", "==", i)))]);
           const bas = ms(ds.data().bas), yari = q.t / 2, kz = {};
-          ys.forEach(y => { const v = y.data(); if (!S.kat.has(v.uid)) return; if (v.secim >= 0 && v.secim < q.o.length) sayi[v.secim]++; if (v.secim === dg) { const gec = Math.max(0, (ms(v.ts) - bas) / 1000); kz[v.uid] = gec <= yari ? 1000 : Math.round(1000 - 400 * Math.min(1, (gec - yari) / yari)); } });
+          ys.forEach(y => {
+            const v = y.data(); if (!S.kat.has(v.uid)) return; let dogru = false;
+            if (tip === "sec" || tip === "anket") { if (v.secim >= 0 && v.secim < q.o.length) sayi[v.secim]++; dogru = tip === "sec" && v.secim === dg; }
+            else { dogru = tip === "yaz" ? eslesir(v.yanit, dg) : v.yanit === dg; sayi[dogru ? 0 : 1]++; }
+            if (dogru) { const gec = Math.max(0, (ms(v.ts) - bas) / 1000); kz[v.uid] = gec <= yari ? 1000 : Math.round(1000 - 400 * Math.min(1, (gec - yari) / yari)); }
+          });
           S.kat.forEach((_, u) => { const b = baz[u] || [0, 0, 0], k1 = kz[u] || 0; p[u] = [b[0] + k1, k1, (b[2] || 0) + (kz[u] ? 1 : 0)]; });
           await setDoc(skorRef, { p, no: i, ts: serverTimestamp() });
         }
-        const top = enIyi(p, 5);
-        await setDoc(durumRef, { ...taban(), durum: "sonuc", soruNo: i, sure: q.t, dogru: dg, aciklama: S.anahtar.a[i] || "", dagilim: sayi, top, ts: serverTimestamp() });
+        await setDoc(durumRef, { ...taban(), durum: "sonuc", soruNo: i, sure: q.t, dogru: dg, aciklama: S.anahtar.a[i] || "", dagilim: sayi, top: enIyi(p, 5), ts: serverTimestamp() });
       } catch (e) { S.kapaniyor = -1; toast("Sonuç yazılamadı: " + (e.code || e.message)); }
     }
     const enIyi = (p, n) => [...S.kat].map(([u, k]) => ({ ad: k.ad, k: k.sinifKey || "", p: (p[u] || [0])[0], g: (p[u] || [0, 0, 0])[2] || 0 })).sort((a, b) => b.p - a.p || b.g - a.g || a.ad.localeCompare(b.ad, "tr")).slice(0, n).map(({ ad, k, p }) => ({ ad, k, p }));
@@ -224,20 +276,30 @@ export default async function mount(ctx) {
         S.kat.forEach((k, u) => { const v = p[u] || [0, 0, 0], a = k.sinifKey || "?"; dsum += v[2] || 0; (sinif[a] = sinif[a] || { p: 0, n: 0 }); sinif[a].p += v[0]; sinif[a].n++; const t = S.d && S.d.takim ? S.d.takim[u] : undefined; if (t !== undefined) { (takim[t] = takim[t] || { p: 0, n: 0 }); takim[t].p += v[0]; takim[t].n++; } });
         const siniflar = Object.entries(sinif).map(([k, v]) => ({ k, p: Math.round(v.p / v.n), n: v.n })).sort((a, b) => b.p - a.p);
         const takimlar = Object.entries(takim).map(([t, v]) => ({ ad: S.d.takimAd[+t], p: Math.round(v.p / v.n) })).sort((a, b) => b.p - a.p);
-        const basari = S.kat.size ? Math.round(100 * dsum / (S.kat.size * n)) : 0;
-        await setDoc(durumRef, { ...taban(), durum: "bitti", top: enIyi(p, 5), siniflar, takimlar, basari, soru: n, ts: serverTimestamp() });
+        const puanli = S.e.sorular.filter(q => tipOf(q) !== "anket").length || 1, basari = S.kat.size ? Math.round(100 * dsum / (S.kat.size * puanli)) : 0;
+        await setDoc(durumRef, { ...taban(), durum: "bitti", top: enIyi(p, 5), siniflar, takimlar, basari, soru: puanli, ts: serverTimestamp() });
         await updateDoc(etkRef, { durum: "bitti" });
+        bildir("salvionBitir", { id }).then(r => { if (r && r.eklenen) toast("Lig puanları işlendi."); }).catch(() => {});
       } catch (e) { S.ilerledi = -1; toast("Yarışma bitirilemedi: " + (e.code || e.message)); }
     }
-    async function sil() { if (!confirm("Bu yarışma silinsin mi?")) return; try { await deleteDoc(etkRef); ctx.go("salvion"); } catch (e) { toast("Silinemedi: " + (e.code || e.message)); } }
+    async function sil() {
+      if (!confirm("Bu yarışma silinsin mi?")) return;
+      try {
+        for (const alt of ["katilimcilar"]) { const sn = await getDocs(collection(db, "etkinlikler", id, alt)); for (const d of sn.docs) await deleteDoc(doc(db, "etkinlikler", id, alt, d.id)).catch(() => {}); }
+        for (const [k, dd] of [["gizli", "anahtar"], ["durum", "anlik"], ["skor", "anlik"]]) await deleteDoc(doc(db, "etkinlikler", id, k, dd)).catch(() => {});
+        await deleteDoc(etkRef); ctx.go("salvion");
+      } catch (e) { toast("Silinemedi: " + (e.code || e.message)); }
+    }
 
     // ---- oyuncu işlemleri
     async function katil() {
-      try { await setDoc(doc(db, "etkinlikler", id, "katilimcilar", me.uid), { uid: me.uid, ad: me.takmaAd || me.ad, sinifKey: sk(me), ts: serverTimestamp() }); S.katildim = true; ciz(); } catch (e) { toast("Katılınamadı: " + (e.code || e.message)); }
+      Ses.ac();
+      try { await setDoc(doc(db, "etkinlikler", id, "katilimcilar", me.uid), { uid: me.uid, ad: me.takmaAd || me.ad, sinifKey: sk(me), ts: serverTimestamp() }); S.katildim = true; Ses.efekt("katil"); titret(25); ciz(); } catch (e) { toast("Katılınamadı: " + (e.code || e.message)); }
     }
     async function cevapla(i, k) {
-      if (S.cev[i] !== undefined) return; S.cev[i] = k; ciz();
-      try { await setDoc(doc(db, "etkinlikler", id, "yanitlar", me.uid + "_" + i), { uid: me.uid, soruNo: i, secim: k, ts: serverTimestamp() }); }
+      if (S.cev[i] !== undefined) return; S.cev[i] = k; Ses.efekt("sec"); titret(15); ciz();
+      const veri = { uid: me.uid, soruNo: i, ts: serverTimestamp() }; if (typeof k === "number") veri.secim = k; else veri.yanit = String(k).slice(0, 40);
+      try { await setDoc(doc(db, "etkinlikler", id, "yanitlar", me.uid + "_" + i), veri); }
       catch (e) { S.cev[i] = -1; ciz(); toast("Süre dolduğu için cevabın alınamadı."); }
     }
     function sira() {
@@ -249,14 +311,20 @@ export default async function mount(ctx) {
     // ---- ekranlar
     function ust() {
       const k = el("div", "sv-ust"), a = el("a", "sv-geri", "← Yarışmalar"); a.href = "#/salvion";
-      const durum = S.e.durum === "bitti" ? "Bitti" : S.e.durum === "canli" ? "Canlı" : "Planlı";
-      k.append(a, el("b", "", S.e.baslik), el("span", "sv-rozet" + (S.e.durum === "canli" ? " canli" : ""), durum));
+      const durum = S.e.durum === "bitti" ? "Bitti" : S.e.durum === "canli" ? "Canlı" : "Planlı", sb = dugme(Ses.modKisa(), () => { Ses.modSonraki(); ciz(); }, "btn sm ghost sv-sesbtn");
+      k.append(a, el("b", "", S.e.baslik), el("span", "sv-rozet" + (S.e.durum === "canli" ? " canli" : ""), durum), sb);
       return k;
     }
     function bos(b, m) { const k = el("section", "sv-kart sv-orta"); k.append(logo("sv-logo-k"), el("h2", "", b), el("p", "", m)); return k; }
     function ekran() {
       S.ui = null; const d = S.d || { durum: "bekleme" }, bitti = S.e.durum === "bitti" || d.durum === "bitti", ak = (bitti ? "bitti" : d.durum) + ":" + d.soruNo + ":" + S.e.durum;
       S.yeni = S.ak !== ak; S.ak = ak; const k = [ust()];
+      if (S.yeni) {
+        if (bitti) { Ses.muzik(null); Ses.efekt("podyum"); titret([60, 40, 60]); }
+        else if (S.e.durum === "canli" && d.durum === "soru") { Ses.muzik("soru"); Ses.efekt("soru"); }
+        else if (S.e.durum === "canli" && d.durum === "sonuc") Ses.muzik(null);
+        else if (S.e.durum === "canli") Ses.muzik("lobi"); else Ses.muzik(null);
+      }
       if (bitti) k.push(d.durum === "bitti" ? final(d) : bos("Yarışma bitti", "Sonuçlar hazırlanıyor…"));
       else if (S.e.durum === "planli") k.push(host ? hostPlanli() : bos("Oda henüz açılmadı", "Öğretmenin odayı açınca burada Katıl düğmesi çıkar. Bu sayfayı açık tutabilirsin."));
       else if (d.durum === "soru") k.push(soruEkrani(d, false));
@@ -282,40 +350,72 @@ export default async function mount(ctx) {
     }
     function soruEkrani(d, sonuc) {
       const i = d.soruNo, q = S.e.sorular[i], n = S.e.sorular.length; if (!q) return bos("Soru bulunamadı", "Sayfayı yenile.");
-      const k = el("section", "sv-soru" + (S.yeni ? " anim" : "")), bas = el("div", "sv-satir"), nk = el("div", "sv-nokta");
-      bas.append(el("span", "sv-sayi", "Soru " + (i + 1) + " / " + n)); for (let j = 0; j < n; j++) nk.append(el("i", j < i ? "bit" : j === i ? "su" : ""));
+      const tip = tipOf(q), k = el("section", "sv-soru" + (S.yeni ? " anim" : "")), bas = el("div", "sv-satir"), nk = el("div", "sv-nokta");
+      bas.append(el("span", "sv-sayi", "Soru " + (i + 1) + " / " + n + (tip === "anket" ? " · anket" : "")));
+      for (let j = 0; j < n; j++) nk.append(el("i", j < i ? "bit" : j === i ? "su" : ""));
       if (!sonuc) {
         const sn = el("span", "sv-sn", String(q.t)); bas.append(sn);
         if (S.bitisNo !== i) { S.bitisNo = i; S.bitis = Date.now() + q.t * 1000; S.sure = q.t; }
         const z = el("div", "sv-zaman"), b = el("i"); z.append(b); k.append(bas, nk, z); S.ui = { bar: b, sn };
-        if (oyuncu && S.katildim && S.cev[i] === undefined && !S.kontrol[i]) { S.kontrol[i] = true; getDoc(doc(db, "etkinlikler", id, "yanitlar", me.uid + "_" + i)).then(s => { if (s.exists()) { S.cev[i] = s.data().secim; ciz(); } }).catch(() => {}); }
+        if (oyuncu && S.katildim && S.cev[i] === undefined && !S.kontrol[i]) { S.kontrol[i] = true; getDoc(doc(db, "etkinlikler", id, "yanitlar", me.uid + "_" + i)).then(s => { if (s.exists()) { const v = s.data(); S.cev[i] = v.secim !== undefined ? v.secim : v.yanit; ciz(); } }).catch(() => {}); }
       } else k.append(bas, nk);
       if (oyuncu && !S.katildim && !sonuc) { const b = el("div", "sv-uyari"); b.append(el("span", "", "Henüz katılmadın. "), dugme("Şimdi katıl", katil, "btn sm")); k.append(b); }
-      k.append(el("h2", "sv-s", q.s));
+      k.append(el("h2", "sv-s" + (q.tur === "emoji" ? " sv-emoji" : ""), q.s));
+      if (q.im && /^data:image\/jpeg;base64,/.test(q.im)) { const im = el("img", "sv-im"); im.src = q.im; im.alt = ""; k.append(im); }
       if (q.gs) { const g = el("div", "sq-gorsel sv-g"); k.append(g); gorselCiz(g, q.gs); }
-      const sik = el("div", "sv-sikler"), benim = S.cev[i], toplamC = sonuc ? (d.dagilim || []).reduce((a, b) => a + b, 0) : 0;
-      q.o.forEach((t, j) => {
-        const aktif = oyuncu && S.katildim && !sonuc && benim === undefined, b = el(aktif ? "button" : "div", "sv-sik sv-s" + j);
-        b.style.setProperty("--i", j);
-        if (aktif) { b.type = "button"; b.onclick = () => cevapla(i, j); }
-        if (benim === j) b.classList.add("sec"); if (sonuc && d.dogru === j) b.classList.add("dogru");
-        if (sonuc && toplamC) { const m = el("i", "sv-dag"); m.style.width = Math.round(100 * (d.dagilim[j] || 0) / toplamC) + "%"; b.append(m); }
-        b.append(el("span", "sv-hrf", HARF[j]), el("span", "sv-mt", t)); if (sonuc && toplamC) b.append(el("span", "sv-yz", "%" + Math.round(100 * (d.dagilim[j] || 0) / toplamC)));
-        sik.append(b);
-      });
-      k.append(sik);
-      if (!sonuc) { if (benim !== undefined && benim >= 0) k.append(el("p", "sv-ok", "Cevabın alındı. Diğerlerini bekle.")); if (benim === -1) k.append(el("p", "sv-ok", "Bu soruda süre dolmuştu.")); }
+      const benim = S.cev[i], aktif = oyuncu && S.katildim && !sonuc && benim === undefined;
+      if (tip === "sec" || tip === "anket") {
+        const sik = el("div", "sv-sikler"), toplamC = sonuc ? (d.dagilim || []).reduce((a, b) => a + b, 0) : 0;
+        q.o.forEach((t, j) => {
+          const b = el(aktif ? "button" : "div", "sv-sik sv-s" + j); b.style.setProperty("--i", j);
+          if (aktif) { b.type = "button"; b.onclick = () => cevapla(i, j); }
+          if (benim === j) b.classList.add("sec"); if (sonuc && d.dogru === j) b.classList.add("dogru");
+          if (sonuc && toplamC) { const m = el("i", "sv-dag"); m.style.width = Math.round(100 * (d.dagilim[j] || 0) / toplamC) + "%"; b.append(m); }
+          b.append(el("span", "sv-hrf", HARF[j]), el("span", "sv-mt", t)); if (sonuc && toplamC) b.append(el("span", "sv-yz", "%" + Math.round(100 * (d.dagilim[j] || 0) / toplamC)));
+          sik.append(b);
+        });
+        k.append(sik);
+      } else if (tip === "yaz") {
+        const kutu = el("div", "sv-yaz");
+        if (!sonuc) {
+          if (aktif) { const inp = el("input"), gon = dugme("Gönder", () => { const v = inp.value.trim(); if (v) cevapla(i, v); }, "btn"); inp.type = "text"; inp.maxLength = 40; inp.placeholder = "Cevabını yaz"; inp.autocomplete = "off"; inp.value = S.yaz[i] || ""; inp.oninput = () => { S.yaz[i] = inp.value; }; inp.onkeydown = e => { if (e.key === "Enter") gon.click(); }; kutu.append(inp, gon); }
+          else if (typeof benim === "string") kutu.append(el("p", "sv-ok", "Cevabın: " + benim));
+          else if (!oyuncu) kutu.append(el("p", "sv-ok", "Öğrenciler yazarak cevaplıyor…"));
+        } else {
+          kutu.append(el("p", "sv-dogrucev", "Doğru cevap: " + String(d.dogru).split("|")[0]));
+          if (typeof benim === "string") kutu.append(el("p", "sv-sira", "Senin cevabın: " + benim));
+          const tp = (d.dagilim[0] || 0) + (d.dagilim[1] || 0); if (tp) kutu.append(el("p", "sv-sira", "Doğru bilenler: %" + Math.round(100 * d.dagilim[0] / tp)));
+        }
+        k.append(kutu);
+      } else {
+        const sec = S.sira[i] || (S.sira[i] = []), L = el("div", "sv-sikler");
+        if (!sonuc) {
+          const gonderilen = typeof benim === "string" ? benim.split("").map(Number) : sec;
+          q.o.forEach((t, j) => {
+            const pos = gonderilen.indexOf(j), b = el(aktif && pos < 0 ? "button" : "div", "sv-sik sv-s" + (j % 4)); b.style.setProperty("--i", j); if (pos >= 0) b.classList.add("sec");
+            b.append(el("span", "sv-hrf", pos >= 0 ? String(pos + 1) : "·"), el("span", "sv-mt", t));
+            if (aktif && pos < 0) { b.type = "button"; b.onclick = () => { sec.push(j); if (sec.length === q.o.length) cevapla(i, sec.join("")); else { Ses.efekt("sec"); ciz(); } }; }
+            L.append(b);
+          });
+          k.append(L); if (aktif) { if (sec.length) k.append(dugme("Geri al", () => { sec.pop(); ciz(); }, "btn sm ghost")); k.append(el("small", "sv-not", "Doğru sıraya göre öğelere sırayla dokun.")); }
+        } else {
+          const dogruS = String(d.dogru).split("").map(x => q.o[+x]), o = el("ol", "sv-top"); dogruS.forEach((t, j) => { const li = el("li"); li.append(el("b", "", (j + 1) + ". " + t)); o.append(li); });
+          const tp = (d.dagilim[0] || 0) + (d.dagilim[1] || 0); k.append(el("p", "sv-dogrucev", "Doğru sıralama"), o); if (tp) k.append(el("p", "sv-sira", "Doğru sıralayanlar: %" + Math.round(100 * d.dagilim[0] / tp)));
+        }
+      }
+      if (!sonuc) { if (benim !== undefined && benim !== -1) k.append(el("p", "sv-ok", "Cevabın alındı. Diğerlerini bekle.")); if (benim === -1) k.append(el("p", "sv-ok", "Bu soruda süre dolmuştu.")); }
       else {
         if (oyuncu) {
-          const r = sira(), ok = benim === d.dogru, hazir = !!(S.skor && S.skor.no === i), ilk = hazir && !S.say[i]; if (ilk) S.say[i] = true;
-          const gb = el("div", "sv-fb" + (ok ? " ok" : "")), kaybi = benim === undefined || benim === -1;
-          gb.append(el("b", "", ok ? "Doğru!" : kaybi ? "Bu soruyu cevaplayamadın" : "Bu sefer olmadı"));
-          if (ok) { const pz = el("span", "sv-pz"); gb.append(pz); if (!hazir) pz.textContent = "…"; else if (ilk) sayac(pz, r ? r.son : 0, "+", " puan"); else pz.textContent = "+" + (r ? r.son : 0) + " puan"; if (ilk) konfeti(); }
-          else gb.append(el("span", "", kaybi ? "Sıradakinde şansın var." : "Doğru cevap: " + HARF[d.dogru]));
-          k.append(gb, el("p", "sv-sira", siraMetni(r)));
+          const r = sira(), hazir = !!(S.skor && S.skor.no === i), ilk = hazir && !S.say[i], cevapsiz = benim === undefined || benim === -1; if (ilk) S.say[i] = true;
+          const ok = tip === "sec" ? benim === d.dogru : tip === "yaz" ? typeof benim === "string" && eslesir(benim, d.dogru) : tip === "sira" ? benim === d.dogru : null;
+          const gb = el("div", "sv-fb" + (ok ? " ok" : ""));
+          gb.append(el("b", "", ok === null ? (cevapsiz ? "Bu soruyu cevaplamadın" : "Teşekkürler, cevabın kaydedildi") : ok ? "Doğru!" : cevapsiz ? "Bu soruyu cevaplayamadın" : "Bu sefer olmadı"));
+          if (ok) { const pz = el("span", "sv-pz"); gb.append(pz); if (!hazir) pz.textContent = "…"; else if (ilk) sayac(pz, r ? r.son : 0, "+", " puan"); else pz.textContent = "+" + (r ? r.son : 0) + " puan"; if (ilk) { konfeti(); Ses.efekt("dogru"); titret(40); } }
+          else { gb.append(el("span", "", ok === null ? "" : cevapsiz ? "Sıradakinde şansın var." : tip === "sec" ? "Doğru cevap: " + HARF[d.dogru] : "")); if (ilk && ok === false && !cevapsiz) { Ses.efekt("yanlis"); titret([20, 40, 20]); } }
+          k.append(gb, el("p", "sv-sira", tip === "anket" ? "" : siraMetni(r)));
         }
         if (d.aciklama) k.append(el("p", "sv-ac", d.aciklama));
-        k.append(liste5(d.top || []));
+        if (tip !== "anket") k.append(liste5(d.top || []));
         if (host) {
           const b = el("div", "sv-barust"), son = i + 1 >= n;
           b.append(dugme(son ? "Sonuçları göster" : "Sonraki soru", () => ileri(i)));
@@ -333,12 +433,6 @@ export default async function mount(ctx) {
       [1, 0, 2].forEach(i => { const t = top[i]; if (!t) return; const s = el("div", "sv-pod-s p" + (i + 1)); if (i === 0) { const tr = ikon(IK.kupa, 34); tr.setAttribute("class", "sv-kupa"); s.append(tr); } s.append(el("span", "sv-pod-ad", t.ad), el("span", "sv-pod-p", t.p + " puan"), el("div", "sv-pod-blok", String(i + 1))); k.append(s); });
       if (anim) requestAnimationFrame(() => requestAnimationFrame(() => k.classList.add("ac"))); else k.classList.add("ac");
       return k;
-    }
-    function ilk3(L, benimMi, yaz) {
-      const o = el("ol", "sv-top"), mx = Math.max(1, ...L.map(x => x.p)), ben = L.findIndex(benimMi), g = L.slice(0, 3).map((x, i) => [x, i]);
-      if (ben >= 3) g.push([L[ben], ben]);
-      g.forEach(([x, i]) => { const li = yaz(x, i); if (benimMi(x)) li.classList.add("ben"); const b = el("i", "sv-cb"); b.style.setProperty("--w", Math.max(6, Math.round(100 * x.p / mx)) + "%"); li.prepend(b); o.append(li); });
-      return o;
     }
     function final(d) {
       const anim = S.yeni, k = el("section", "sv-soru sv-final" + (anim ? " anim" : "")), r = sira();
