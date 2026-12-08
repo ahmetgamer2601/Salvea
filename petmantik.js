@@ -48,6 +48,8 @@ export const KATALOG = [
   { id: "fular", ad: "ipek fular", slot: "boyun", fiyat: 4 }, { id: "cicekcelenk", ad: "çiçek çelengi", slot: "boyun", fiyat: 5 },
   { id: "canta", ad: "sırt çantası", slot: "govde", fiyat: 4 }, { id: "forma", ad: "sınıf forması", slot: "govde", fiyat: 5 }, { id: "kazak", ad: "kalın kazak", slot: "govde", fiyat: 5 },
   { id: "yagmurluk", ad: "sarı yağmurluk", slot: "govde", fiyat: 6 }, { id: "kanat", ad: "melek kanadı", slot: "govde", fiyat: 8 },
+  // Salvion sezon şampiyonu seti: satın alınamaz (özel), Worker sınıfın dolabına verir ve şampiyon olunan ayı izleyen ay otomatik giyilir
+  { id: "sampiyonpelerin", ad: "şampiyon pelerini", slot: "govde", fiyat: 999, ozel: true }, { id: "sampiyontac", ad: "şampiyon tacı", slot: "bas", fiyat: 999, ozel: true },
 ];
 export const KATALOG_ID = Object.fromEntries(KATALOG.map(k => [k.id, k]));
 const SLOT_ID = SLOTLAR.map(s => s.id);
@@ -62,6 +64,13 @@ export function giyOyAyir(s) {
 export const giyOyYaz = o => SLOT_ID.filter(k => o && o[k]).map(k => k + ":" + o[k]).join(",");
 const ogrOylar = (c, alan) => { const ogr = new Set(ogrenciListe(c)), oy = (c.pet || {})[alan] || {}; return Object.keys(oy).filter(u => ogr.has(u)).map(u => [u, oy[u]]); };
 // Şu an hayvanın üstündekiler: { yuva: {id, ad, kaynak:"evre"|"dolap"} }
+// Salvion şampiyonu: pet.sampiyon = kazanılan sezon ("YYYY-MM"); izleyen ay boyunca set otomatik giyilir.
+export const SAMPIYON_SET = { govde: "sampiyonpelerin", bas: "sampiyontac" };
+export function sampiyonAktif(p, gun) {
+  if (!p || typeof p.sampiyon !== "string" || !/^\d{4}-\d{2}$/.test(p.sampiyon)) return false;
+  const [y, m] = p.sampiyon.split("-").map(Number), d = new Date(Date.UTC(y, m, 1));
+  return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") === String(gun).slice(0, 7);
+}
 export function giyilenler(c, gun) {
   const p = c.pet || {}, sahip = new Set(p.dolap || []), out = {}, g = giysiOf(c, evreOf(p.gelisim));
   if (g && giysiSlot(g.id)) out[giysiSlot(g.id)] = { id: g.id, ad: g.ad, kaynak: "evre" };
@@ -72,12 +81,13 @@ export function giyilenler(c, gun) {
     const en = Math.max(...ids.map(i => say[i])), adaylar = ids.filter(i => say[i] === en), kazan = adaylar[hash((c.id || "") + ":giy:" + gun + ":" + s) % adaylar.length];
     if (kazan === "-") delete out[s]; else out[s] = { id: kazan, ad: KATALOG_ID[kazan].ad, kaynak: "dolap" };
   });
+  if (sampiyonAktif(p, gun)) for (const [s, id] of Object.entries(SAMPIYON_SET)) out[s] = { id, ad: KATALOG_ID[id].ad, kaynak: "sampiyon" };
   return out;
 }
 // Alım: en çok oy alan, oyu sınıfın yarısına ulaşmış ve yıldızı yeten parça (eşitlikte sınıfa göre sabit sıra). Kimse tek başına harcayamaz.
 export function alimDurumu(c) {
   const p = c.pet || {}, sahip = new Set(p.dolap || []), say = {}, gerek = gerekSayisi(ogrenciListe(c).length), bakiye = puanBakiye(p);
-  ogrOylar(c, "alOy").forEach(([, id]) => { if (KATALOG_ID[id] && !sahip.has(id)) say[id] = (say[id] || 0) + 1; });
+  ogrOylar(c, "alOy").forEach(([, id]) => { if (KATALOG_ID[id] && !KATALOG_ID[id].ozel && !sahip.has(id)) say[id] = (say[id] || 0) + 1; });
   const sira = Object.keys(say).sort((a, b) => say[b] - say[a] || hash((c.id || "") + ":al:" + (p.harc || 0) + ":" + a) - hash((c.id || "") + ":al:" + (p.harc || 0) + ":" + b));
   const id = sira.find(i => say[i] >= gerek && KATALOG_ID[i].fiyat <= bakiye) || null;
   return { say, gerek, bakiye, alinacak: id ? { ...KATALOG_ID[id], oy: say[id] } : null };
@@ -87,7 +97,7 @@ export function dolapDurum(c, uid, gun) {
   const p = c.pet || {}, sahip = new Set(p.dolap || []), a = alimDurumu(c), giy = giyilenler(c, gun), benim = giyOyAyir((p.giyOy || {})[uid]), benAl = (p.alOy || {})[uid] || null;
   return {
     puan: p.puan || 0, harc: p.harc || 0, bakiye: a.bakiye, gerek: a.gerek, alinacak: a.alinacak, giyilen: giy, benimGiyOy: benim,
-    urunler: KATALOG.map(k => ({ ...k, sahip: sahip.has(k.id), oy: a.say[k.id] || 0, benimOy: benAl === k.id, giyili: !!giy[k.slot] && giy[k.slot].id === k.id, yetiyor: k.fiyat <= a.bakiye })),
+    urunler: KATALOG.filter(k => !k.ozel || sahip.has(k.id)).map(k => ({ ...k, sahip: sahip.has(k.id), oy: a.say[k.id] || 0, benimOy: benAl === k.id, giyili: !!giy[k.slot] && giy[k.slot].id === k.id, yetiyor: k.fiyat <= a.bakiye })),
   };
 }
 
