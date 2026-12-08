@@ -162,20 +162,20 @@ html[data-tema="koyu"] .sv-logo{filter:invert(1) brightness(.93)}
 .sv-dg{color:hsl(145 55% 34%);font-weight:700}
 .sv-yetkisatir{flex-direction:row;align-items:center;gap:10px}.sv-yetkisatir b{flex:1}
 /* ===== Aksan (60-30-10): seçili durumlar mor, vitrin ve bant dokulu ===== */
-.sv-chip[aria-pressed="true"]{background:var(--mor,#7b3cff);border-color:var(--mor,#7b3cff);color:#fff}
+.sv-chip[aria-pressed="true"]{background:var(--mor,#6c3df4);border-color:var(--mor,#6c3df4);color:#fff}
 .sv-ders[aria-pressed="true"]{background:hsl(var(--h) 55% 40%);border-color:hsl(var(--h) 55% 40%)}
-.sv-sec[aria-pressed="true"]{border-color:var(--mor,#7b3cff);background:var(--mor-ince,rgba(123,60,255,.1))}
-.sv-tema[aria-pressed="true"]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--mor,#7b3cff)}
+.sv-sec[aria-pressed="true"]{border-color:var(--mor,#6c3df4);background:var(--mor-ince,rgba(108,61,244,.1))}
+.sv-tema[aria-pressed="true"]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--mor,#6c3df4)}
 .sv-tema{background:var(--doku,linear-gradient(transparent,transparent)),linear-gradient(155deg,hsl(var(--h) 55% 46%),hsl(calc(var(--h) + 24) 55% 34%))}
-.sv-ozetbar{border-color:var(--mor,#7b3cff);box-shadow:0 10px 28px -12px var(--mor-isik,rgba(123,60,255,.34))}
+.sv-ozetbar{border-color:var(--mor,#6c3df4);box-shadow:0 10px 28px -12px var(--mor-isik,rgba(108,61,244,.34))}
 .sv-no{background:var(--forest)}
-.sv-hero::before{background:radial-gradient(closest-side,rgba(123,60,255,.2),transparent)}
+.sv-hero::before{background:radial-gradient(closest-side,rgba(108,61,244,.2),transparent)}
 .sv-hero{background-image:var(--doku,none)}
-.sv-geri{color:var(--mor-metin,#6a2bf0)}
-.sv-gec:hover{border-color:var(--mor,#7b3cff)}
+.sv-geri{color:var(--mor-metin,#5a2fe0)}
+.sv-gec:hover{border-color:var(--mor,#6c3df4)}
 .sv-gecsatir{display:flex;gap:6px;align-items:stretch}.sv-gecsatir .sv-gec{flex:1;min-width:0}
 .sv-gecsatir .sv-x{align-self:center;border:1.5px solid var(--line);border-radius:12px;width:40px;height:40px;background:var(--paper);color:var(--ink)}
-.sv-gecsatir .sv-x:hover{border-color:var(--mor,#7b3cff);color:var(--mor-metin,#6a2bf0)}
+.sv-gecsatir .sv-x:hover{border-color:var(--mor,#6c3df4);color:var(--mor-metin,#5a2fe0)}
 /* şampiyon seti ışıltısı (pet SVG içindeki yıldızlar) */
 .pt-sv-par{transform-box:fill-box;transform-origin:center;animation:svPar 2.8s ease-in-out infinite}
 @keyframes svPar{0%,100%{opacity:.15;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
@@ -190,9 +190,20 @@ html[data-tema="koyu"] .sv-logo{filter:invert(1) brightness(.93)}
 .sv-bant-orta small{opacity:.82}
 .sv-bant-ust{display:flex;align-items:center;gap:7px;font-size:.66rem;font-weight:700;letter-spacing:.14em;opacity:.92}
 .sv-bant-nokta{width:8px;height:8px;border-radius:50%;background:#b693ff;animation:svNabiz 1.8s ease-out infinite}
-.sv-bant-btn{flex:none;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.88rem;color:#fff;background:linear-gradient(180deg,var(--mor-a,#9a63ff),var(--mor-b,#6a2bf0));box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 18px -8px rgba(123,60,255,.8)}
+.sv-bant-btn{flex:none;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.88rem;color:#fff;background:var(--mor,#6c3df4);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.2)}
 .sv-bant-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#f4f0e4;font-size:1.25rem;line-height:1;cursor:pointer}
 .sv-bant-x:hover{background:rgba(255,255,255,.26)}
 @keyframes svNabiz{0%{box-shadow:0 0 0 0 rgba(182,147,255,.75)}70%,100%{box-shadow:0 0 0 9px rgba(182,147,255,0)}}
 @keyframes svBantGir{from{opacity:0;transform:translateY(-14px) scale(.97)}}
 @media (prefers-reduced-motion:reduce){.sv-bant,.sv-bant-nokta{animation:none}}
+
+/* ===== düzeltmeler: düğmeler tam genişlik olmasın, odadan ayrıl düğmesi ===== */
+.sv .btn{width:auto;margin-top:0}
+.sv-orta .btn:not(.sm){min-width:190px}
+.sv-kart>.btn,.sv-kart>.sv-barust{align-self:flex-start}
+.sv-ust{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.sv-ust1{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.sv-ust2{display:flex;gap:10px;align-items:center}.sv-ust2 b{flex:1;min-width:0;font-family:var(--serif);font-weight:500;font-size:1.15rem}
+.sv-ayril{display:inline-flex;align-items:center;gap:8px;text-decoration:none;white-space:nowrap}
+.sv-ayril svg{flex:none}
+.sv-sesbtn{margin-left:0}
