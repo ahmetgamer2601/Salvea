@@ -1,7 +1,4 @@
-// Görünüm: sablon (#/sablon). Salvion şablon kitaplığı: kendi sorularını yaz, paylaş, kitaplıktan oyun başlat.
-//  salvionSablon/{id}              şablon (sorular cevapsız) · salvionSablon/{id}/gizli/anahtar  doğru cevaplar
-//  Öğretmen/yönetici şablonu doğrudan yayınlanır; yetkili öğrencinin şablonu öğretmen onaylayana kadar "bekliyor" kalır.
-//  Görseller yalnız öğretmen/yönetici ekler; tarayıcıda küçük JPEG'e çevrilir ve belgenin içinde saklanır (harici adres yok).
+
 import { db } from "../firebase.js";
 import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { etkinlikKaydet, tipOf } from "./salvion.js";
