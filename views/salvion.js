@@ -98,7 +98,7 @@ export default async function mount(ctx) {
     const oz = el("div", "sv-ozellik"); ["Canlı yarış", "Sınıf ligi", "Herkese yer var"].forEach(x => oz.append(el("span", "", x)));
     hero.append(logo("sv-logo-b"), el("p", "sv-slogan", "Salvea'nın yarışma salonu"), el("p", "", "Herkes kendi cihazından katılır, puanlar sınıfına yazılır. Doğruluk, hızdan daha çok puan getirir; kimse dışarıda kalmaz."), oz);
     if (yonetici) bar.append(dugme("Yeni yarışma", olustur));
-    if (yazar) bar.append(dugme("Şablon kitaplığı", () => ctx.go("sablon")));
+    if (yazar) bar.append(dugme("Şablon kitaplığı", () => ctx.go("sablon"), "btn sm ghost"));
     bar.append(dugme("Yenile", yukle, "btn sm ghost"));
     const ef = dugme(hafif() ? "Efektler: kapalı" : "Efektler: açık", () => { try { localStorage.setItem("salvion_hafif", hafif() ? "0" : "1"); } catch (_) {} ef.textContent = hafif() ? "Efektler: kapalı" : "Efektler: açık"; }, "btn sm ghost");
     const sb = dugme(Ses.modKisa(), () => { Ses.modSonraki(); sb.textContent = Ses.modKisa(); }, "btn sm ghost"); bar.append(ef, sb);
@@ -335,9 +335,10 @@ export default async function mount(ctx) {
 
     // ---- ekranlar
     function ust() {
-      const k = el("div", "sv-ust"), a = el("a", "sv-geri", "← Yarışmalar"); a.href = "#/salvion";
+      const k = el("div", "sv-ust"), r1 = el("div", "sv-ust1"), r2 = el("div", "sv-ust2"), a = el("a", "btn sm ghost sv-ayril");
+      a.href = "#/salvion"; a.append(ikon(oyuncu ? "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" : "M15 6l-6 6 6 6", 18), document.createTextNode(oyuncu ? "Yarışmadan ayrıl" : "Yarışmalar")); a.title = oyuncu ? "Odadan çık (istediğin zaman geri dönebilirsin)" : "Yarışma listesine dön";
       const durum = S.e.durum === "bitti" ? "Bitti" : S.e.durum === "canli" ? "Canlı" : "Planlı", sb = dugme(Ses.modKisa(), () => { Ses.modSonraki(); ciz(); }, "btn sm ghost sv-sesbtn");
-      k.append(a, el("b", "", S.e.baslik), el("span", "sv-rozet" + (S.e.durum === "canli" ? " canli" : ""), durum), sb);
+      r1.append(a, sb); r2.append(el("b", "", S.e.baslik), el("span", "sv-rozet" + (S.e.durum === "canli" ? " canli" : ""), durum)); k.append(r1, r2);
       return k;
     }
     function bos(b, m) { const k = el("section", "sv-kart sv-orta"); k.append(logo("sv-logo-k"), el("h2", "", b), el("p", "", m)); return k; }
