@@ -161,3 +161,38 @@ html[data-tema="koyu"] .sv-logo{filter:invert(1) brightness(.93)}
 .sv-iq{display:flex;flex-direction:column;gap:3px;padding:10px 0;border-bottom:1px solid var(--line)}
 .sv-dg{color:hsl(145 55% 34%);font-weight:700}
 .sv-yetkisatir{flex-direction:row;align-items:center;gap:10px}.sv-yetkisatir b{flex:1}
+/* ===== Aksan (60-30-10): seçili durumlar mor, vitrin ve bant dokulu ===== */
+.sv-chip[aria-pressed="true"]{background:var(--mor,#7b3cff);border-color:var(--mor,#7b3cff);color:#fff}
+.sv-ders[aria-pressed="true"]{background:hsl(var(--h) 55% 40%);border-color:hsl(var(--h) 55% 40%)}
+.sv-sec[aria-pressed="true"]{border-color:var(--mor,#7b3cff);background:var(--mor-ince,rgba(123,60,255,.1))}
+.sv-tema[aria-pressed="true"]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--mor,#7b3cff)}
+.sv-tema{background:var(--doku,linear-gradient(transparent,transparent)),linear-gradient(155deg,hsl(var(--h) 55% 46%),hsl(calc(var(--h) + 24) 55% 34%))}
+.sv-ozetbar{border-color:var(--mor,#7b3cff);box-shadow:0 10px 28px -12px var(--mor-isik,rgba(123,60,255,.34))}
+.sv-no{background:var(--forest)}
+.sv-hero::before{background:radial-gradient(closest-side,rgba(123,60,255,.2),transparent)}
+.sv-hero{background-image:var(--doku,none)}
+.sv-geri{color:var(--mor-metin,#6a2bf0)}
+.sv-gec:hover{border-color:var(--mor,#7b3cff)}
+.sv-gecsatir{display:flex;gap:6px;align-items:stretch}.sv-gecsatir .sv-gec{flex:1;min-width:0}
+.sv-gecsatir .sv-x{align-self:center;border:1.5px solid var(--line);border-radius:12px;width:40px;height:40px;background:var(--paper);color:var(--ink)}
+.sv-gecsatir .sv-x:hover{border-color:var(--mor,#7b3cff);color:var(--mor-metin,#6a2bf0)}
+/* şampiyon seti ışıltısı (pet SVG içindeki yıldızlar) */
+.pt-sv-par{transform-box:fill-box;transform-origin:center;animation:svPar 2.8s ease-in-out infinite}
+@keyframes svPar{0%,100%{opacity:.15;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pt-sv-par{animation:none;opacity:.9}}
+/* ana ekran canlı yarışma bandı */
+.sv-bant-yer:empty{display:none}.sv-bant-yer{margin-bottom:14px}
+.sv-bant{position:relative;display:flex;border-radius:18px;background:var(--doku,none),linear-gradient(135deg,var(--forest),var(--forest2));color:#f4f0e4;overflow:hidden;box-shadow:0 14px 30px -16px rgba(20,40,30,.7);animation:svBantGir .5s cubic-bezier(.2,.9,.3,1.1) backwards;transition:opacity .25s,transform .25s}
+.sv-bant.kapan{opacity:0;transform:translateY(-8px) scale(.98)}
+.sv-bant-link{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:14px 46px 14px 16px;color:inherit;text-decoration:none}
+.sv-bant-orta{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sv-bant-orta b{font-family:var(--serif);font-weight:500;font-size:1.08rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sv-bant-orta small{opacity:.82}
+.sv-bant-ust{display:flex;align-items:center;gap:7px;font-size:.66rem;font-weight:700;letter-spacing:.14em;opacity:.92}
+.sv-bant-nokta{width:8px;height:8px;border-radius:50%;background:#b693ff;animation:svNabiz 1.8s ease-out infinite}
+.sv-bant-btn{flex:none;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.88rem;color:#fff;background:linear-gradient(180deg,var(--mor-a,#9a63ff),var(--mor-b,#6a2bf0));box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 18px -8px rgba(123,60,255,.8)}
+.sv-bant-x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#f4f0e4;font-size:1.25rem;line-height:1;cursor:pointer}
+.sv-bant-x:hover{background:rgba(255,255,255,.26)}
+@keyframes svNabiz{0%{box-shadow:0 0 0 0 rgba(182,147,255,.75)}70%,100%{box-shadow:0 0 0 9px rgba(182,147,255,0)}}
+@keyframes svBantGir{from{opacity:0;transform:translateY(-14px) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.sv-bant,.sv-bant-nokta{animation:none}}
