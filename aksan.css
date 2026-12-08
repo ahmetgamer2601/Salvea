@@ -1,29 +1,30 @@
 /* Salvea renk dengesi 60 · 30 · 10
-   %60 bej (zemin) · %30 orman yeşili (yüzeyler, başlıklar) · %10 elektrik moru: YALNIZCA dokunulacak yerler
-   (ana butonlar, bağlantılar, seçili durumlar, aktif sekme, odak halkası). Bu dosya en son yüklenir; kaldırırsan eski görünüme dönülür. */
-:root{--mor:#7b3cff;--mor-a:#9a63ff;--mor-b:#6a2bf0;--mor-d:#3f1a9e;--mor-isik:rgba(123,60,255,.34);--mor-ince:rgba(123,60,255,.1);--mor-metin:#6a2bf0;
+   %60 bej (zemin) · %30 orman yeşili (yüzeyler, başlıklar) · %10 elektrik moru: YALNIZCA dokunulacak yerler.
+   Bu dosya en son yüklenir; satırını app.html'den silersen eski görünüme dönülür. */
+:root{--mor:#6c3df4;--mor-a:#7e51f7;--mor-b:#5a2fe0;--mor-d:#4a22bd;--mor-isik:rgba(108,61,244,.4);--mor-ince:rgba(108,61,244,.09);--mor-metin:#5a2fe0;
   --doku:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.16'/></svg>")}
-html[data-tema="koyu"]{--mor-metin:#bba5ff}
-::selection{background:rgba(123,60,255,.25)}
+html[data-tema="koyu"]{--mor-metin:#b9a4ff}
+::selection{background:rgba(108,61,244,.24)}
 input,select,textarea,progress{accent-color:var(--mor)}
-button:focus-visible,a:focus-visible,input:focus,select:focus,textarea:focus,summary:focus-visible{outline:3px solid var(--mor-a);outline-offset:2px}
-input:focus,select:focus,textarea:focus{border-color:var(--mor)}
+/* odak halkası: yalnız klavye ile gezerken görünür, ince ve sade */
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--mor-a);outline-offset:2px}
+.dk:focus-visible{outline-offset:-3px;border-radius:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--mor);box-shadow:0 0 0 3px rgba(108,61,244,.16)}
 
-/* ana butonlar */
-.btn:not(.ghost){position:relative;overflow:hidden;background:linear-gradient(180deg,var(--mor-a),var(--mor-b));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 18px -8px var(--mor-isik);transition:transform .14s ease,box-shadow .2s ease,filter .2s ease}
-.btn:not(.ghost):hover{background:linear-gradient(180deg,#a97dff,#7433f5);transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.34) inset,0 12px 22px -8px var(--mor-isik)}
-.btn:not(.ghost):active{transform:translateY(1px) scale(.99);filter:brightness(.95)}
+/* ana butonlar: düz, sade, hafif iç ışık (cilalı gradyan ve parıltı yok) */
+.btn:not(.ghost){background:var(--mor);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.2),0 6px 14px -10px var(--mor-isik);transition:background .15s ease,transform .12s ease,box-shadow .2s ease}
+.btn:not(.ghost):hover{background:var(--mor-b)}
+.btn:not(.ghost):active{background:var(--mor-d);transform:translateY(1px)}
 .btn:disabled{transform:none!important;box-shadow:none!important}
-@media (hover:hover){.btn:not(.ghost)::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.3) 50%,transparent 62%);transform:translateX(-130%);transition:transform .7s ease;pointer-events:none}.btn:not(.ghost):hover::after{transform:translateX(130%)}}
-html .fcta,html[data-tema="koyu"] .fcta{background:linear-gradient(180deg,var(--mor-a),var(--mor-b))!important;color:#fff!important}
-html .fcta:hover,html[data-tema="koyu"] .fcta:hover{background:linear-gradient(180deg,#a97dff,#7433f5)!important}
-/* ikincil butonlar yeşil kalır, üzerine gelince mora döner */
+html .fcta,html[data-tema="koyu"] .fcta{background:var(--mor)!important;color:#fff!important}
+html .fcta:hover,html[data-tema="koyu"] .fcta:hover{background:var(--mor-b)!important}
+/* ikincil butonlar yeşil çerçeveli kalır, üzerine gelince mora döner */
 .btn.ghost:hover{border-color:var(--mor);color:var(--mor-metin);background:var(--mor-ince)}
-html[data-tema="koyu"] .btn.ghost{color:#d6cdf5}html[data-tema="koyu"] .btn.ghost:hover{color:#fff}
+html[data-tema="koyu"] .btn.ghost{color:#d8d0f4}html[data-tema="koyu"] .btn.ghost:hover{color:#fff}
 .link{color:var(--mor-metin)}
-/* alt menüde aktif sekme */
+/* menüde aktif sekme: yalnızca renk değişir; gösterge çizgisinin boyutuna (telefon/masaüstü) dokunulmaz */
 .dk[aria-current]{color:var(--mor-metin)}
-.dk[aria-current]::before{width:32px;background:var(--mor);box-shadow:0 3px 12px var(--mor-isik)}
+.dk[aria-current]::before{background:var(--mor)}
 .dk:hover{color:var(--mor-metin)}
 .sh-i[aria-current] svg,.sh-i:hover svg{color:var(--mor-metin)}
-@media (prefers-reduced-motion:reduce){.btn:not(.ghost),.btn:not(.ghost)::after{transition:none}}
+@media (prefers-reduced-motion:reduce){.btn:not(.ghost){transition:none}}
