@@ -10,7 +10,15 @@ export const SABLONLAR = {
     { id: "e05", s: "Standart bir piyanoda kaç beyaz tuş vardır?", o: ["36", "44", "52", "64"], d: 2, a: "88 tuşun 52'si beyaz, 36'sı siyahtır." },
     { id: "e06", s: "Satrançta oyunun kaybedilmesine yol açan taş hangisidir?", o: ["Vezir", "Şah", "Kale", "At"], d: 1, a: "Şah mat edilirse oyun biter." },
     { id: "e07", s: "Dünyada anadili olarak en çok konuşulan dil hangisidir?", o: ["İngilizce", "İspanyolca", "Mandarin Çincesi", "Hintçe"], d: 2, a: "Ana dili olarak en çok konuşulan dil Mandarin Çincesidir; İngilizce ise en yaygın ortak dildir." },
-    { id: "e08", s: "Muz ağacı gerçekte bir ağaç değil, dev bir otsu bitkidir.", o: DY, d: 0, a: "Gövdesi odunlaşmayan, yaprak kınlarından oluşan sahte bir gövdedir.", sabit: 1 }
+    { id: "e08", s: "Muz ağacı gerçekte bir ağaç değil, dev bir otsu bitkidir.", o: DY, d: 0, a: "Gövdesi odunlaşmayan, yaprak kınlarından oluşan sahte bir gövdedir.", sabit: 1 },
+    { id: "e09", s: "Bir Rubik küpünün kaç yüzü vardır?", o: ["4", "6", "8", "12"], d: 1, a: "Küpün 6 yüzü vardır." },
+    { id: "e10", s: "Pizza hangi ülkenin mutfağıyla özdeşleşmiştir?", o: ["İtalya", "Fransa", "Meksika", "Hindistan"], d: 0, a: "Modern pizza, Napoli kökenlidir." },
+    { id: "e11", s: "Kediler tatlı tadını algılayamaz.", o: ["Doğru", "Yanlış"], d: 0, a: "Kedilerde tatlı tadı algılayan reseptör işlevsizdir.", sabit: 1 },
+    { id: "e12", s: "Devenin hörgüçlerinde su depolanır.", o: ["Doğru", "Yanlış"], d: 1, a: "Hörgüçlerde su değil yağ depolanır.", sabit: 1 },
+    { id: "e13", s: "Güneş ışığı prizmadan geçtiğinde oluşan renkler arasında hangisi YOKTUR?", o: ["Mavi", "Yeşil", "Pembe", "Turuncu"], d: 2, a: "Pembe tek bir dalga boyu değildir; tayfta yer almaz." },
+    { id: "e14", s: "Mors alfabesinde SOS sinyali nasıl gönderilir?", o: ["üç kısa, üç uzun, üç kısa", "üç uzun, üç kısa, üç uzun", "sürekli kısa", "iki kısa, iki uzun"], d: 0, a: "SOS: ··· −−− ···" },
+    { id: "e15", s: "Dünyanın en küçük kuşu hangisidir?", o: ["Serçe", "Arı sinekkuşu", "Kanarya", "Bülbül"], d: 1, a: "Arı sinekkuşu birkaç santimetredir." },
+    { id: "e16", s: "Kişi başına en çok çay tüketen ülkelerden biri hangisidir?", o: ["İngiltere", "Türkiye", "Çin", "Hindistan"], d: 1, a: "Türkiye kişi başı çay tüketiminde dünyada ilk sıralardadır." }
   ] },
   uzay: { ad: "Uzay", h: 265, ik: "uzay", ac: "Gezegenler, yıldızlar ve uzay yolculuğu", sorular: [
     { id: "u01", s: "Güneş Sistemi'nin en büyük gezegeni hangisidir?", o: ["Satürn", "Jüpiter", "Neptün", "Dünya"], d: 1, a: "Jüpiter diğer tüm gezegenlerin toplamından büyük kütleye sahiptir." },
@@ -20,7 +28,13 @@ export const SABLONLAR = {
     { id: "u05", s: "Ay kendi ışığını üretir.", o: DY, d: 1, a: "Ay, Güneş ışığını yansıttığı için parlar.", sabit: 1 },
     { id: "u06", s: "Dünya, Güneş çevresindeki bir turunu yaklaşık ne kadar sürede tamamlar?", o: ["1 gün", "1 ay", "1 yıl", "10 yıl"], d: 2, a: "Bir tur yaklaşık 365 gün sürer." },
     { id: "u07", s: "Ay'a ilk ayak basan insan kimdir?", o: ["Neil Armstrong", "Yuri Gagarin", "Alan Shepard", "Ay Yürüyüşü yoktur"], d: 0, a: "Neil Armstrong, 1969'da Apollo 11 görevinde Ay'a ilk adımı attı." },
-    { id: "u08", s: "Güneş Sistemi'nin içinde bulunduğu gökada hangisidir?", o: ["Andromeda", "Samanyolu", "Üçgen Gökada", "Girdap"], d: 1, a: "Gökadamızın adı Samanyolu'dur." }
+    { id: "u08", s: "Güneş Sistemi'nin içinde bulunduğu gökada hangisidir?", o: ["Andromeda", "Samanyolu", "Üçgen Gökada", "Girdap"], d: 1, a: "Gökadamızın adı Samanyolu'dur." },
+    { id: "u09", s: "Güneş Sistemi'nin en sıcak gezegeni hangisidir?", o: ["Merkür", "Venüs", "Mars", "Jüpiter"], d: 1, a: "Yoğun sera etkisi nedeniyle Venüs Merkür'den bile sıcaktır." },
+    { id: "u10", s: "Dünya kendi ekseni etrafında bir tam turunu yaklaşık ne kadar sürede tamamlar?", o: ["12 saat", "24 saat", "7 gün", "365 gün"], d: 1, a: "Yaklaşık 24 saat: bir gün." },
+    { id: "u11", s: "Güneş Sistemi'nin en küçük gezegeni hangisidir?", o: ["Mars", "Merkür", "Venüs", "Dünya"], d: 1, a: "Merkür, sekiz gezegenin en küçüğüdür." },
+    { id: "u12", s: "Hubble ne tür bir araçtır?", o: ["Uzay teleskobu", "Uzay istasyonu", "Roket", "Gezgin araç"], d: 0, a: "Hubble, Dünya yörüngesindeki bir uzay teleskobudur." },
+    { id: "u13", s: "Samanyolu'na en yakın büyük gökada hangisidir?", o: ["Andromeda", "Üçgen Gökada", "Girdap", "Sombrero"], d: 0, a: "Andromeda yaklaşık 2,5 milyon ışık yılı uzaktadır." },
+    { id: "u14", s: "Işık yılı neyin birimidir?", o: ["Zaman", "Uzaklık", "Hız", "Kütle"], d: 1, a: "Işık yılı, ışığın bir yılda aldığı yoldur." }
   ] },
   hayvan: { ad: "Hayvanlar", h: 28, ik: "hayvan", ac: "Doğa ve canlılar dünyası", sorular: [
     { id: "h01", s: "En hızlı kara hayvanı hangisidir?", o: ["Aslan", "Çita", "At", "Tilki"], d: 1, a: "Çita kısa mesafede 100 km/s'in üzerine çıkabilir." },
@@ -30,7 +44,13 @@ export const SABLONLAR = {
     { id: "h05", s: "Bir bal arısı kolonisinde yumurta bırakarak nesli sürdüren birey hangisidir?", o: ["İşçi arı", "Ana arı", "Bekçi arı", "Kış arısı"], d: 1, a: "Koloninin tek üretken dişisi ana arıdır; işçiler kısır dişilerdir." },
     { id: "h06", s: "Penguenler uçamayan kuşlardır.", o: DY, d: 0, a: "Kanatları yüzmeye uygun yüzgeç gibi evrimleşmiştir.", sabit: 1 },
     { id: "h07", s: "Yavrusunu karnındaki keseyle taşıyan hayvan hangisidir?", o: ["Ayı", "Geyik", "Kanguru", "Tilki"], d: 2, a: "Kanguru bir keseli memelidir." },
-    { id: "h08", s: "Ahtapot omurgalı bir canlıdır.", o: DY, d: 1, a: "Ahtapot yumuşakçalar grubundadır, omurgası yoktur.", sabit: 1 }
+    { id: "h08", s: "Ahtapot omurgalı bir canlıdır.", o: DY, d: 1, a: "Ahtapot yumuşakçalar grubundadır, omurgası yoktur.", sabit: 1 },
+    { id: "h09", s: "Hem yumurtlayan hem de yavrusunu sütle besleyen memeli hangisidir?", o: ["Yarasa", "Ornitorenk", "Kanguru", "Yunus"], d: 1, a: "Ornitorenk yumurtlayan nadir memelilerdendir." },
+    { id: "h10", s: "Kutup ayıları Antarktika'da yaşar.", o: ["Doğru", "Yanlış"], d: 1, a: "Kutup ayıları Kuzey Kutbu (Arktik) çevresinde yaşar.", sabit: 1 },
+    { id: "h11", s: "Hangi hayvan renk değiştirerek kendini korur?", o: ["Bukalemun", "Kaplumbağa", "Kirpi", "Fil"], d: 0, a: "Bukalemun derisindeki hücrelerle renk değiştirir." },
+    { id: "h12", s: "Arılar ve karıncalar hangi gruptadır?", o: ["Sürüngenler", "Böcekler", "Kuşlar", "Örümcekgiller"], d: 1, a: "Altı bacaklı omurgasızlar: böcekler." },
+    { id: "h13", s: "Hangi kuş geriye doğru uçabilir?", o: ["Karga", "Sinekkuşu", "Kartal", "Güvercin"], d: 1, a: "Sinekkuşları havada asılı kalabilir ve geri uçabilir." },
+    { id: "h14", s: "Karıncalar kendi ağırlığının onlarca katını taşıyabilir.", o: ["Doğru", "Yanlış"], d: 0, a: "Kasları vücut büyüklüğüne göre çok güçlüdür.", sabit: 1 }
   ] },
   ingilizce: { ad: "İngilizce", h: 210, ik: "ingilizce", ac: "Dilbilgisi, kelime ve deyimler (lise düzeyi)", sorular: [
     { id: "i01", s: "By the time we arrived, the film ___.", o: ["has already started", "had already started", "was already starting", "already starts"], d: 1, a: "Geçmişteki bir andan önce tamamlanan eylem için past perfect (had + V3) kullanılır." },
@@ -46,7 +66,21 @@ export const SABLONLAR = {
     { id: "i11", s: "The report, ___ was published last week, caused a stir.", o: ["that", "which", "what", "who"], d: 1, a: "Virgüllü (non-defining) yan cümlede that kullanılmaz; which gerekir." },
     { id: "i12", s: "“Reluctant” sözcüğünün anlamı nedir?", o: ["İsteksiz, tereddütlü", "Hevesli", "Dikkatsiz", "Dürüst"], d: 0, a: "Reluctant: bir şeyi yapmak istemeyen, tereddüt eden." },
     { id: "i13", s: "I wish I ___ more time to prepare yesterday.", o: ["have", "had had", "would have", "has"], d: 1, a: "Geçmişteki pişmanlık için wish + past perfect (had + V3)." },
-    { id: "i14", s: "“Mitigate” sözcüğüne en yakın anlam hangisidir?", o: ["Kötüleştirmek", "Hafifletmek", "Ertelemek", "Yansıtmak"], d: 1, a: "Mitigate: bir şeyin etkisini veya şiddetini azaltmak." }
+    { id: "i14", s: "“Mitigate” sözcüğüne en yakın anlam hangisidir?", o: ["Kötüleştirmek", "Hafifletmek", "Ertelemek", "Yansıtmak"], d: 1, a: "Mitigate: bir şeyin etkisini veya şiddetini azaltmak." },
+    { id: "i15", s: "She has been working here ___ 2019.", o: ["for", "since", "from", "during"], d: 1, a: "Başlangıç noktası bildirirken since, süre bildirirken for kullanılır." },
+    { id: "i16", s: "Neither the teacher nor the students ___ aware of the change.", o: ["was", "were", "is", "has been"], d: 1, a: "Neither … nor yapısında fiil, en yakın özneye (students) uyar." },
+    { id: "i17", s: "“Benevolent” sözcüğünün anlamı nedir?", o: ["Acımasız", "Cömert ve iyiliksever", "Dikkatsiz", "Çok eski"], d: 1, a: "Benevolent: iyiliksever, yardımsever." },
+    { id: "i18", s: "I'd rather you ___ smoke here.", o: ["don't", "didn't", "won't", "not"], d: 1, a: "Would rather + özne yapısında geçmiş zaman kullanılır (didn't)." },
+    { id: "i19", s: "By next year, they ___ the bridge.", o: ["will build", "will have built", "are building", "have built"], d: 1, a: "Gelecekte belirli bir ana kadar tamamlanacak eylem: future perfect." },
+    { id: "i20", s: "“To put up with” ne anlama gelir?", o: ["Katlanmak, tahammül etmek", "Ertelemek", "Icat etmek", "Düzenlemek"], d: 0, a: "Put up with: katlanmak, hoşgörmek." },
+    { id: "i21", s: "She is not only intelligent ___ also hardworking.", o: ["and", "but", "or", "so"], d: 1, a: "Not only … but also kalıbı." },
+    { id: "i22", s: "The film was so boring ___ I fell asleep.", o: ["than", "that", "as", "which"], d: 1, a: "So … that kalıbı: o kadar … ki." },
+    { id: "i23", s: "“Scarce” sözcüğünün anlamı nedir?", o: ["Bolca bulunan", "Kıt, az bulunan", "Değerli", "Eski"], d: 1, a: "Scarce: kıt, az bulunan." },
+    { id: "i24", s: "If it rains tomorrow, we ___ the picnic.", o: ["would cancel", "will cancel", "cancelled", "have cancelled"], d: 1, a: "First conditional: if + present simple, will + fiil." },
+    { id: "i25", s: "He asked me where I ___.", o: ["live", "lived", "do live", "am living"], d: 1, a: "Dolaylı anlatımda zaman bir adım geriye kayar." },
+    { id: "i26", s: "“Obsolete” sözcüğünün anlamı nedir?", o: ["Modern", "Artık kullanılmayan, eskimiş", "Kırılgan", "Dev"], d: 1, a: "Obsolete: kullanımdan kalkmış." },
+    { id: "i27", s: "She apologised ___ being late.", o: ["for", "of", "about", "at"], d: 0, a: "Doğru kalıp: apologise for." },
+    { id: "i28", s: "“Abundant” sözcüğüne en yakın anlamlı sözcük hangisidir?", o: ["Scarce", "Plentiful", "Tiny", "Vague"], d: 1, a: "Abundant ile plentiful: bol." }
   ] },
   sosyal: { ad: "Sosyal Bilimler", h: 335, ik: "sosyal", ac: "Sosyoloji, psikoloji, felsefe, tarih ve edebiyat", sorular: [
     { id: "so01", s: "“Sosyoloji” terimini ilk kez kullanan düşünür kimdir?", o: ["Émile Durkheim", "Auguste Comte", "Karl Marx", "Max Weber"], d: 1, a: "Comte, toplum bilimine 19. yüzyılda bu adı verdi." },
@@ -60,7 +94,23 @@ export const SABLONLAR = {
     { id: "so09", s: "“Şair Evlenmesi” adlı ilk Türk tiyatro eserinin yazarı kimdir?", o: ["Namık Kemal", "Şinasi", "Ziya Paşa", "Ahmet Mithat"], d: 1, a: "Şinasi, 1859'da yayımladığı bu eserle Türk tiyatrosunun ilk telif örneğini verdi." },
     { id: "so10", s: "Malazgirt Meydan Muharebesi hangi yıl yapılmıştır?", o: ["1048", "1071", "1176", "1243"], d: 1, a: "1071'de Alp Arslan komutasındaki Selçuklular Bizans'ı yendi." },
     { id: "so11", s: "Kişiliği id, ego ve süperego olarak yapılandıran psikolog kimdir?", o: ["Freud", "Skinner", "Piaget", "Rogers"], d: 0, a: "Freud'un psikanaliz kuramı kişiliği bu üç yapıyla açıklar." },
-    { id: "so12", s: "Türkiye'nin yüzölçümü bakımından en büyük ili hangisidir?", o: ["Sivas", "Konya", "Erzurum", "Ankara"], d: 1, a: "Konya yaklaşık 40 bin km² ile en geniş ildir." }
+    { id: "so12", s: "Türkiye'nin yüzölçümü bakımından en büyük ili hangisidir?", o: ["Sivas", "Konya", "Erzurum", "Ankara"], d: 1, a: "Konya yaklaşık 40 bin km² ile en geniş ildir." },
+    { id: "so13", s: "Sokrates'in kullandığı soru-cevap yöntemine ne ad verilir?", o: ["Tümevarım yöntemi", "Ebelik (doğurtma) yöntemi", "Deney yöntemi", "Şüphe yöntemi"], d: 1, a: "Sokrates, karşısındakine sorular sorarak bilgiyi kendi içinden çıkarttırırdı." },
+    { id: "so14", s: "“Skinner kutusu” deneyiyle tanınan psikolog kimdir?", o: ["Piaget", "Skinner", "Freud", "Jung"], d: 1, a: "Skinner, edimsel koşullanmayı bu düzenekle inceledi." },
+    { id: "so15", s: "Çocuklarda bilişsel gelişim dönemlerini ortaya koyan psikolog kimdir?", o: ["Pavlov", "Rogers", "Piaget", "Erikson"], d: 2, a: "Piaget: duyusal-motor, işlem öncesi, somut ve soyut işlemler dönemleri." },
+    { id: "so16", s: "“Protestan Ahlakı ve Kapitalizmin Ruhu” eserinin yazarı kimdir?", o: ["Max Weber", "Comte", "Marx", "Durkheim"], d: 0, a: "Weber, din ile ekonomik davranış arasındaki ilişkiyi inceledi." },
+    { id: "so17", s: "Mantıktaki “çelişmezlik ilkesi” neyi söyler?", o: ["Her şey sürekli değişir", "Bir şey aynı anda hem A hem A değil olamaz", "Her olayın bir nedeni vardır", "Bütün, parçalarının toplamından büyüktür"], d: 1, a: "Çelişmezlik: bir önerme aynı anda hem doğru hem yanlış olamaz." },
+    { id: "so18", s: "İstanbul'un fethi hangi yılda gerçekleşmiştir?", o: ["1389", "1453", "1517", "1299"], d: 1, a: "1453: II. Mehmed (Fatih), İstanbul'u fethetti." },
+    { id: "so19", s: "Tanzimat Fermanı hangi yıl ilan edilmiştir?", o: ["1808", "1839", "1856", "1876"], d: 1, a: "1839: Gülhane Hatt-ı Hümayunu." },
+    { id: "so20", s: "Lozan Barış Antlaşması hangi yıl imzalanmıştır?", o: ["1920", "1921", "1923", "1925"], d: 2, a: "24 Temmuz 1923." },
+    { id: "so21", s: "Türkiye'nin en yüksek dağı hangisidir?", o: ["Erciyes", "Uludağ", "Ağrı Dağı", "Kaçkar Dağı"], d: 2, a: "Ağrı Dağı yaklaşık 5137 m ile en yüksek dağdır." },
+    { id: "so22", s: "Dünya'nın Güneş çevresindeki hareketinin sonuçlarından biri hangisidir?", o: ["Gece ve gündüzün oluşması", "Mevsimlerin oluşması", "Gelgit olayı", "Yerel saat farkları"], d: 1, a: "Eksen eğikliği ve yıllık dolanma mevsimleri oluşturur." },
+    { id: "so23", s: "“Çalıkuşu” romanının yazarı kimdir?", o: ["Halide Edib Adıvar", "Reşat Nuri Güntekin", "Yakup Kadri Karaosmanoğlu", "Refik Halit Karay"], d: 1, a: "Çalıkuşu, Reşat Nuri Güntekin'in romanıdır." },
+    { id: "so24", s: "“İnce Memed” romanının yazarı kimdir?", o: ["Orhan Kemal", "Yaşar Kemal", "Kemal Tahir", "Aziz Nesin"], d: 1, a: "Yaşar Kemal'in Çukurova köy romanı." },
+    { id: "so25", s: "“Leyla ile Mecnun” mesnevisinin Türk edebiyatındaki ünlü yazarı kimdir?", o: ["Baki", "Nef'i", "Fuzuli", "Nedim"], d: 2, a: "Fuzuli'nin Leyla ile Mecnun mesnevisi." },
+    { id: "so26", s: "“Bildiğim tek şey hiçbir şey bilmediğimdir” sözü kime atfedilir?", o: ["Aristoteles", "Platon", "Sokrates", "Epiktetos"], d: 2, a: "Bu söz Sokrates'e atfedilir." },
+    { id: "so27", s: "Duyu organlarından gelen bilginin beyinde anlamlandırılmasına ne denir?", o: ["Algı", "Dikkat", "Bellek", "Güdü"], d: 0, a: "Algı: duyumların yorumlanması." },
+    { id: "so28", s: "Bir toplumun üyelerince paylaşılan inanç, değer ve davranışların bütününe ne ad verilir?", o: ["Kültür", "Statü", "Rol", "Norm"], d: 0, a: "Kültür, toplumun yaşam biçiminin tamamıdır." }
   ] },
   genel: { ad: "Genel Kültür", h: 190, ik: "genel", ac: "Herkesin bilmesi gereken genel kültür", sorular: [
     { id: "g01", s: "Türkiye'nin en kalabalık şehri hangisidir?", o: ["Ankara", "İzmir", "İstanbul", "Bursa"], d: 2, a: "İstanbul, nüfus bakımından Türkiye'nin en büyük şehridir." },
@@ -70,6 +120,20 @@ export const SABLONLAR = {
     { id: "g05", s: "Suyun kimyasal formülü nedir?", o: ["CO₂", "O₂", "H₂O", "NaCl"], d: 2, a: "İki hidrojen ve bir oksijen atomu." },
     { id: "g06", s: "Kanı vücuda pompalayan organ hangisidir?", o: ["Akciğer", "Böbrek", "Karaciğer", "Kalp"], d: 3, a: "Kalp kası, kanı damarlara pompalar." },
     { id: "g07", s: "Olimpiyat bayrağında kaç halka vardır?", o: ["4", "5", "6", "7"], d: 1, a: "Beş halka, beş kıtayı simgeler." },
-    { id: "g08", s: "Mısır'dan geçen ünlü nehir hangisidir?", o: ["Nil", "Amazon", "Tuna", "Ganj"], d: 0, a: "Nil, Mısır'ın yaşam damarıdır." }
+    { id: "g08", s: "Mısır'dan geçen ünlü nehir hangisidir?", o: ["Nil", "Amazon", "Tuna", "Ganj"], d: 0, a: "Nil, Mısır'ın yaşam damarıdır." },
+    { id: "g09", s: "Işığın boşluktaki hızı yaklaşık kaç km/s'dir?", o: ["3 000", "30 000", "300 000", "3 000 000"], d: 2, a: "Yaklaşık 300 000 km/s." },
+    { id: "g10", s: "Periyodik tabloda “Fe” sembolü hangi elementi gösterir?", o: ["Flor", "Demir", "Fosfor", "Kurşun"], d: 1, a: "Fe, Latince ferrum (demir) sözcüğünden gelir." },
+    { id: "g11", s: "Yetişkin bir insanın vücudunda kaç kemik bulunur?", o: ["106", "206", "306", "406"], d: 1, a: "Yetişkinde 206 kemik vardır." },
+    { id: "g12", s: "Satranç tahtasında kaç kare vardır?", o: ["36", "49", "64", "81"], d: 2, a: "8 × 8 = 64." },
+    { id: "g13", s: "Rönesans hangi ülkede başlamıştır?", o: ["Fransa", "İtalya", "İngiltere", "İspanya"], d: 1, a: "Rönesans 14. yüzyılda İtalya'da başladı." },
+    { id: "g14", s: "“Hamlet” oyununun yazarı kimdir?", o: ["Dickens", "Shakespeare", "Goethe", "Tolstoy"], d: 1, a: "Hamlet, Shakespeare'in trajedisidir." },
+    { id: "g15", s: "Nobel Edebiyat Ödülü'nü kazanan ilk Türk yazar kimdir?", o: ["Yaşar Kemal", "Orhan Pamuk", "Elif Şafak", "Ahmet Hamdi Tanpınar"], d: 1, a: "Orhan Pamuk, 2006'da bu ödülü aldı." },
+    { id: "g16", s: "Ses aşağıdaki ortamlardan hangisinde yayılamaz?", o: ["Suda", "Havada", "Boşlukta", "Çelikte"], d: 2, a: "Ses yayılmak için maddesel bir ortama ihtiyaç duyar." },
+    { id: "g17", s: "Bitkiler fotosentezde hangi gazı kullanır?", o: ["Oksijen", "Karbondioksit", "Azot", "Hidrojen"], d: 1, a: "Fotosentezde CO₂ alınır, oksijen verilir." },
+    { id: "g18", s: "Dünyanın yüzölçümü bakımından en büyük kıtası hangisidir?", o: ["Afrika", "Asya", "Kuzey Amerika", "Avrupa"], d: 1, a: "Asya, Dünya kara yüzeyinin yaklaşık üçte birini kaplar." },
+    { id: "g19", s: "Türkiye Büyük Millet Meclisi hangi yıl açılmıştır?", o: ["1919", "1920", "1921", "1923"], d: 1, a: "23 Nisan 1920." },
+    { id: "g20", s: "Mona Lisa tablosu hangi müzededir?", o: ["Prado", "Louvre", "Uffizi", "British Museum"], d: 1, a: "Mona Lisa, Paris'teki Louvre Müzesi'nde sergilenir." },
+    { id: "g21", s: "Aşağıdakilerden hangisi yenilenebilir bir enerji kaynağıdır?", o: ["Kömür", "Doğal gaz", "Rüzgar", "Petrol"], d: 2, a: "Rüzgar tükenmeyen, yenilenebilir bir kaynaktır." },
+    { id: "g22", s: "DNA molekülü nasıl bir yapıya sahiptir?", o: ["Tek zincir", "Çift sarmal", "Halka", "Kristal"], d: 1, a: "Watson ve Crick, DNA'nın çift sarmal yapısını açıkladı." }
   ] }
 };
