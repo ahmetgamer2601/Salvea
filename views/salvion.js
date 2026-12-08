@@ -8,12 +8,13 @@
 // Puanı düzenleyenin tarayıcısı hesaplar; süre sunucu saatiyle ölçülür (bas ve ts = serverTimestamp).
 // Tüm metinler textContent ile yazılır (innerHTML'e veri girmez). Hafif DOM: tek soru ekranı, sürekli animasyon yok.
 import { db } from "../firebase.js";
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, where, orderBy, limit, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { SORU_BANKASI, KONULAR, SEVIYELER } from "../soru-bankasi.js";
 import { SABLONLAR } from "../salvion-sablon.js";
 import { ISIMLER } from "../veri.js";
 import { bildir } from "../push.js";
-import * as Ses from "../salvion-ses.js";
+// Ses dosyası sitede yoksa oyun yine de çalışır (yalnız ses olmaz)
+const Ses = await import("../salvion-ses.js").catch(e => { console.warn("Salvion sesi yüklenemedi (salvion-ses.js sitede var mı?):", e.message); const yok = () => {}; return { ac: yok, efekt: yok, muzik: yok, dur: yok, modSonraki: () => "kapali", modKisa: () => "Ses: yok", modAdi: () => "Ses: yok", mod: () => "kapali" }; });
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Salvion</b><span id="svSub"></span></div></header><div class="sv" id="sv"></div>`;
 export const max = "760px";
@@ -74,6 +75,13 @@ function ilk3(L, benimMi, yaz) {
   g.forEach(([x, i]) => { const li = yaz(x, i); if (benimMi(x)) li.classList.add("ben"); const b = el("i", "sv-cb"); b.style.setProperty("--w", Math.max(6, Math.round(100 * x.p / mx)) + "%"); li.prepend(b); o.append(li); });
   return o;
 }
+/* Yarışmayı ve alt belgelerini siler (yalnız düzenleyen/yönetici). Cevaplar 10'arlı gruplarla silinir. */
+export async function etkinlikSil(id) {
+  const grup = async alt => { try { const sn = await getDocs(collection(db, "etkinlikler", id, alt)); for (let i = 0; i < sn.docs.length; i += 10) { const b = writeBatch(db); sn.docs.slice(i, i + 10).forEach(d => b.delete(doc(db, "etkinlikler", id, alt, d.id))); await b.commit(); } } catch (_) {} };
+  await grup("yanitlar"); await grup("katilimcilar");
+  for (const [k, dd] of [["gizli", "anahtar"], ["durum", "anlik"], ["skor", "anlik"]]) await deleteDoc(doc(db, "etkinlikler", id, k, dd)).catch(() => {});
+  await deleteDoc(doc(db, "etkinlikler", id));
+}
 let _g = null;
 async function gorselCiz(kap, gs) { try { _g = _g || import("../gorsel.js"); const m = await _g; const svg = await m.gorselOlustur(JSON.parse(gs)); if (kap.isConnected) kap.replaceChildren(svg); } catch (_) { kap.remove(); } }
 
@@ -130,12 +138,30 @@ export default async function mount(ctx) {
     }
     async function gecmisYukle() {
       if (!me.okulId) return;
-      const c = collection(db, "etkinlikler"), A = where("okulId", "==", me.okulId), B = where("durum", "==", "bitti"), O = orderBy("baslangic", "desc"), Lm = limit(8);
+      const gAnahtar = "salvion_gizli_" + me.uid, gizli = () => { try { return new Set(JSON.parse(localStorage.getItem(gAnahtar) || "[]")); } catch (_) { return new Set(); } };
+      const gizle = ids => { try { const g = gizli(); ids.forEach(x => g.add(x)); localStorage.setItem(gAnahtar, JSON.stringify([...g].slice(-200))); } catch (_) {} };
+      const benimki = e => e.olusturan === me.uid || me.admin === true;
+      const c = collection(db, "etkinlikler"), A = where("okulId", "==", me.okulId), B = where("durum", "==", "bitti"), O = orderBy("baslangic", "desc"), Lm = limit(12);
       const sor = yonetici ? [query(c, A, B, O, Lm)] : [query(c, A, B, where("kapsam", "==", "okul"), O, Lm), query(c, A, B, where("siniflar", "array-contains", sk(me)), O, Lm)];
       const r = (await Promise.all(sor.map(q => getDocs(q).catch(e => { console.warn("Salvion geçmişi için Firestore dizini gerekebilir:", e.message); return null; })))).filter(Boolean);
       const m = new Map(); r.forEach(sn => sn.forEach(d => m.set(d.id, { id: d.id, ...d.data() })));
-      const L = [...m.values()].filter(e => e.stil === "salvion").sort((a, b) => (b.baslangic || 0) - (a.baslangic || 0)).slice(0, 8);
-      gecK.replaceChildren(...(L.length ? [el("h3", "", "Son sonuçlar"), ...L.map(e => { const k = el("a", "sv-gec"); k.href = "#/salvion?id=" + encodeURIComponent(e.id); k.append(el("b", "", e.baslik), el("small", "", new Date(e.baslangic).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " · " + (e.sorular || []).length + " soru")); return k; })] : []));
+      const L = [...m.values()].filter(e => e.stil === "salvion" && !gizli().has(e.id)).sort((a, b) => (b.baslangic || 0) - (a.baslangic || 0)).slice(0, 8);
+      if (!L.length) return gecK.replaceChildren();
+      const temizle = dugme("Listeyi temizle", async () => {
+        if (!confirm("Bu liste temizlensin mi? Kendi düzenlediğin yarışmalar silinir, diğerleri yalnızca senin listenden kaldırılır.")) return;
+        temizle.disabled = true; const gizlenecek = [];
+        for (const e of L) { if (benimki(e)) { try { await etkinlikSil(e.id); } catch (_) { gizlenecek.push(e.id); } } else gizlenecek.push(e.id); }
+        gizle(gizlenecek); gecmisYukle();
+      }, "btn sm ghost");
+      const baslik = el("div", "sv-satir"); baslik.append(el("h3", "", "Son sonuçlar"), temizle);
+      gecK.replaceChildren(baslik, ...L.map(e => {
+        const satir = el("div", "sv-gecsatir"), k = el("a", "sv-gec"), sil = dugme("×", async () => {
+          if (benimki(e)) { if (!confirm("“" + e.baslik + "” ve sonuçları herkes için silinsin mi?")) return; try { await etkinlikSil(e.id); } catch (x) { return toast("Silinemedi: " + (x.code || x.message)); } }
+          else gizle([e.id]); satir.remove(); if (!gecK.querySelector(".sv-gecsatir")) gecK.replaceChildren();
+        }, "sv-x"); sil.setAttribute("aria-label", benimki(e) ? "Yarışmayı sil" : "Listeden kaldır"); sil.title = benimki(e) ? "Sil" : "Listeden kaldır";
+        k.href = "#/salvion?id=" + encodeURIComponent(e.id); k.append(el("b", "", e.baslik), el("small", "", new Date(e.baslangic).toLocaleDateString("tr-TR", { day: "numeric", month: "long" }) + " · " + (e.sorular || []).length + " soru"));
+        satir.append(k, sil); return satir;
+      }));
     }
   }
 
@@ -144,13 +170,15 @@ export default async function mount(ctx) {
     if (!me.okulId) return toast("Okul bilgin bulunamadı.");
     const F = { baslik: "", tema: "banka", dersler: new Set(Object.keys(KONULAR)), sv: 0, adet: 10, sure: 20, kapsam: "okul", sec: new Set(), takimli: false, secili: [], bekle: false };
     let siniflar = []; try { siniflar = (await getDocs(query(collection(db, "siniflar"), where("okulId", "==", me.okulId)))).docs.map(d => sk(d.data())).sort((a, b) => a.localeCompare(b, "tr")); } catch (_) {}
+    let K = {}; try { const sn = await getDoc(doc(db, "salvionKullanim", me.okulId)); if (sn.exists()) K = sn.data().ids || {}; } catch (_) {}
     const DERS = { ...KONULAR };
     const TEMA = [["banka", { ad: "Okul dersleri", h: 150, ik: "banka", ac: "Matematik, geometri, edebiyat, tarih, coğrafya, fen" }], ...["sosyal", "ingilizce", "genel", "eglence", "uzay", "hayvan"].map(k => [k, SABLONLAR[k]]), ["karisik", { ad: "Karışık", h: 95, ik: "karisik", ac: "Her konudan bir tutam" }]];
     const tumTema = () => Object.values(SABLONLAR).flatMap(t => t.sorular), HQ = {}; Object.values(SABLONLAR).forEach(t => t.sorular.forEach(q => { HQ[q.id] = t.h; }));
     const renk = q => q.k ? DH[q.k] : HQ[q.id] || 150, temaAd = () => TEMA.find(t => t[0] === F.tema)[1].ad;
     const havuz = () => F.tema === "banka" ? SORU_BANKASI.filter(q => F.dersler.has(q.k) && (!F.sv || q.sv === F.sv)) : F.tema === "karisik" ? [...SORU_BANKASI, ...tumTema()] : SABLONLAR[F.tema].sorular;
     const sayiTema = k => k === "banka" ? SORU_BANKASI.length : k === "karisik" ? SORU_BANKASI.length + tumTema().length : SABLONLAR[k].sorular.length;
-    const sec = () => { F.secili = karistir(havuz()).slice(0, F.adet); };
+    // Her yarışmada yepyeni sorular: okulda daha önce sorulmamışlar önce gelir; yetmezse en eski sorulanlar tekrar kullanılır.
+    const sec = () => { const h = havuz(), taze = karistir(h.filter(q => !K[q.id])), eski = h.filter(q => K[q.id]).sort((a, b) => K[a.id] - K[b.id]); F.secili = [...taze, ...eski].slice(0, F.adet); };
     sec(); ciz();
     function ciz() {
       const f = el("div", "sv-form anim");
@@ -177,7 +205,7 @@ export default async function mount(ctx) {
       const ozet = el("div", "sv-ozetbar"), bt = el("div", "sv-barust");
       bt.append(dugme("Soruları yenile", () => { sec(); ciz(); }, "btn sm ghost"), dugme(F.bekle ? "Oluşturuluyor…" : "Yarışmayı oluştur", kaydet), dugme("Vazgeç", () => ctx.go("salvion"), "btn sm ghost"));
       ozet.append(el("b", "", F.secili.length + " soru · " + F.sure + " sn · yaklaşık " + dk + " dk"), bt);
-      f.append(el("h2", "sv-ba", "Yeni yarışma"), ba(1, "Konu seç", ...konu), ba(2, "Soru sayısı ve süre", ...ayar), ba(3, "Kimler, nasıl yarışsın?", ...kim), ba(4, "Soruları gözden geçir", on), an, ozet);
+      f.append(el("h2", "sv-ba", "Yeni yarışma"), ba(1, "Konu seç", ...konu), ba(2, "Soru sayısı ve süre", ...ayar), ba(3, "Kimler, nasıl yarışsın?", ...kim), ba(4, "Soruları gözden geçir", el("small", "sv-not", F.secili.filter(q => !K[q.id]).length + " yeni, " + F.secili.filter(q => K[q.id]).length + " daha önce sorulmuş soru"), on, dugme("Soru geçmişini sıfırla", async () => { if (!confirm("Okulun soru geçmişi sıfırlansın mı? Tüm sorular yeniden “yeni” sayılır.")) return; try { await setDoc(doc(db, "salvionKullanim", me.okulId), { ids: {}, ts: serverTimestamp() }); K = {}; sec(); ciz(); } catch (e) { toast("Sıfırlanamadı: " + (e.code || e.message)); } }, "btn sm ghost")), an, ozet);
       root.replaceChildren(f);
     }
     async function kaydet() {
@@ -195,6 +223,7 @@ export default async function mount(ctx) {
       });
       try {
         const eid = await etkinlikKaydet(me, { baslik, aciklama: temaAd(), kapsam: F.kapsam, siniflar: [...F.sec], takimli: F.takimli, sorular, d, a });
+        try { const yeni = { ...K }, simdi = Date.now(); F.secili.forEach(q => { yeni[q.id] = simdi; }); const ks = Object.keys(yeni); if (ks.length > 900) ks.sort((a, b) => yeni[a] - yeni[b]).slice(0, ks.length - 900).forEach(k => { delete yeni[k]; }); await setDoc(doc(db, "salvionKullanim", me.okulId), { ids: yeni, ts: serverTimestamp() }); } catch (_) {}
         ctx.go("salvion", "id=" + eid);
       } catch (e) { F.bekle = false; ciz(); toast("Oluşturulamadı: " + (e.code || e.message)); }
     }
@@ -284,11 +313,7 @@ export default async function mount(ctx) {
     }
     async function sil() {
       if (!confirm("Bu yarışma silinsin mi?")) return;
-      try {
-        for (const alt of ["katilimcilar"]) { const sn = await getDocs(collection(db, "etkinlikler", id, alt)); for (const d of sn.docs) await deleteDoc(doc(db, "etkinlikler", id, alt, d.id)).catch(() => {}); }
-        for (const [k, dd] of [["gizli", "anahtar"], ["durum", "anlik"], ["skor", "anlik"]]) await deleteDoc(doc(db, "etkinlikler", id, k, dd)).catch(() => {});
-        await deleteDoc(etkRef); ctx.go("salvion");
-      } catch (e) { toast("Silinemedi: " + (e.code || e.message)); }
+      try { await etkinlikSil(id); ctx.go("salvion"); } catch (e) { toast("Silinemedi: " + (e.code || e.message)); }
     }
 
     // ---- oyuncu işlemleri
