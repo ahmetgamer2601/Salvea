@@ -7,6 +7,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-aut
 import { collection, query, where, getDocs, getDoc, doc, setDoc, addDoc, deleteDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { resize, avatar } from "../foto.js";
 import { invalidateProfile } from "../profilveri.js";
+import { soruEsiPanel } from "../soruesi.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Yükleniyor…</b><span id="sc"></span></div>
 <button class="alert" id="ab" type="button" aria-expanded="false" aria-controls="ac" aria-label="Profilini tamamla" hidden>!</button>
@@ -31,6 +32,7 @@ export const max = "720px";
 export default async function mount(ctx) {
   const me = ctx.me;
   warnBanner(me, ctx.root);
+  soruEsiPanel(ctx);
   const $ = ctx.$, { show } = S;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
   $("hi").textContent = "Merhaba, " + (me.takmaAd || me.ad); $("sc").textContent = me.okul + " · " + me.sinif + "-" + me.sube;
