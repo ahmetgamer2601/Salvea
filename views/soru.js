@@ -6,6 +6,7 @@
 // bir şey olursa kartın sağ üstündeki "büyüt" düğmesi soruyu, görseli ve şıkları tam ekran bir pencerede gösterir.
 // Performans/bellek: yalnızca ekrana yakın birkaç kartın içi doldurulur (diğerleri boş kabuk), görseller o sırada çizilir, harita geometrisi tek kez tutulur.
 import { KONULAR, SEVIYELER, SORU_BANKASI } from "../soru-bankasi.js";
+import { soruEsiSay } from "../soruesi.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Soru akışı</b><span id="sqSub"></span></div><button type="button" class="sq-ftr" id="sqFtr" aria-controls="sqFiltre" aria-expanded="true">Filtre</button></header>
 <div class="sq-bar" aria-hidden="true"><i id="sqProg"></i></div>
@@ -196,7 +197,7 @@ export default async function mount(ctx) {
     const q = BANKA[card.dataset.id], secilen = +btn.dataset.oi, dogru = secilen === q.d;
     card._st.cevap = secilen; card.dataset.done = "1";
     S.cevap++; S.seri = dogru ? S.seri + 1 : 0; if (dogru) S.dogru++;
-    kayit[q.id] = dogru ? 1 : 0; kaydet();
+    kayit[q.id] = dogru ? 1 : 0; kaydet(); soruEsiSay(me.uid);
     const { fb, nx } = cevapGoster(card, q, secilen, true);
     sayac(); pop("sqDogru"); if (dogru) { pop("sqSeri"); konfeti(card, btn); }
     if (!dogru && navigator.vibrate) { try { navigator.vibrate(20); } catch (_) {} }
