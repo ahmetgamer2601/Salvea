@@ -1,6 +1,7 @@
 // Görünüm: profil (app.js yönlendiricisi tarafından yüklenir)
 import { db } from "../firebase.js";
 import { getProfile, setAvatar } from "../profilveri.js";
+import { alevHaritasi, alevOku, alevUygula } from "../soruesi.js";
 import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Kişiler</b><span id="sc"></span></div></header>
@@ -38,7 +39,7 @@ export default async function mount(ctx) {
     if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."));
     let ad = p.takmaAd || "Öğrenci", alt = p.sinif ? p.sinif + ". sınıf" : "";
     if (teacher) { try { const x = (await getDoc(doc(db, "users", u))).data(); if (x) { ad = x.ad + " " + x.soyad; alt = x.sinif + "-" + x.sube; } } catch (_) {} }
-    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, p.foto, ad);
+    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, p.foto, ad); alevOku(u).then(r => { if (r) { alevUygula(av, r); i.append(el("small", "alevnot", "Alev seviyesi " + r.alev + " · " + r.toplam + " soru çözdü")); } });
     i.append(el("b", "", ad), el("small", "hint", alt)); i.firstChild.style.cssText = "font-family:var(--serif);font-size:1.6rem;font-weight:500;display:block";
     head.append(av, i); parts.push(head);
     const mineSet = new Set(my.ilgiler || []), ortak = (p.ilgiler || []).filter(x => mineSet.has(x));
@@ -60,7 +61,7 @@ export default async function mount(ctx) {
     let rows = [];
     try { rows = (await getDocs(query(collection(db, "profiller"), where("okulId", "==", me.okulId), where("herkeseAcik", "==", true)))).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== me.uid); }
     catch (e) { return S.show("Liste okunamadı. Firestore kurallarını güncellediğinden emin ol. (" + (e.code || e.message) + ")"); }
-    const my = await mine(), mineSet = new Set(my.ilgiler || []);
+    const AL = await alevHaritasi(me.okulId), my = await mine(), mineSet = new Set(my.ilgiler || []);
     const day = Math.floor(Date.now() / 864e5), h = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, day);
     rows.sort((a, b) => h(a.uid) - h(b.uid));   // sıra her gün değişir: kimse hep en üstte ya da hep en altta kalmaz
     const all = [...new Set(rows.flatMap(p => p.ilgiler || []))].sort((a, b) => a.localeCompare(b, "tr")); let f = "", k = "";
@@ -71,7 +72,7 @@ export default async function mount(ctx) {
       const q = k.toLocaleLowerCase("tr"), r = rows.filter(p => (!f || (p.ilgiler || []).includes(f)) && (!q || (p.takmaAd || "").toLocaleLowerCase("tr").includes(q)));
       box.replaceChildren(...(r.length ? r.map(p => {
         const a = el("a", "row k pcard"), av = el("div", "av s"), t = el("div"), ch = el("div", "chips"), o = (p.ilgiler || []).filter(x => mineSet.has(x));
-        a.href = "profil.html?u=" + p.uid; a.style.textDecoration = "none"; a.style.color = "inherit"; a.style.gridTemplateColumns = "auto 1fr"; setAvatar(av, null, p.takmaAd); av._yukle = () => getProfile(p.uid).then(x => x.foto && setAvatar(av, x.foto, p.takmaAd)); io.observe(av);
+        a.href = "profil.html?u=" + p.uid; a.style.textDecoration = "none"; a.style.color = "inherit"; a.style.gridTemplateColumns = "auto 1fr"; setAvatar(av, null, p.takmaAd); alevUygula(av, AL[p.uid]); av._yukle = () => getProfile(p.uid).then(x => x.foto && setAvatar(av, x.foto, p.takmaAd)); io.observe(av);
         (p.ilgiler || []).slice(0, 4).forEach(x => ch.append(el("i", o.includes(x) ? "on" : "", x)));
         t.append(el("b", "", p.takmaAd || "Öğrenci"), el("small", "", (p.sinif ? p.sinif + ". sınıf" : "") + (o.length ? " · " + o.length + " ortak ilgi" : "")), ch); a.append(av, t); return a;
       }) : [empty(rows.length ? "Bu filtreyle kimse yok." : "Henüz profilini paylaşan kimse yok. Profilini paylaşıp ilk sen ol!")]));
