@@ -126,4 +126,4 @@ export default async function mount(ctx) {
   }
   await izle(ctx, ciz); rozetYukle(); ctx.every(() => { if (son && son.es && son.bit > Date.now() && !ana.contains(document.activeElement)) ciz(son); }, 6e4);
 }
-s
+
