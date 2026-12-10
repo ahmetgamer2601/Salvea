@@ -1,6 +1,7 @@
 // #/merkez — Bildirimler, Tercihler, Yardım, Destek. Metinler textContent ile yazılır.
 import { db } from "../firebase.js";
-import { doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { bildir } from "../push.js";
+import { doc, collection, query, orderBy, limit, writeBatch, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Merkez</b><span>Bildirim, yardım ve destek</span></div></header><main class="mr" id="mrAna"></main>`;
 export const max = "720px";
 const NS = "http://www.w3.org/2000/svg";
@@ -33,21 +34,21 @@ export default async function mount(ctx) {
     },
     yardim() { const k = el("div", "mr-liste"); SSS.forEach(([q, a], i) => { const d = el("details", "mr-sss"); d.style.animationDelay = i * 60 + "ms"; d.append(el("summary", "", q), el("p", "", a)); k.append(d); }); return k; },
     destek() {
-      const k = el("div", "mr-destek"); if (!ogr) { k.append(el("p", "mr-bos", "Öğrencilerin yazdıkları öğretmen panelinde görünür.")); return k; }
-      let tur = "Görüş"; const chips = el("div", "mr-chips");
-      ["Görüş", "Sorun", "Öneri", "Diğer"].forEach((t, i) => { const c = el("button", "mr-chip", t); c.type = "button"; c.setAttribute("aria-pressed", String(i === 0)); c.onclick = () => { tur = t; chips.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === c))); }; chips.append(c); });
-      const ta = el("textarea"); ta.maxLength = 260; ta.rows = 5; ta.placeholder = "Ne söylemek istersin? Öğretmenlerin okuyacak."; ta.setAttribute("aria-label", "Mesajın");
-      const sy = el("small", "mr-say", "0 / 260"); ta.oninput = () => { sy.textContent = ta.value.length + " / 260"; };
-      const g = el("button", "mr-btn", "Gönder"); g.type = "button"; const du = el("p", "mr-not", "Mesajın isminle sınıf öğretmenlerine ve yöneticiye ulaşır."); du.setAttribute("aria-live", "polite");
+      const k = el("div", "mr-chat"); if (!ogr) { k.append(el("p", "mr-bos", "Öğrencilerin yazdıkları Destek kutusunda görünür.")); return k; }
+      const bas = el("div", "mr-chat-bas"), av = el("span", "mr-chat-av"), bm = el("div"); av.append(ic(IC.chat)); bm.append(el("b", "", "Destek ekibi"), el("small", "", "Öğretmenlerin ve yönetim yanıt verir · yanıt anında gelmeyebilir")); bas.append(av, bm);
+      const liste = el("div", "mr-ml"), yz = el("div", "mr-yaz"), ta = el("textarea"), g = el("button", "mr-btn k", "Gönder"), du = el("p", "mr-not"), tRef = doc(db, "destek", me.uid); let sonG = 0;
+      ta.maxLength = 500; ta.rows = 2; ta.placeholder = "Mesajını yaz..."; ta.setAttribute("aria-label", "Mesajın"); g.type = "button"; du.setAttribute("aria-live", "polite"); yz.append(ta, g);
+      ctx.snap(tRef, s => { const t = s.data(); if (t && t.okuOgr === false) updateDoc(tRef, { okuOgr: true }).catch(() => {}); if (t && t.durum === "kapali") du.textContent = "Bu görüşme kapatıldı. Yeni bir mesaj yazarsan yeniden açılır."; }, () => {});
+      ctx.snap(query(collection(db, "destek", me.uid, "mesajlar"), orderBy("ts", "desc"), limit(50)), s => {
+        liste.replaceChildren(); const L = s.docs.map(d => d.data()).reverse();
+        if (!L.length) { const b = el("div", "mr-bosk"); b.append(el("b", "", "Merhaba! Nasıl yardımcı olabiliriz?"), el("small", "", "Bir sorun, görüş ya da önerini yaz. Mesajın isminle iletilir.")); const c = el("div", "mr-chips"); ["Görüş", "Sorun", "Öneri"].forEach(t => { const x = el("button", "mr-chip", t); x.type = "button"; x.onclick = () => { ta.value = "[" + t + "] "; ta.focus(); }; c.append(x); }); b.append(c); liste.append(b); }
+        L.forEach(x => { const b = el("div", "mr-m" + (x.rol === "ogr" ? " ben" : "")); if (x.rol !== "ogr") b.append(el("small", "", x.ad + " · Destek")); b.append(el("span", "", x.metin)); liste.append(b); }); liste.scrollTop = liste.scrollHeight; }, () => {});
       g.onclick = async () => {
-        const t = ta.value.trim(); if (!t || !me.okulId) return; try { if (Date.now() - (+localStorage.getItem("mr_son") || 0) < 12e4) { du.textContent = "Biraz bekle, az önce bir mesaj gönderdin."; return; } } catch (_) {}
-        g.disabled = true;
-        try { await setDoc(doc(db, "yardim", me.uid + "_" + Date.now()), { uid: me.uid, okulId: me.okulId, ad: me.ad + " " + me.soyad, sinif: me.sinif + "-" + me.sube, not: ("[" + tur + "] " + t).slice(0, 300), durum: "yeni", tarih: serverTimestamp() });
-          try { localStorage.setItem("mr_son", String(Date.now())); } catch (_) {}
-          k.replaceChildren(el("div", "mr-tik", "✓"), el("h3", "", "Mesajın iletildi"), el("p", "mr-bos", "En kısa sürede dönüş yapılır. Teşekkürler!")); }
-        catch (_) { g.disabled = false; du.textContent = "Gönderilemedi. Bağlantını kontrol edip tekrar dene."; }
-      };
-      k.append(el("h3", "", "Bize ulaş"), el("p", "mr-bos", "Bir sorun mu yaşıyorsun, bir fikrin mi var? Buradan yaz."), chips, ta, sy, g, du); return k;
+        const t = ta.value.trim(); if (!t || !me.okulId || Date.now() - sonG < 2000) return; sonG = Date.now(); g.disabled = true;
+        try { const b = writeBatch(db); b.set(doc(collection(db, "destek", me.uid, "mesajlar")), { uid: me.uid, ad: me.ad + " " + me.soyad, rol: "ogr", metin: t, ts: serverTimestamp() });
+          b.set(tRef, { okulId: me.okulId, ad: me.ad + " " + me.soyad, sinif: me.sinif + "-" + me.sube, durum: "acik", son: t.slice(0, 120), sonRol: "ogr", sonTs: serverTimestamp(), okuOgr: true, okuYon: false }, { merge: true }); await b.commit(); ta.value = ""; du.textContent = ""; bildir("destekBildir", { id: me.uid }).catch(() => {}); }
+        catch (_) { du.textContent = "Gönderilemedi. Bağlantını kontrol edip tekrar dene."; } g.disabled = false; };
+      k.append(bas, liste, yz, du); return k;
     }
   };
   const ciz = i => { aktif = i; ana.style.setProperty("--i", i); bar.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", String(j === i))); const e = sekmeler[SEK[i][0]](); e.classList.add("mr-gir"); icerik.replaceChildren(e); };
