@@ -57,13 +57,33 @@ export default async function mount(ctx) {
     if (tamam) { const c = el("div", "se-konfeti"); for (let i = 0; i < 16; i++) { const p = el("i"); p.style.left = (i * 6 + 3) + "%"; p.style.animationDelay = (i % 5) * 0.12 + "s"; p.style.background = ["#6c3df4", "#f59e0b", "#16a34a", "#ef4444"][i % 4]; c.append(p); } h.append(c); }
     ana.replaceChildren(h); sayac(b, top);
   }
+  const simge = d => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 24 24"); const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); s.append(p); return s; };
+  const kutuV = (a, b) => { const d = el("div"); d.append(el("b", "", a), el("span", "", b)); return d; };
+  function nasil(aktif) {   // ilk girişte "bu ne, ne yapacağım" açıklaması
+    const k = el("section", "se-nasil");
+    [["Katıl", "Üç kısa seçim yap. Eşin rastgele belirlenir."], ["Eşleş", "Okuldan biriyle 2 gün boyunca eşleşirsin."], ["Birlikte çöz", "Soru çöz, günün ortak sorusunu cevapla, mesajlaş. Hedefi tutturunca ortak kart kazanırsınız."]].forEach(([a, b], i) => {
+      const c = el("div", "se-ns" + (i === aktif ? " on" : "")); c.style.animationDelay = i * 110 + "ms"; c.append(el("i", "", String(i + 1)), el("b", "", a), el("p", "", b)); k.append(c); });
+    return k;
+  }
+  function bag(es) { const b = el("div", "se-bag"); es.uyeler.forEach((u, i) => { if (i) b.append(el("i", "se-hat")); b.append(avatar(u === uid ? ad : (es.kisi[u] || {}).ad, i)); }); return b; }
+  function bugun(es) {   // kullanıcıya net görev listesi
+    const g = new Date().toISOString().slice(0, 10), cev = (es.gun || {})[g] || {}, d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const mes = (es.mesajlar || []).some(m => m.u === uid && m.t >= d0.getTime()), k = el("section", "se-kart se-bugun"); k.append(el("h3", "", "Bugün ne yapacaksın?"));
+    [[(es.say || {})[uid] > 0, "Soru çöz", "Çözdüğün her soru ortak hedefe eklenir", "#/soru"], [cev[uid] != null, "Günün ortak sorusunu cevapla", "Aşağıdaki karttan seç; eşinle karşılaştırırsınız", null], [mes, "Eşine bir mesaj bırak", "Hazır bir ifade yeterli", null]].forEach(([ok, a, b, h], i) => {
+      const r = el("div", "se-adim" + (ok ? " tam" : "")); r.style.animationDelay = i * 90 + "ms"; r.append(el("i", "se-tik", ok ? "✓" : String(i + 1)), kutuV(a, b));
+      if (h && !ok) { const x = el("a", "se-git", "Başla"); x.href = h; r.append(x); } k.append(r); });
+    return k;
+  }
   function gunKart(es) {
     const g = new Date().toISOString().slice(0, 10); let t = 0; for (const c of es.id + g) t = (t * 31 + c.charCodeAt(0)) >>> 0;
-    const q = SORU_BANKASI[t % SORU_BANKASI.length], cev = (es.gun || {})[g] || {}, ben = cev[uid], hep = es.uyeler.every(u => cev[u] != null), k = el("section", "se-kart"), l = el("div", "se-sec");
-    q.o.forEach((o, i) => { const b = el("button", "se-chip se-secb", o); b.type = "button"; b.disabled = ben != null; b.setAttribute("aria-pressed", String(ben === i)); if (hep && i === q.d) b.classList.add("dogru");
-      if (hep) b.append(el("small", "", es.uyeler.filter(u => cev[u] === i).map(u => u === uid ? "Sen" : (es.kisi[u] || {}).ad).join(", ")));
-      b.onclick = () => updateDoc(doc(db, "soruEsi", es.id), new FieldPath("gun", g, uid), i).catch(() => {}); l.append(b); });
-    k.append(el("h3", "", "Günün ortak sorusu"), el("p", "se-gs", q.s), l, el("p", "se-bos", hep ? q.a : ben != null ? "Eşinin cevabı bekleniyor; ikiniz de cevaplayınca açılır." : "Önce sen cevapla; cevaplar ikiniz de bitirince açılır.")); return k;
+    const q = SORU_BANKASI[t % SORU_BANKASI.length], cev = (es.gun || {})[g] || {}, ben = cev[uid], hep = es.uyeler.every(u => cev[u] != null), k = el("section", "se-kart se-gun"), bas = el("div", "se-gun-bas"), ik = el("span", "se-gun-ik"), bl = el("div");
+    ik.append(simge("M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3zM9.5 19h5M10.5 22h3")); bl.append(el("h3", "", "Günün ortak sorusu"), el("small", "", "NOT YOK · BİRLİKTE DÜŞÜNÜN")); bas.append(ik, bl);
+    const l = el("div", "se-sec"); q.o.forEach((o, i) => { const b = el("button", "se-secb"); b.type = "button"; b.disabled = ben != null; b.style.animationDelay = i * 70 + "ms"; b.setAttribute("aria-pressed", String(ben === i)); b.append(el("i", "se-harf", "ABCD"[i]), el("span", "se-metin", o));
+      if (hep) { if (i === q.d) b.classList.add("dogru"); const kim = es.uyeler.filter(u => cev[u] === i); if (kim.length) b.append(el("small", "se-kim", kim.map(u => u === uid ? "Sen" : (es.kisi[u] || {}).ad).join(", "))); }
+      b.onclick = () => { b.classList.add("sec"); updateDoc(doc(db, "soruEsi", es.id), new FieldPath("gun", g, uid), i).catch(() => {}); }; l.append(b); });
+    const dr = el("div", "se-durum"); es.uyeler.forEach(u => dr.append(el("span", "se-pil" + (cev[u] != null ? " tam" : ""), (u === uid ? "Sen" : (es.kisi[u] || {}).ad) + (cev[u] != null ? " ✓" : " …"))));
+    k.append(bas, el("p", "se-gun-ac", "Bu bir sınav değil, puan getirmez. İkiniz de cevap verince doğru cevap açılır ve kimin ne seçtiğini görürsünüz."), el("p", "se-gs", q.s), l, dr);
+    if (hep) k.append(el("div", "se-acik", "Doğru cevap " + "ABCD"[q.d] + ". " + q.a)); return k;
   }
   function acilis(es) {   // kasa açılışı: yalnızca transform geçişi, 26 hafif kart
     const bitir = () => { try { localStorage.setItem("se_gor_" + es.id, "1"); } catch (_) {} ciz(son); };
@@ -77,21 +97,21 @@ export default async function mount(ctx) {
     requestAnimationFrame(() => requestAnimationFrame(() => { seri.style.transform = "translateY(" + (-(F - 1) * H) + "px)"; }));
   }
   function giris(k) {
-    const h = el("section", "se-hero"); h.append(el("small", "", "SORU ARKADAŞI"), el("h2", "", "Okuldan biriyle 2 gün birlikte çöz"), el("p", "", "Eşin rastgele seçilir; ikiniz de yalnızca ilk adınızı ve sınıfınızı görürsünüz. İstediğin an ayrılabilirsin."));
+    const h = el("section", "se-hero"), lg = el("img", "se-logo-b"); lg.src = "soruesi-logo.svg"; lg.alt = ""; h.append(lg, el("small", "", "SORU ARKADAŞI"), el("h2", "", "Okuldan biriyle 2 gün birlikte çöz"), el("p", "", "Eşin rastgele seçilir; ikiniz de yalnızca ilk adınızı ve sınıfınızı görürsünüz. İstediğin an ayrılabilirsin."));
     const f = el("div", "se-form"), b = el("button", "se-btn", k && k.bekliyor === false && bitis ? "Yeni tura katıl" : "Katıl"); b.type = "button";
     b.onclick = async () => { b.disabled = true; try { await katil(true); } catch (_) { b.disabled = false; b.textContent = "Olmadı, tekrar dene"; } };
-    f.append(chips("En sevdiğin ders", DERS, "sev"), chips("Zorlandığın ders", DERS, "zor"), chips("Ne zaman çalışırsın?", ZAMAN, "zaman"), b); ana.replaceChildren(h, f);
+    f.append(chips("En sevdiğin ders", DERS, "sev"), chips("Zorlandığın ders", DERS, "zor"), chips("Ne zaman çalışırsın?", ZAMAN, "zaman"), b); ana.replaceChildren(h, nasil(0), f);
   }
   function bekliyor() {
     const h = el("section", "se-hero se-bek"); h.append(el("i", "se-orbit b"), el("h2", "", "Eşin aranıyor"), el("p", "", "Eşleşmeler her gün 16.00 ile 19.00 arasında yapılır. Bu sayfayı açık tutman gerekmez."));
-    const c = el("button", "se-link", "Bu tur yokum"); c.type = "button"; c.onclick = () => katil(false); h.append(c); ana.replaceChildren(h);
+    const c = el("button", "se-link", "Bu tur yokum"); c.type = "button"; c.onclick = () => katil(false); h.append(c); ana.replaceChildren(h, nasil(1));
   }
   function eslesme(es) {
     odul(es);
     const diger = es.uyeler.filter(u => u !== uid), top = Object.values(es.say || {}).reduce((x, y) => x + y, 0), kapali = Object.keys(es.engel || {}).length > 0;
     const h = el("section", "se-hero"), ust = el("div", "se-ust"), ad2 = diger.map(u => (es.kisi[u] || {}).ad || "Eşin").join(" & ");
     const sol = el("div", ""); sol.append(el("small", "", "SORU ARKADAŞIN"), el("h2", "", ad2), el("p", "", kalan(bitis) + " kaldı"));
-    const hl = el("div", "se-hl"); hl.append(halka(top / es.hedef), el("b", "", top + "/" + es.hedef)); ust.append(sol, hl); h.append(ust);
+    const hl = el("div", "se-hl"); hl.append(halka(top / es.hedef), el("b", "", top + "/" + es.hedef)); ust.append(sol, hl); h.append(ust, bag(es));
     const sy = el("div", "se-say"); es.uyeler.forEach(u => { const r = el("div", u === uid ? "ben" : ""); r.append(el("span", "se-av" + (u === uid && alev ? " alev" + alev : ""), ((u === uid ? ad : (es.kisi[u] || {}).ad || "?")[0] || "?").toUpperCase()), el("b", "", u === uid ? "Sen" : (es.kisi[u] || {}).ad), el("span", "", (es.say[u] || 0) + " soru")); sy.append(r); }); h.append(sy);
     const tz = diger.map(u => (es.kisi[u] || {}).tanisma).find(Boolean);
     if (tz) h.append(el("p", "se-tan", "Sevdiği ders: " + (DERS[tz.sev] || "—") + " · Zorlandığı: " + (DERS[tz.zor] || "—") + " · Çalışma zamanı: " + (ZAMAN[tz.zaman] || "—")));
@@ -106,13 +126,8 @@ export default async function mount(ctx) {
       const f = el("div", "se-yaz"), inp = el("input"), g = el("button", "se-btn k", "Gönder"); inp.maxLength = 140; inp.placeholder = "Kısa not (en çok 140 karakter)"; inp.setAttribute("aria-label", "Kısa not"); g.type = "button";
       g.onclick = () => { const m = inp.value.trim(); if (m) { inp.value = ""; yolla({ m }); } }; f.append(inp, g); kutu.append(hz, f);
     }
-    const pk = el("section", "se-kart"); pk.append(el("h3", "", "Çözemediğimiz sorular"));
-    const pl = es.paylas || []; let yanlis = []; try { const v = JSON.parse(localStorage.getItem("salvea_soru_" + uid) || "{}"); yanlis = Object.keys(v).filter(i => v[i] === 0 && BANKA[i] && !pl.includes(i)).slice(0, 8); } catch (_) {}
-    pl.forEach(i => { if (BANKA[i]) { const q = el("div", "se-soru"); q.append(el("b", "", BANKA[i].s), el("span", "", BANKA[i].o.join("  ·  "))); pk.append(q); } });
-    if (pl.length < 10) yanlis.forEach(i => { const r = el("div", "se-paylas"), b = el("button", "se-link", "Eşimle paylaş"); b.type = "button"; b.onclick = () => updateDoc(doc(db, "soruEsi", es.id), { paylas: arrayUnion(i) }).catch(() => {}); r.append(el("span", "", BANKA[i].s), b); pk.append(r); });
-    if (!pl.length && !yanlis.length) pk.append(el("p", "se-bos", "Yanlış yaptığın sorular burada paylaşılmak üzere görünür."));
     const eng = el("button", "se-link yok", "Bu eşleşmeden mesajları kapat"); eng.type = "button"; eng.hidden = kapali; eng.onclick = () => confirm("Mesajlar bu eşleşme boyunca iki taraf için de kapanır. Emin misin?") && updateDoc(doc(db, "soruEsi", es.id), { ["engel." + uid]: true }).catch(() => {});
-    ana.replaceChildren(h, gunKart(es), kutu, pk, eng);
+    ana.replaceChildren(h, bugun(es), gunKart(es), kutu, eng);
     const l = ana.querySelector(".se-liste"); if (l) l.scrollTop = l.scrollHeight;
   }
   function ciz(d) { cizIc(d); if (roz && !ana.querySelector('.se-acilis')) ana.append(rozetKart()); }
@@ -126,4 +141,3 @@ export default async function mount(ctx) {
   }
   await izle(ctx, ciz); rozetYukle(); ctx.every(() => { if (son && son.es && son.bit > Date.now() && !ana.contains(document.activeElement)) ciz(son); }, 6e4);
 }
-
