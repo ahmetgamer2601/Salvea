@@ -20,6 +20,7 @@ const ROTA = {
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
+  merkez: { key: "merkez", baslik: "Merkez", mod: () => import("./views/merkez.js") },
   soruesi: { key: "soruesi", baslik: "Soru arkadaşı", mod: () => import("./views/soruesi.js") },
   soruesirapor: { key: "soruesi", baslik: "Soru arkadaşı bildirimleri", mod: () => import("./views/soruesirapor.js") },
   sohbet: { key: "sohbet", baslik: "Sohbet", mod: () => import("./views/sohbet.js") },
@@ -58,14 +59,25 @@ function hata(e) {
   view.replaceChildren(d);
 }
 
+// 404 ve yükleme hatası için tasarlı sayfa; o da açılamazsa eski kısa uyarı gösterilir
+async function hataSayfasi(tur, ayrinti) {
+  const t = ++tok; durdur(); bar.hidden = true;
+  try {
+    const mod = await import("./views/hata.js"), root = document.createElement("div"); root.className = "view v-hata"; root.innerHTML = mod.html;
+    view.replaceChildren(root); shell.style.maxWidth = mod.max || ""; document.title = "Salvea · " + (tur === "404" ? "Sayfa bulunamadı" : "Bir sorun oluştu");
+    await mod.default({ ...baglam(root, new URLSearchParams(), t), tur, ayrinti }); $g("splash")?.remove();
+  } catch (e) { hata({ message: ayrinti || tur }); $g("splash")?.remove(); }
+}
+
 async function render() {
   let { rota, query } = ayir();
+  if (!ROTA[rota] && rota && rota !== "home") { hataSayfasi("404", rota); return; }
   if (!ROTA[rota]) { rota = varsayilan; history.replaceState(null, "", "#/" + rota); }
   const r = ROTA[rota], t = ++tok;
   durdur(); bar.hidden = false;
   const m = $g("msg"); m.className = "msg"; m.textContent = "";
   let mod;
-  try { mod = await r.mod(me); } catch (e) { if (t === tok) { bar.hidden = true; hata(e); } return; }
+  try { mod = await r.mod(me); } catch (e) { if (t === tok) { bar.hidden = true; hataSayfasi("yukleme", e.code || e.message || ""); } return; }
   if (t !== tok) return;
   const root = document.createElement("div"); root.className = "view v-" + rota; root.innerHTML = mod.html;
   view.replaceChildren(root);
