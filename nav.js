@@ -3,7 +3,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-aut
 import { yerelOkundu } from "./ayar.js";
 import { kapat as pushKapat } from "./push.js";
 import { gelenDuyurular, okunmamis as duyuruOkunmamis, STILLER } from "./duyuru-veri.js";
-import { collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 const T = x => (x && x.toMillis ? x.toMillis() : typeof x === "number" ? x : 0);
 const isPast = r => new Date(r.tarih + "T" + r.saat + ":00") < new Date();
 const GUN = s => new Date(s + "T12:00:00").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
@@ -32,7 +32,7 @@ const IC = {
 const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + IC[k] + "</svg>";
 
 // Rozetler: aynı sayı hem alttaki düğmede hem açılır menüdeki satırda görünür
-const hosts = { sohbet: [], randevu: [], duyuru: [] };
+const hosts = { sohbet: [], randevu: [], duyuru: [], merkez: [], destekler: [] };
 function addBadge(key, host, label) { const b = el("span", "nbadge"); b.hidden = true; b.setAttribute("aria-hidden", "true"); host.append(b); host.dataset.label = label; hosts[key].push([b, host]); }
 const setBadge = (key, n, what) => hosts[key].forEach(([b, h]) => { b.textContent = n > 9 ? "9+" : String(n); b.hidden = !n; h.setAttribute("aria-label", h.dataset.label + (n ? ", " + n + " " + what : "")); });
 const titleCount = () => { const n = Object.values(window.__salveaBadge || {}).reduce((x, y) => x + y, 0); document.title = (n ? "(" + n + ") " : "") + (document.title.replace(/^\(\d+\) /, "")); };
@@ -78,6 +78,7 @@ export function mountNav(me, active) {
   mb.setAttribute("aria-haspopup", "true"); mb.setAttribute("aria-expanded", "false"); mb.setAttribute("aria-controls", "navsheet");
   menuKeys = more; menuBtn = mb;
   if (more.includes("randevu")) addBadge("randevu", mb, "Menü");
+  addBadge(t ? "destekler" : "merkez", mb, "Menü");
 
   const sheet = el("div", "sheet"); sheet.id = "navsheet"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Menü");
   const who = el("div", "sh-me"), nm = el("b"), sc = el("small");
@@ -106,6 +107,7 @@ export function mountNav(me, active) {
   document.body.append(dock, scrim, sheet);
   setActive(active);
   watchChat(me);
+  watchDestek(me);
   watchRandevu(me);
   watchDuyuru(me);
 }
@@ -129,6 +131,16 @@ window.__salveaCikarildi = (id, ad) => {
   ov.append(k); document.body.append(ov); b.focus();
   window.dispatchEvent(new CustomEvent("salvea-cikarildi", { detail: { id } }));
 };
+// Destek rozeti: öğrencide "yeni yanıt" (1 belge dinler), öğretmende okunmamış görüşme sayısı (yalnızca okunmamışları getirir)
+function watchDestek(me) {
+  try {
+    if (me.role === "student") { if (!me.okulId) return; onSnapshot(doc(db, "destek", me.uid), s => { const k = s.exists() && s.data().okuOgr === false ? 1 : 0; setBadge("merkez", k, "yeni yanıt"); bump("destek", k); }, () => {}); }
+    else if (me.role === "teacher" && (me.okulId || me.admin)) {
+      const q0 = me.admin ? query(collection(db, "destek"), where("okuYon", "==", false)) : query(collection(db, "destek"), where("okulId", "==", me.okulId), where("okuYon", "==", false));
+      onSnapshot(q0, s => { setBadge("destekler", s.size, "yeni mesaj"); bump("destek", s.size); }, () => {});
+    }
+  } catch (_) {}
+}
 function watchChat(me) {
   window.__salveaSohbetler = null;
   const seen = {}; let first = true, son = [];
