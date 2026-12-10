@@ -33,22 +33,31 @@ export default async function mount(ctx) {
   const kayit = {};   // soru kimliği -> 1 (son cevap doğru) | 0 (yanlış)
   try { const v = JSON.parse(localStorage.getItem(KEY) || "{}"); for (const id in v) if (BANKA[id] && (v[id] === 0 || v[id] === 1)) kayit[id] = v[id]; } catch (_) {}
   const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(kayit)); } catch (_) {} };
+  // Çökme koruması: açılışta bayrak konur. Sayfa çökerse bir sonraki açılış 1 gün boyunca "hafif mod"da başlar (görsel ve animasyon kapalı).
+  let hafif = false;
+  try { const z = +localStorage.getItem("sq_acik") || 0; if (Date.now() - z < 20000) localStorage.setItem("sq_hafif", String(Date.now() + 864e5)); hafif = (+localStorage.getItem("sq_hafif") || 0) > Date.now(); localStorage.setItem("sq_acik", String(Date.now())); setTimeout(() => { try { localStorage.removeItem("sq_acik"); } catch (_) {} }, 6000); } catch (_) {}
 
   const feed = $("sqFeed"), filtre = $("sqFiltre"), ftr = $("sqFtr"), S = { konu: "hepsi", sv: 0, sinif: 0, deste: [], dogru: 0, seri: 0, cevap: 0 };
   let aktif = null, sonKart = null, _m = null;
   const modul = () => _m || (_m = import("../gorsel.js"));
+  if (hafif) { ctx.root.classList.add("sq-hafif"); const nt = el("button", "sq-hafifnot", "Hafif mod açık (sayfa daha önce kapandı) · normale dön"); nt.type = "button"; nt.onclick = () => { try { localStorage.removeItem("sq_hafif"); } catch (_) {} location.reload(); }; feed.before(nt); }
   $("sqSub").textContent = SORU_BANKASI.length + " soru · " + SORU_BANKASI.filter(q => q.g).length + " görselli";
 
   // ---- Ekrana sığdırma: akışın yüksekliğini cihaza göre ölç
+  let sonH = 0, tetik = [], bekle = 0;
   function olc() {
     const vv = window.visualViewport, vh = Math.round(vv ? vv.height : innerHeight);
     const ust = feed.getBoundingClientRect().top + window.scrollY, alt = parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const h = Math.max(330, vh - ust - alt - 8);
-    feed.style.setProperty("--sq-h", h + "px");
+    if (Math.abs(h - sonH) < 2) return false;   // değişmediyse hiçbir şeye dokunma
+    sonH = h; feed.style.setProperty("--sq-h", h + "px");
     const b = h < 480 ? "s" : h < 610 ? "m" : "l"; if (feed.dataset.b !== b) feed.dataset.b = b;
+    return true;
   }
-  let bekle = 0;
-  const olcSoon = () => { if (bekle) return; bekle = requestAnimationFrame(() => { bekle = 0; olc(); if (aktif && aktif.isConnected) aktif.scrollIntoView({ block: "start" }); }); };
+  const olcSoon = () => {
+    if (bekle) return; const t = Date.now(); tetik = tetik.filter(x => t - x < 3000); if (tetik.push(t) > 12) return;   // 3 sn'de 12'den fazla tetik = döngü, durdur
+    bekle = requestAnimationFrame(() => { bekle = 0; if (olc() && aktif && aktif.isConnected) feed.scrollTop = aktif.getBoundingClientRect().top - feed.getBoundingClientRect().top + feed.scrollTop; });
+  };
   ctx.on(window, "resize", olcSoon);
   if (window.visualViewport) ctx.on(window.visualViewport, "resize", olcSoon);
   const ftrAyar = ac => { filtre.hidden = !ac; ftr.setAttribute("aria-expanded", String(ac)); ftr.classList.toggle("ac", ac); olcSoon(); };
@@ -136,6 +145,7 @@ export default async function mount(ctx) {
   // ---- Görseller: kartın içi doldurulurken çizilir
   async function gorselCiz(card) {
     const k = card.querySelector(".sq-gorsel"); if (!k) return;
+    if (hafif) { k.textContent = "Görsel hafif modda gizli."; return; }
     if (k._soz) return k._soz;
     k._soz = (async () => {
       try { const m = await modul(); const svg = await m.gorselOlustur(BANKA[card.dataset.id].g); if (k.isConnected) k.replaceChildren(svg); }
