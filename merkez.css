@@ -25,3 +25,15 @@
 .ht-kod{display:flex;gap:6px;font-size:5.4rem;font-weight:800;line-height:1;color:var(--mor,#6c3df4)}.ht-kod span{display:inline-block;animation:ht-yuz 2.4s ease-in-out infinite alternate}@keyframes ht-yuz{to{transform:translateY(-10px)}}
 .ht-btn{display:grid;gap:10px;width:100%;max-width:320px;margin-top:14px}.ht-ayr{margin-top:10px;font-size:.78rem;opacity:.7}.ht-ayr code{display:block;margin-top:6px;word-break:break-all}
 @media (prefers-reduced-motion:reduce){.mr-gos,.mr-gir,.mr-sss,.ht-kod span,.mr-tik{animation:none!important;transition:none!important}}
+
+/* canlı destek sohbeti */
+.mr-chat{display:grid;gap:10px;padding:16px;border-radius:20px;border:1.5px solid var(--line);background:var(--paper)}
+.mr-chat-bas{display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}.mr-chat-bas small{display:block;font-size:.76rem;opacity:.7}
+.mr-chat-av{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:50%;background:var(--mor,#6c3df4);color:#fff;font-weight:700}.mr-chat-av svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mr-ml{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:340px;overflow-y:auto;padding:4px 2px}
+.mr-m{align-self:flex-start;max-width:84%;padding:9px 13px;border-radius:16px 16px 16px 4px;background:var(--mor-ince,rgba(108,61,244,.1));overflow-wrap:anywhere;animation:mr-in .25s ease both}.mr-m small{display:block;font-size:.68rem;opacity:.7;margin-bottom:2px}
+.mr-m.ben{align-self:flex-end;border-radius:16px 16px 4px 16px;background:var(--mor,#6c3df4);color:#fff}
+.mr-bosk{display:grid;gap:8px;justify-items:center;text-align:center;margin:auto;padding:16px}.mr-bosk small{opacity:.7}
+.mr-yaz{display:flex;gap:8px;align-items:flex-end}.mr-yaz textarea{flex:1;min-width:0;font:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);resize:none}.mr-btn.k{padding:11px 16px}
+.dk{position:relative}.dk.yeni::after{content:"";position:absolute;top:12px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--mor,#6c3df4)}.dk-z{opacity:.6;font-size:.72rem;white-space:nowrap}
+.dk-bar{display:flex;gap:8px;flex-wrap:wrap}.mr-ik{font-weight:700;color:var(--mor-metin,#5a2fe0)}
