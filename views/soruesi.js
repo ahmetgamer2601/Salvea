@@ -69,7 +69,7 @@ export default async function mount(ctx) {
   function bugun(es) {   // kullanıcıya net görev listesi
     const g = new Date().toISOString().slice(0, 10), cev = (es.gun || {})[g] || {}, d0 = new Date(); d0.setHours(0, 0, 0, 0);
     const mes = (es.mesajlar || []).some(m => m.u === uid && m.t >= d0.getTime()), k = el("section", "se-kart se-bugun"); k.append(el("h3", "", "Bugün ne yapacaksın?"));
-    [[(es.say || {})[uid] > 0, "Soru çöz", "Çözdüğün her soru ortak hedefe eklenir", "#/soru"], [cev[uid] != null, "Günün ortak sorusunu cevapla", "Aşağıdaki karttan seç; eşinle karşılaştırırsınız", null], [mes, "Eşine bir mesaj bırak", "Hazır bir ifade yeterli", null]].forEach(([ok, a, b, h], i) => {
+    [[(es.say || {})[uid] > 0, "Soru çöz", "Soru akışı sayfasından soru çöz! Çözdüğün her soru ortak hedefe eklenir", "#/soru"], [cev[uid] != null, "Günün ortak sorusunu cevapla", "Aşağıdaki karttan seç; eşinle karşılaştırırsınız", null], [mes, "Eşine bir mesaj bırak", "Hazır bir ifade yeterli", null]].forEach(([ok, a, b, h], i) => {
       const r = el("div", "se-adim" + (ok ? " tam" : "")); r.style.animationDelay = i * 90 + "ms"; r.append(el("i", "se-tik", ok ? "✓" : String(i + 1)), kutuV(a, b));
       if (h && !ok) { const x = el("a", "se-git", "Başla"); x.href = h; r.append(x); } k.append(r); });
     return k;
