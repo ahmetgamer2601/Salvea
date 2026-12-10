@@ -1,5 +1,6 @@
 // #/destekler — öğretmen/yönetici destek kutusu. Metinler textContent ile yazılır.
 import { db } from "../firebase.js";
+import { bildir } from "../push.js";
 import { collection, query, where, orderBy, limit, doc, writeBatch, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Destek kutusu</b><span id="dkSub">Öğrenci mesajları</span></div></header><main class="mr" id="dkAna"></main>`;
 export const max = "720px";
@@ -26,7 +27,7 @@ export default async function mount(ctx) {
     if (unM) unM(); unM = ctx.snap(query(collection(db, "destek", t.id, "mesajlar"), orderBy("ts", "desc"), limit(50)), s => { ml.replaceChildren(); s.docs.map(d => d.data()).reverse().forEach(x => { const b = el("div", "mr-m" + (x.rol === "yon" ? " ben" : "")); b.append(el("small", "", x.rol === "yon" ? x.ad + " · Destek" : x.ad), el("span", "", x.metin)); ml.append(b); }); ml.scrollTop = ml.scrollHeight; });
     g.onclick = async () => { const m = ta.value.trim(); if (!m || Date.now() - sonG < 1500) return; sonG = Date.now(); g.disabled = true;
       try { const b = writeBatch(db); b.set(doc(collection(db, "destek", t.id, "mesajlar")), { uid: me.uid, ad: me.ad + " " + me.soyad, rol: "yon", metin: m, ts: serverTimestamp() });
-        b.update(doc(db, "destek", t.id), { durum: "acik", son: m.slice(0, 120), sonRol: "yon", sonTs: serverTimestamp(), okuOgr: false, okuYon: true }); await b.commit(); ta.value = ""; du.textContent = ""; }
+        b.update(doc(db, "destek", t.id), { durum: "acik", son: m.slice(0, 120), sonRol: "yon", sonTs: serverTimestamp(), okuOgr: false, okuYon: true }); await b.commit(); ta.value = ""; du.textContent = ""; bildir("destekBildir", { id: t.id }).catch(() => {}); }
       catch (_) { du.textContent = "Gönderilemedi, tekrar dene."; } g.disabled = false; };
     const k = el("div", "mr-chat"); k.append(bar, ust, ml, yz, du); ana.replaceChildren(k);
   }
