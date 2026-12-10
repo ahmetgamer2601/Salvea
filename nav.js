@@ -23,6 +23,7 @@ const IC = {
   duyuru: '' + STILLER.duyuru.ikon,
   sinif: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>',
   yardim: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',
+  destekler: '<path d="M4 5h16v11H9l-5 4z"/>',
   merkez: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/>',
   ayarlar: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
@@ -56,13 +57,14 @@ export function mountNav(me, active) {
     kultur: ["Bilgi kartları", "#/kultur", "Öğren, eğlen, tekrar et"],
     sohbet: ["Sohbet", "#/sohbet", ""],
     randevu: ["Randevu", "#/randevu", t ? "Randevuları yönet" : "Rehber öğretmenle görüş"],
+    destekler: ["Destek kutusu", "#/destekler", "Öğrenci mesajları"],
     merkez: ["Merkez", "#/merkez", "Bildirim, yardım ve destek"],
     ayarlar: ["Ayarlar", "#/ayarlar", "Bildirimler ve sohbet görünümü"],
     duyuru: ["Duyurular", "#/duyuru", t ? "Duyuru yaz ve gönder" : "Öğretmenlerinden haberler"],
     sinif: ["Sınıfım", "#/sinif", t ? "Sınıf sohbeti, onaylar, otomatik sorular" : "Sınıf öğretmenin ve sınıf sohbeti"]
   };
   const prim = t ? ["home", "gorev", "sohbet", "randevu"] : ["home", "akis", "gorev", "sohbet"];
-  const more = t ? ["salvion", "soruesirapor", "akis", "soru", "kisi", "sinif", "duyuru", "program", "kultur", "merkez", "ayarlar"] : ["salvion", "soruesi", "soru", "kisi", "sinif", "duyuru", "program", "randevu", "kultur", "merkez", "ayarlar"];
+  const more = t ? ["salvion", "soruesirapor", "akis", "soru", "kisi", "sinif", "duyuru", "program", "kultur", "destekler", "merkez", "ayarlar"] : ["salvion", "soruesi", "soru", "kisi", "sinif", "duyuru", "program", "randevu", "kultur", "merkez", "ayarlar"];
 
   const dock = el("nav", "dock"); dock.setAttribute("aria-label", "Ana gezinme");
   prim.forEach(k => {
