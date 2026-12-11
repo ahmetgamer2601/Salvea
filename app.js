@@ -60,6 +60,10 @@ function hata(e) {
   view.replaceChildren(d);
 }
 
+// İnternet kopunca üstte ince bir uyarı (sayfa beyaza düşmez)
+{ const cb = document.createElement("div"); cb.setAttribute("role", "status"); cb.hidden = navigator.onLine; cb.textContent = "İnternet bağlantın yok. Bağlanınca kaldığın yerden devam edersin.";
+  Object.assign(cb.style, { position: "fixed", top: "0", left: "0", right: "0", zIndex: "9999", padding: "calc(8px + env(safe-area-inset-top)) 12px 8px", textAlign: "center", fontSize: ".82rem", background: "#1f4d3b", color: "#fff" });
+  document.body.append(cb); addEventListener("offline", () => { cb.hidden = false; }); addEventListener("online", () => { cb.hidden = true; }); }
 // 404 ve yükleme hatası için tasarlı sayfa; o da açılamazsa eski kısa uyarı gösterilir
 async function hataSayfasi(tur, ayrinti) {
   const t = ++tok; durdur(); bar.hidden = true;
