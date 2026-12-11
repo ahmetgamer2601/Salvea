@@ -2,7 +2,7 @@
 const NS = "http://www.w3.org/2000/svg";
 const S = (t, a, ust) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (ust) ust.append(e); return e; };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-export function rcss() { if (!document.getElementById("rz-css")) { const l = el("link"); l.id = "rz-css"; l.rel = "stylesheet"; l.href = "rozetler.css?v=1"; document.head.append(l); } }
+export function rcss() { if (!document.getElementById("rz-css")) { const l = el("link"); l.id = "rz-css"; l.rel = "stylesheet"; l.href = "rozetler.css?v=2"; document.head.append(l); } }
 const yil = (n, r1, r2) => Array.from({ length: n * 2 }, (_, i) => { const a = Math.PI * i / n - Math.PI / 2, r = i % 2 ? r2 : r1; return (40 + r * Math.cos(a)).toFixed(1) + "," + (38 + r * Math.sin(a)).toFixed(1); }).join(" ");
 const SEKIL = {
   hex: [["polygon", { points: "40,6 70,22 70,54 40,70 10,54 10,22" }]],
