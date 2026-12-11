@@ -39,3 +39,9 @@
 .rzp-alev{padding:16px;border-radius:18px;border:1.5px solid var(--line);background:var(--paper);display:grid;gap:8px;animation:rz-gir .4s ease both}.rzp-alev h3{margin:0;font-size:.95rem}.rzp-alev p{margin:0;font-size:.85rem;opacity:.75;line-height:1.5}
 .rzp-alr{display:flex;align-items:center;gap:12px;animation:rz-gir .4s ease both}.rzp-alr div{display:grid}.rzp-alr small{opacity:.7}
 @media (prefers-reduced-motion:reduce){.pf-hero::after,.pf-hero,.pf-kart,.pf-ortak,.rzp-hero,.rzp-kart,.rzp-alev,.rzp-alr,.rzp-bar i{animation:none!important}}
+/* ---- v3: canlı rozetler (yalnızca transform/opacity) ---- */
+.rz-svg.canli{animation:rz-sal 3.4s ease-in-out infinite}.rz-h:nth-child(2n) .rz-svg.canli{animation-delay:-.8s}.rz-h:nth-child(3n) .rz-svg.canli{animation-delay:-1.6s}
+@keyframes rz-sal{50%{transform:translateY(-3px)}}
+.rz-par{transform-box:fill-box;transform-origin:center;animation:rz-par 2.4s ease-in-out infinite;opacity:0}.rz-p1{animation-delay:.8s}.rz-p2{animation-delay:1.6s}
+@keyframes rz-par{0%,100%{opacity:0;transform:scale(.2)}45%{opacity:.95;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.rz-svg.canli,.rz-par{animation:none!important}.rz-par{opacity:.6}}
