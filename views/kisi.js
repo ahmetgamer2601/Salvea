@@ -2,7 +2,7 @@
 import { db } from "../firebase.js";
 import { getProfile, setAvatar } from "../profilveri.js";
 import { alevHaritasi, alevOku, alevUygula } from "../soruesi.js";
-import { rozetSerit } from "../rozetler.js";
+import { rozetSerit, rcss } from "../rozetler.js";
 import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Kişiler</b><span id="sc"></span></div></header>
@@ -23,36 +23,23 @@ export default async function mount(ctx) {
 
   /* ---------- Öğretmen profili ---------- */
   function ogretmenGoster(u, t, back) {
-    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, t.foto, t.ad);
-    const nm = el("b", "", t.ad); nm.style.cssText = "font-family:var(--serif);font-size:1.6rem;font-weight:500;display:block"; i.append(nm, el("small", "hint", t.brans || "Rehber öğretmen")); head.append(av, i); parts.push(head);
-    if (t.tanitim) parts.push(el("h2", "s", "Hakkında"), el("p", "", t.tanitim));
-    if (u !== me.uid) { const a = el("a", "btn sm", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); a.style.cssText = "text-decoration:none;display:inline-block;margin-top:18px"; parts.push(a); }
-    $("app").replaceChildren(...parts);
-  }
-
-  /* ---------- Tek profil ---------- */
-  async function one(u) {
-    $("hi").textContent = "Profil";
-    const [p, my] = await Promise.all([getProfile(u, teacher), mine()]);
-    const back = el("a", "link", "← Tüm kişiler"); back.href = "profil.html";
-    if (p.denied || p.empty) { let t = null; try { const d = await getDoc(doc(db, "ogretmenler", u)); if (d.exists()) t = d.data(); } catch (_) {} if (t) return ogretmenGoster(u, t, back); }
-    if (p.denied) return $("app").replaceChildren(back, empty(u === me.uid ? "Profilin okunamadı." : "Bu kişi profilini paylaşmamış."));
-    if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."));
-    let ad = p.takmaAd || "Öğrenci", alt = p.sinif ? p.sinif + ". sınıf" : "";
-    if (teacher) { try { const x = (await getDoc(doc(db, "users", u))).data(); if (x) { ad = x.ad + " " + x.soyad; alt = x.sinif + "-" + x.sube; } } catch (_) {} }
-    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, p.foto, ad); alevOku(u).then(r => { if (r) { alevUygula(av, r); if (r.alev) i.append(el("small", "alevnot", "Alev seviyesi " + r.alev + " · " + r.toplam + " soru çözdü")); if (r.rozet && r.rozet.length) i.append(rozetSerit(r.rozet)); } });
-    i.append(el("b", "", ad), el("small", "hint", alt)); i.firstChild.style.cssText = "font-family:var(--serif);font-size:1.6rem;font-weight:500;display:block";
-    head.append(av, i); parts.push(head);
+    rcss(); let sn = 0;
+    const parts = [back], hero = el("section", "pf-hero"), avw = el("div", "pf-av"), av = el("div", "av"), ib = el("div", "pf-bilgi"), ch = el("div", "pf-chiplar");
+    setAvatar(av, p.foto, ad); avw.append(av); ch.append(el("span", "pf-chip", alt || "Öğrenci"));
+    alevOku(u).then(r => { if (!r) return; if (r.alev) { avw.classList.add("alev" + r.alev); ch.append(el("span", "pf-chip alev", "Alev " + r.alev + " · " + r.toplam + " soru")); }
+      if (r.rozet && r.rozet.length) { const a = el("a", "pf-roz"); a.href = "#/rozetler"; a.title = "Tüm rozetler"; a.append(rozetSerit(r.rozet, 34)); ib.append(a); } });
+    ib.append(el("h1", "pf-ad", ad), ch); hero.append(avw, ib); parts.push(hero);
     const mineSet = new Set(my.ilgiler || []), ortak = (p.ilgiler || []).filter(x => mineSet.has(x));
-    if (u !== me.uid && ortak.length) { const n = el("div", "note", "Ortak ilgi alanlarınız: " + ortak.join(", ") + ". Bunun hakkında konuşmak için güzel bir başlangıç!"); n.style.margin = "0 0 18px"; parts.push(n); }
-    const sec = (t, node) => { parts.push(el("h2", "s", t), node); };
-    if (p.tanitim) sec("Hakkında", el("p", "", p.tanitim));
-    if ((p.ilgiler || []).length) { const c = el("div", "chips"); p.ilgiler.forEach(x => c.append(el("i", ortak.includes(x) ? "on" : "", x))); sec("İlgi alanları", c); }
-    if ((p.aktiviteler || []).length) { const c = el("div", "chips"); p.aktiviteler.forEach(x => c.append(el("i", "", x))); sec("Birlikte yapmak istedikleri", c); }
-    if (p.bilgi) sec("İlginç bir şey", el("p", "", p.bilgi));
-    if (u === me.uid) { const a = el("a", "btn sm", "Profilimi düzenle"); a.href = "student.html"; a.style.cssText = "text-decoration:none;display:inline-block;margin-top:18px"; parts.push(a); }
-    else if (teacher) { const a = el("a", "btn sm", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); a.style.cssText = "text-decoration:none;display:inline-block;margin-top:18px"; parts.push(a); }
-    else if (!teacher) { const n = el("p", "hint", "Bir sorun mu var? Rehber öğretmenine sohbetten yazabilirsin."); n.style.marginTop = "22px"; const a = el("a", "link", "Sohbete git"); a.href = "sohbet.html"; n.append(" ", a); parts.push(n); }
+    if (u !== me.uid && ortak.length) { const n = el("div", "pf-ortak"); n.append(el("b", "", "Ortak ilgi alanınız var"), el("span", "", ortak.join(", ") + " · konuşmak için güzel bir başlangıç!")); parts.push(n); }
+    const kart = (t, node) => { const c = el("section", "pf-kart"); c.style.animationDelay = (++sn * 70) + "ms"; c.append(el("h3", "", t), node); parts.push(c); };
+    const chipler = (L, on) => { const c = el("div", "pf-chips"); L.forEach(x => c.append(el("span", "pf-c" + (on && on.includes(x) ? " on" : ""), x))); return c; };
+    if (p.tanitim) kart("Hakkında", el("p", "", p.tanitim));
+    if ((p.ilgiler || []).length) kart("İlgi alanları", chipler(p.ilgiler, ortak));
+    if ((p.aktiviteler || []).length) kart("Birlikte yapmak istedikleri", chipler(p.aktiviteler));
+    if (p.bilgi) kart("İlginç bir şey", el("p", "pf-alinti", p.bilgi));
+    if (u === me.uid) { const a = el("a", "pf-btn", "Profilimi düzenle"); a.href = "student.html"; parts.push(a); }
+    else if (teacher) { const a = el("a", "pf-btn", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); parts.push(a); }
+    else { const c = el("section", "pf-kart"); c.append(el("h3", "", "Bir sorun mu var?"), el("p", "", "Rehber öğretmenine sohbetten yazabilirsin.")); const a = el("a", "pf-btn ikinci", "Sohbete git"); a.href = "sohbet.html"; c.append(a); parts.push(c); }
     $("app").replaceChildren(...parts);
   }
 
