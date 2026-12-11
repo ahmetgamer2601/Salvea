@@ -44,7 +44,7 @@ export default async function mount(ctx) {
     const k = el("section", "se-kart se-roz"), g = el("div", "rz-grid"), f = el("div", "se-alev-satir"), al = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"), say2 = roz.liste.filter(r => r.ok).length;
     al.setAttribute("viewBox", "0 0 24 24"); al.setAttribute("class", "se-alev-ic a" + alev); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); al.append(p);
     f.append(al, el("span", "", alev ? "Alev seviyesi " + alev : "Alevini yakmak için 50 soru çöz")); roz.liste.forEach((r, i) => g.append(hucre(r, i)));
-    k.append(el("h3", "", "Rozet vitrini · " + say2 + "/" + roz.liste.length), f, g); return k;
+    const tum = el("a", "se-link", "Tüm rozetler ve nasıl kazanılır ›"); tum.href = "#/rozetler"; k.append(el("h3", "", "Rozet vitrini · " + say2 + "/" + roz.liste.length), f, g, tum); return k;
   }
   function sayac(e, hedef) { const t0 = performance.now(); (function adim(t) { const o = Math.min(1, (t - t0) / 1200); e.textContent = Math.round(hedef * (1 - Math.pow(1 - o, 3))); if (o < 1) requestAnimationFrame(adim); })(t0); }
   function bitisKarti(es) {
