@@ -1,7 +1,7 @@
 // #/rozetler — tüm rozetler, nasıl kazanılır, ilerleme ve alev seviyeleri. Metinler textContent ile yazılır.
 import { db } from "../firebase.js";
 import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { hesapla, rozetSvg, rcss } from "../rozetler.js";
+import { hesapla, rozetSvg, rcss, istatistik, rozetHazir } from "../rozetler.js";
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Rozetler</b><span>Kazandıkların ve nasıl kazanılır</span></div></header><main class="rzp" id="rzAna"></main>`;
 export const max = "720px";
 const NS = "http://www.w3.org/2000/svg";
@@ -9,12 +9,8 @@ const el = (t, c, x) => { const e = document.createElement(t); if (c) e.classNam
 const alevIk = c => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "28"); s.setAttribute("height", "28"); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); p.setAttribute("fill", c); s.append(p); return s; };
 export default async function mount(ctx) {
   rcss(); const me = ctx.me, ana = ctx.$("rzAna"), ogr = me.role === "student", uid = me.uid, sinif = me.sinif + "-" + me.sube;
-  const st = { n: 0, toplam: 0, tamam: 0, mesaj: 0, gunSoru: 0, sinifArasi: 0, kisiler: 0 }, kisi = new Set();
-  if (ogr && me.okulId) { try {
-    (await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid)))).forEach(x => { const e = x.data(); st.n++; st.toplam += (e.say || {})[uid] || 0;
-      if (Object.values(e.say || {}).reduce((a, b) => a + b, 0) >= e.hedef) st.tamam++; st.mesaj += (e.mesajlar || []).filter(m => m.u === uid).length; st.gunSoru += Object.values(e.gun || {}).filter(g => g && g[uid] != null).length;
-      let f = false; e.uyeler.forEach(u => { if (u !== uid) { kisi.add(u); if (((e.kisi || {})[u] || {}).sinif !== sinif) f = true; } }); if (f) st.sinifArasi++; });
-    st.kisiler = kisi.size; } catch (_) {} }
+  await rozetHazir(); let st = istatistik([], uid, sinif);
+  if (ogr && me.okulId) { try { st = istatistik((await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid)))).docs.map(x => x.data()), uid, sinif); } catch (_) {} }
   const liste = hesapla(st), kazan = liste.filter(r => r.ok).length;
   const hero = el("section", "rzp-hero"), sol = el("div"), bar = el("div", "rzp-bar"), dol = el("i");
   dol.style.width = Math.round(kazan / liste.length * 100) + "%"; bar.append(dol);
