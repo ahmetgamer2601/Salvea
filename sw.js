@@ -1,9 +1,9 @@
 // Önce ağ, olmazsa önbellek (geliştirirken eski sürümde takılmaz) + telefon bildirimleri
-self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("install", e => e.waitUntil(caches.open("salvea-v1").then(c => c.add("cevrimdisi.html")).catch(() => {}).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || !e.request.url.startsWith(self.location.origin)) return;
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open("salvea-v1").then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request)));
+  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const c = r.clone(); caches.open("salvea-v1").then(x => x.put(e.request, c)); } return r; }).catch(() => caches.match(e.request).then(r => r || (e.request.mode === "navigate" ? caches.match("cevrimdisi.html") : null) || Response.error())));
 });
 
 // Sunucudan bildirim geldi. iPhone ve Chrome her push için görünür bildirim ister; bu yüzden hep gösteriyoruz.
