@@ -2,7 +2,7 @@
 import { db } from "../firebase.js";
 import { getProfile, setAvatar } from "../profilveri.js";
 import { alevHaritasi, alevOku, alevUygula } from "../soruesi.js";
-import { rozetSerit, rcss } from "../rozetler.js";
+import { rozetSerit, rozetHazir, rcss } from "../rozetler.js";
 import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Kişiler</b><span id="sc"></span></div></header>
@@ -23,10 +23,27 @@ export default async function mount(ctx) {
 
   /* ---------- Öğretmen profili ---------- */
   function ogretmenGoster(u, t, back) {
+    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, t.foto, t.ad);
+    const nm = el("b", "", t.ad); nm.style.cssText = "font-family:var(--serif);font-size:1.6rem;font-weight:500;display:block"; i.append(nm, el("small", "hint", t.brans || "Rehber öğretmen")); head.append(av, i); parts.push(head);
+    if (t.tanitim) parts.push(el("h2", "s", "Hakkında"), el("p", "", t.tanitim));
+    if (u !== me.uid) { const a = el("a", "btn sm", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); a.style.cssText = "text-decoration:none;display:inline-block;margin-top:18px"; parts.push(a); }
+    $("app").replaceChildren(...parts);
+  }
+
+  /* ---------- Tek profil ---------- */
+  async function one(u) {
+    $("hi").textContent = "Profil";
+    const [p, my] = await Promise.all([getProfile(u, teacher), mine()]);
+    const back = el("a", "link", "← Tüm kişiler"); back.href = "profil.html";
+    if (p.denied || p.empty) { let t = null; try { const d = await getDoc(doc(db, "ogretmenler", u)); if (d.exists()) t = d.data(); } catch (_) {} if (t) return ogretmenGoster(u, t, back); }
+    if (p.denied) return $("app").replaceChildren(back, empty(u === me.uid ? "Profilin okunamadı." : "Bu kişi profilini paylaşmamış."));
+    if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."));
+    let ad = p.takmaAd || "Öğrenci", alt = p.sinif ? p.sinif + ". sınıf" : "";
+    if (teacher) { try { const x = (await getDoc(doc(db, "users", u))).data(); if (x) { ad = x.ad + " " + x.soyad; alt = x.sinif + "-" + x.sube; } } catch (_) {} }
     rcss(); let sn = 0;
     const parts = [back], hero = el("section", "pf-hero"), avw = el("div", "pf-av"), av = el("div", "av"), ib = el("div", "pf-bilgi"), ch = el("div", "pf-chiplar");
     setAvatar(av, p.foto, ad); avw.append(av); ch.append(el("span", "pf-chip", alt || "Öğrenci"));
-    alevOku(u).then(r => { if (!r) return; if (r.alev) { avw.classList.add("alev" + r.alev); ch.append(el("span", "pf-chip alev", "Alev " + r.alev + " · " + r.toplam + " soru")); }
+    alevOku(u).then(async r => { if (!r) return; await rozetHazir(); if (r.alev) { avw.classList.add("alev" + r.alev); ch.append(el("span", "pf-chip alev", "Alev " + r.alev + " · " + r.toplam + " soru")); }
       if (r.rozet && r.rozet.length) { const a = el("a", "pf-roz"); a.href = "#/rozetler"; a.title = "Tüm rozetler"; a.append(rozetSerit(r.rozet, 34)); ib.append(a); } });
     ib.append(el("h1", "pf-ad", ad), ch); hero.append(avw, ib); parts.push(hero);
     const mineSet = new Set(my.ilgiler || []), ortak = (p.ilgiler || []).filter(x => mineSet.has(x));
