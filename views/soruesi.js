@@ -3,7 +3,7 @@ import { db } from "../firebase.js";
 import { doc, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, getDocs, FieldPath } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { SORU_BANKASI } from "../soru-bankasi.js";
 import { el, css, halka, kalan, izle } from "../soruesi.js";
-import { hesapla, hucre, kutla } from "../rozetler.js";
+import { hesapla, hucre, kutla, istatistik, rozetHazir } from "../rozetler.js";
 import { bildir } from "../push.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Soru arkadaşı</b><span id="seSub">2 günlük ortak çalışma</span></div></header><main id="seMain" class="se" aria-live="polite"></main>`;
@@ -28,10 +28,7 @@ export default async function mount(ctx) {
   const NS = "http://www.w3.org/2000/svg";
   async function rozetYukle() {
     try {
-      const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = { n: s.size, toplam: 0, tamam: 0, mesaj: 0, gunSoru: 0, sinifArasi: 0, kisiler: 0 }, kisi = new Set();
-      s.forEach(x => { const e = x.data(); st.toplam += (e.say || {})[uid] || 0; if (topla(e) >= e.hedef) st.tamam++; st.mesaj += (e.mesajlar || []).filter(m => m.u === uid).length; st.gunSoru += Object.values(e.gun || {}).filter(g => g && g[uid] != null).length;
-        let f = false; e.uyeler.forEach(u => { if (u !== uid) { kisi.add(u); if (((e.kisi || {})[u] || {}).sinif !== sinif) f = true; } }); if (f) st.sinifArasi++; });
-      st.kisiler = kisi.size; const liste = hesapla(st); roz = { ...st, liste }; alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0;
+      await rozetHazir(); const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = istatistik(s.docs.map(x => x.data()), uid, sinif); const liste = hesapla(st); roz = { ...st, liste }; alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0;
       const kazan = liste.filter(r => r.ok).map(r => r.id); let onceki = null; try { onceki = JSON.parse(localStorage.getItem("se_rg_" + uid) || "null"); } catch (_) {}
       if (Array.isArray(onceki)) { const yeni = liste.find(r => r.ok && !onceki.includes(r.id)); if (yeni) kutla(yeni); }   // yeni rozet kutlaması
       try { localStorage.setItem("se_rg_" + uid, JSON.stringify(kazan)); } catch (_) {}
