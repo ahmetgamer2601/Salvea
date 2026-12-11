@@ -3,6 +3,7 @@ import { db } from "../firebase.js";
 import { doc, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, getDocs, FieldPath } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { SORU_BANKASI } from "../soru-bankasi.js";
 import { el, css, halka, kalan, izle } from "../soruesi.js";
+import { hesapla, hucre, kutla } from "../rozetler.js";
 import { bildir } from "../push.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Soru arkadaşı</b><span id="seSub">2 günlük ortak çalışma</span></div></header><main id="seMain" class="se" aria-live="polite"></main>`;
@@ -24,27 +25,26 @@ export default async function mount(ctx) {
   let roz = null, alev = 0; const istendi = new Set(); const odul = es => { if (topla(es) >= es.hedef && !es.odul && !istendi.has(es.id)) { istendi.add(es.id); bildir("soruEsiBitir", { id: es.id }).catch(() => {}); } };
   const topla = es => Object.values(es.say || {}).reduce((x, y) => x + y, 0), uzun = (es) => es.uyeler.filter(u => u !== uid).map(u => (es.kisi[u] || {}).ad || "Eşin").join(" & ");
   const avatar = (t, i) => { const a = el("span", "se-av", (t || "?")[0].toUpperCase()); a.style.background = "hsl(" + (i * 47 % 360) + " 70% 90%)"; return a; };
+  const NS = "http://www.w3.org/2000/svg";
   async function rozetYukle() {
     try {
-      const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid)));
-      let toplam = 0, tamam = 0; s.forEach(x => { const e = x.data(), t = topla(e); toplam += (e.say || {})[uid] || 0; if (t >= e.hedef) tamam++; });
-      roz = { n: s.size, toplam, tamam }; alev = toplam >= 300 ? 3 : toplam >= 150 ? 2 : toplam >= 50 ? 1 : 0; if (alev) { let k0 = 0; try { k0 = +localStorage.getItem("se_roz_" + uid) || 0; } catch (_) {}
-        if (roz.toplam > k0) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: roz.toplam, tamam: roz.tamam, ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, String(roz.toplam)); } catch (_) {} }).catch(() => {}); }
+      const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = { n: s.size, toplam: 0, tamam: 0, mesaj: 0, gunSoru: 0, sinifArasi: 0, kisiler: 0 }, kisi = new Set();
+      s.forEach(x => { const e = x.data(); st.toplam += (e.say || {})[uid] || 0; if (topla(e) >= e.hedef) st.tamam++; st.mesaj += (e.mesajlar || []).filter(m => m.u === uid).length; st.gunSoru += Object.values(e.gun || {}).filter(g => g && g[uid] != null).length;
+        let f = false; e.uyeler.forEach(u => { if (u !== uid) { kisi.add(u); if (((e.kisi || {})[u] || {}).sinif !== sinif) f = true; } }); if (f) st.sinifArasi++; });
+      st.kisiler = kisi.size; const liste = hesapla(st); roz = { ...st, liste }; alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0;
+      const kazan = liste.filter(r => r.ok).map(r => r.id); let onceki = null; try { onceki = JSON.parse(localStorage.getItem("se_rg_" + uid) || "null"); } catch (_) {}
+      if (Array.isArray(onceki)) { const yeni = liste.find(r => r.ok && !onceki.includes(r.id)); if (yeni) kutla(yeni); }   // yeni rozet kutlaması
+      try { localStorage.setItem("se_rg_" + uid, JSON.stringify(kazan)); } catch (_) {}
+      const imza = alev + ":" + st.toplam + ":" + kazan.join(","); let eski = ""; try { eski = localStorage.getItem("se_roz_" + uid) || ""; } catch (_) {}
+      if ((alev || kazan.length) && imza !== eski) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan, ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
       if (son) ciz(son);
     } catch (_) {}
   }
-  const NS = "http://www.w3.org/2000/svg";
-  function madalya(t, ad, acik) {   // düz renkli SVG madalya (gradyan yok)
-    const w = el("div", "se-mad" + (acik ? " acik" : "")), s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 48 48");
-    for (const [n, a] of [["circle", { cx: 24, cy: 24, r: 21, class: "m1" }], ["circle", { cx: 24, cy: 24, r: 15, class: "m2" }], ["path", { d: "M24 13l3.2 6.6 7.2 1-5.2 5 1.3 7.2L24 29.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1z", class: "m3" }]]) { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); s.append(e); }
-    w.append(s, el("b", "", t), el("small", "", ad)); return w;
-  }
   function rozetKart() {
-    const k = el("section", "se-kart se-roz"), g = el("div", "se-mads"), f = el("div", "se-alev-satir");
-    const al = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); al.setAttribute("viewBox", "0 0 24 24"); al.setAttribute("class", "se-alev-ic a" + alev); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); al.append(p);
-    f.append(al, el("span", "", alev ? "Alev seviyesi " + alev : "Alevini yakmak için 50 soru çöz"));
-    [["İlk", "eşleşme", roz.n >= 1], ["50", "soru", roz.toplam >= 50], ["150", "soru", roz.toplam >= 150], ["300", "soru", roz.toplam >= 300], [String(roz.tamam || 0), "ortak hedef", roz.tamam >= 1]].forEach(([a, b, c]) => g.append(madalya(a, b, c)));
-    k.append(el("h3", "", "Rozetlerim"), f, g); return k;
+    const k = el("section", "se-kart se-roz"), g = el("div", "rz-grid"), f = el("div", "se-alev-satir"), al = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"), say2 = roz.liste.filter(r => r.ok).length;
+    al.setAttribute("viewBox", "0 0 24 24"); al.setAttribute("class", "se-alev-ic a" + alev); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); al.append(p);
+    f.append(al, el("span", "", alev ? "Alev seviyesi " + alev : "Alevini yakmak için 50 soru çöz")); roz.liste.forEach((r, i) => g.append(hucre(r, i)));
+    k.append(el("h3", "", "Rozet vitrini · " + say2 + "/" + roz.liste.length), f, g); return k;
   }
   function sayac(e, hedef) { const t0 = performance.now(); (function adim(t) { const o = Math.min(1, (t - t0) / 1200); e.textContent = Math.round(hedef * (1 - Math.pow(1 - o, 3))); if (o < 1) requestAnimationFrame(adim); })(t0); }
   function bitisKarti(es) {
@@ -69,7 +69,7 @@ export default async function mount(ctx) {
   function bugun(es) {   // kullanıcıya net görev listesi
     const g = new Date().toISOString().slice(0, 10), cev = (es.gun || {})[g] || {}, d0 = new Date(); d0.setHours(0, 0, 0, 0);
     const mes = (es.mesajlar || []).some(m => m.u === uid && m.t >= d0.getTime()), k = el("section", "se-kart se-bugun"); k.append(el("h3", "", "Bugün ne yapacaksın?"));
-    [[(es.say || {})[uid] > 0, "Soru çöz", "Soru akışı sayfasından soru çöz! Çözdüğün her soru ortak hedefe eklenir", "#/soru"], [cev[uid] != null, "Günün ortak sorusunu cevapla", "Aşağıdaki karttan seç; eşinle karşılaştırırsınız", null], [mes, "Eşine bir mesaj bırak", "Hazır bir ifade yeterli", null]].forEach(([ok, a, b, h], i) => {
+    [[(es.say || {})[uid] > 0, "Soru çöz", "Çözdüğün her soru ortak hedefe eklenir", "#/soru"], [cev[uid] != null, "Günün ortak sorusunu cevapla", "Aşağıdaki karttan seç; eşinle karşılaştırırsınız", null], [mes, "Eşine bir mesaj bırak", "Hazır bir ifade yeterli", null]].forEach(([ok, a, b, h], i) => {
       const r = el("div", "se-adim" + (ok ? " tam" : "")); r.style.animationDelay = i * 90 + "ms"; r.append(el("i", "se-tik", ok ? "✓" : String(i + 1)), kutuV(a, b));
       if (h && !ok) { const x = el("a", "se-git", "Başla"); x.href = h; r.append(x); } k.append(r); });
     return k;
