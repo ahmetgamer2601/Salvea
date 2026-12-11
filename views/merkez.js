@@ -17,6 +17,15 @@ const SSS = [
   ["Mesajlarımı kimler görür?", "Soru arkadaşı mesajlarını yalnızca eşin görür. Bildirdiğin bir not öğretmenlerine iletilir. Destek sekmesinden yazdıkların isminle öğretmenlerine ulaşır."],
   ["Görüşümü nasıl iletirim?", "Destek sekmesine yaz. Görüş, sorun ve öneri seçeneklerinden birini seçebilirsin."]
 ];
+// Her sekmeye kendine özgü, animasyonlu SVG başlık (yalnızca transform/opacity)
+const HERO = {
+  bildirim: ["Haberler tek yerde", "Duyurular, sohbet ve soru arkadaşı", [["path", { d: "M20 42c0-13 4-22 12-22s12 9 12 22l4 6H16z", class: "s1 mr-cal" }], ["circle", { cx: 32, cy: 54, r: 4, class: "f1 mr-cal" }], ["path", { d: "M12 22c-2 4-2 8 0 12M52 22c2 4 2 8 0 12", class: "s2" }]]],
+  tercih: ["Sana göre ayarla", "Bildirim ve görünüm tercihlerin", [["path", { d: "M10 20h44M10 32h44M10 44h44", class: "s2" }], ["circle", { cx: 18, cy: 20, r: 5, class: "f1 mr-kay" }], ["circle", { cx: 18, cy: 32, r: 5, class: "f2 mr-kay b" }], ["circle", { cx: 18, cy: 44, r: 5, class: "f1 mr-kay c" }]]],
+  yardim: ["Takıldığın yer mi var?", "Sık sorulanlar burada", [["circle", { cx: 32, cy: 32, r: 18, class: "s1" }], ["path", { d: "M26 28a6 6 0 1 1 8 5.5c-1.5.8-2 1.8-2 3.5M32 44h.01", class: "s1" }], ["g", { class: "mr-yor" }, [["circle", { cx: 32, cy: 8, r: 3.5, class: "f2" }]]]]],
+  destek: ["Bize ulaş", "Öğretmenlerin ve yönetim yanıt verir", [["path", { d: "M10 14h30v20H22l-10 8z", class: "s1" }], ["path", { d: "M30 30h24v17H45l-9 8z", class: "s2" }], ["circle", { cx: 18, cy: 24, r: 2, class: "f1 mr-nok" }], ["circle", { cx: 25, cy: 24, r: 2, class: "f1 mr-nok b" }], ["circle", { cx: 32, cy: 24, r: 2, class: "f1 mr-nok c" }]]]
+};
+function svgYap(parca, ust) { for (const [t, a, ic2] of parca) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (ic2) svgYap(ic2, e); ust.append(e); } return ust; }
+function hero(k) { const [a, b, p] = HERO[k], h = el("div", "mr-hero"), s = document.createElementNS(NS, "svg"), m = el("div"); s.setAttribute("viewBox", "0 0 64 64"); s.setAttribute("aria-hidden", "true"); svgYap(p, s); m.append(el("h2", "", a), el("p", "", b)); h.append(s, m); return h; }
 export default async function mount(ctx) {
   if (!document.getElementById("mr-css")) { const l = el("link"); l.id = "mr-css"; l.rel = "stylesheet"; l.href = "merkez.css"; document.head.append(l); }
   const me = ctx.me, ana = ctx.$("mrAna"), ogr = me.role === "student";
@@ -35,10 +44,10 @@ export default async function mount(ctx) {
     yardim() { const k = el("div", "mr-liste"); SSS.forEach(([q, a], i) => { const d = el("details", "mr-sss"); d.style.animationDelay = i * 60 + "ms"; d.append(el("summary", "", q), el("p", "", a)); k.append(d); }); return k; },
     destek() {
       const k = el("div", "mr-chat"); if (!ogr) { k.append(el("p", "mr-bos", "Öğrencilerin yazdıkları Destek kutusunda görünür.")); return k; }
-      const bas = el("div", "mr-chat-bas"), av = el("span", "mr-chat-av"), bm = el("div"); av.append(ic(IC.chat)); bm.append(el("b", "", "Destek ekibi"), el("small", "", "Öğretmenlerin ve yönetim yanıt verir · yanıt anında gelmeyebilir")); bas.append(av, bm);
+      const bas = el("div", "mr-chat-bas"), av = el("span", "mr-chat-av"), bm = el("div"); av.append(ic(IC.chat)); bm.append(el("b", "", "Destek ekibi"), el("small", "", "Öğretmenlerin ve yönetim yanıt verir · yanıt anında gelmeyebilir")); const kp = el("button", "mr-chip mr-kapat", "Görüşmeyi kapat"); kp.type = "button"; kp.hidden = true; kp.onclick = () => updateDoc(doc(db, "destek", me.uid), { durum: "kapali" }).catch(() => {}); bas.append(av, bm, kp);
       const liste = el("div", "mr-ml"), yz = el("div", "mr-yaz"), ta = el("textarea"), g = el("button", "mr-btn k", "Gönder"), du = el("p", "mr-not"), tRef = doc(db, "destek", me.uid); let sonG = 0;
       ta.maxLength = 500; ta.rows = 2; ta.placeholder = "Mesajını yaz..."; ta.setAttribute("aria-label", "Mesajın"); g.type = "button"; du.setAttribute("aria-live", "polite"); yz.append(ta, g);
-      ctx.snap(tRef, s => { const t = s.data(); if (t && t.okuOgr === false) updateDoc(tRef, { okuOgr: true }).catch(() => {}); if (t && t.durum === "kapali") du.textContent = "Bu görüşme kapatıldı. Yeni bir mesaj yazarsan yeniden açılır."; }, () => {});
+      ctx.snap(tRef, s => { const t = s.data(); kp.hidden = !(t && t.durum === "acik"); if (t && t.okuOgr === false) updateDoc(tRef, { okuOgr: true }).catch(() => {}); if (t && t.durum === "kapali") du.textContent = "Bu görüşme kapatıldı. Yeni bir mesaj yazarsan yeniden açılır."; }, () => {});
       ctx.snap(query(collection(db, "destek", me.uid, "mesajlar"), orderBy("ts", "desc"), limit(50)), s => {
         liste.replaceChildren(); const L = s.docs.map(d => d.data()).reverse();
         if (!L.length) { const b = el("div", "mr-bosk"); b.append(el("b", "", "Merhaba! Nasıl yardımcı olabiliriz?"), el("small", "", "Bir sorun, görüş ya da önerini yaz. Mesajın isminle iletilir.")); const c = el("div", "mr-chips"); ["Görüş", "Sorun", "Öneri"].forEach(t => { const x = el("button", "mr-chip", t); x.type = "button"; x.onclick = () => { ta.value = "[" + t + "] "; ta.focus(); }; c.append(x); }); b.append(c); liste.append(b); }
@@ -51,7 +60,7 @@ export default async function mount(ctx) {
       k.append(bas, liste, yz, du); return k;
     }
   };
-  const ciz = i => { aktif = i; ana.style.setProperty("--i", i); bar.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", String(j === i))); const e = sekmeler[SEK[i][0]](); e.classList.add("mr-gir"); icerik.replaceChildren(e); };
+  const ciz = i => { const onc = aktif; aktif = i; ana.style.setProperty("--i", i); bar.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-selected", String(j === i))); const e = sekmeler[SEK[i][0]](), w = el("div", "mr-sar " + (i >= onc ? "mr-sag" : "mr-sol")); w.append(hero(SEK[i][0]), e); icerik.replaceChildren(w); };
   SEK.forEach(([k, t], i) => { const b = el("button", "", t); b.type = "button"; b.setAttribute("role", "tab"); b.onclick = () => ciz(i); bar.append(b); });
   ana.append(bar, icerik); ciz(aktif);
 }
