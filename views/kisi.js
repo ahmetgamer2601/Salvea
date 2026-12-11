@@ -2,6 +2,7 @@
 import { db } from "../firebase.js";
 import { getProfile, setAvatar } from "../profilveri.js";
 import { alevHaritasi, alevOku, alevUygula } from "../soruesi.js";
+import { rozetSerit } from "../rozetler.js";
 import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Kişiler</b><span id="sc"></span></div></header>
@@ -39,7 +40,7 @@ export default async function mount(ctx) {
     if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."));
     let ad = p.takmaAd || "Öğrenci", alt = p.sinif ? p.sinif + ". sınıf" : "";
     if (teacher) { try { const x = (await getDoc(doc(db, "users", u))).data(); if (x) { ad = x.ad + " " + x.soyad; alt = x.sinif + "-" + x.sube; } } catch (_) {} }
-    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, p.foto, ad); alevOku(u).then(r => { if (r) { alevUygula(av, r); i.append(el("small", "alevnot", "Alev seviyesi " + r.alev + " · " + r.toplam + " soru çözdü")); } });
+    const parts = [back], head = el("div", "pf"), av = el("div", "av"), i = el("div"); setAvatar(av, p.foto, ad); alevOku(u).then(r => { if (r) { alevUygula(av, r); if (r.alev) i.append(el("small", "alevnot", "Alev seviyesi " + r.alev + " · " + r.toplam + " soru çözdü")); if (r.rozet && r.rozet.length) i.append(rozetSerit(r.rozet)); } });
     i.append(el("b", "", ad), el("small", "hint", alt)); i.firstChild.style.cssText = "font-family:var(--serif);font-size:1.6rem;font-weight:500;display:block";
     head.append(av, i); parts.push(head);
     const mineSet = new Set(my.ilgiler || []), ortak = (p.ilgiler || []).filter(x => mineSet.has(x));
