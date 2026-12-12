@@ -14,7 +14,23 @@ const SORU = [
 ["Koşulsuz buyruk (kategorik imperatif) hangi filozofundur?", "Kant", "Mill", "Hume"],
 ["Tanzimat Fermanı hangi yıl ilan edildi?", "1839", "1856", "1876"],
 ["Dîvânu Lugâti't-Türk kime aittir?", "Kaşgarlı Mahmud", "Yusuf Has Hacib", "Edip Ahmet Yükneki"],
-["Yalnızca kendi görüşünü duyduğun ortama ne denir?", "Yankı odası", "Kamuoyu", "Beyin fırtınası"]];
+["Yalnızca kendi görüşünü duyduğun ortama ne denir?", "Yankı odası", "Kamuoyu", "Beyin fırtınası"],
+["Klasik koşullanmayı köpek deneyleriyle kim gösterdi?", "Pavlov", "Skinner", "Bandura"],
+["Gözleyerek (sosyal) öğrenme kuramı kimindir?", "Bandura", "Pavlov", "Freud"],
+["Bir olumlu özellikten kişinin her yönünü iyi sanmaya ne denir?", "Hale etkisi", "Seyirci etkisi", "Anomi"],
+["“Sosyoloji” terimini kim ortaya attı?", "Auguste Comte", "Max Weber", "Karl Marx"],
+["“Toplum Sözleşmesi” kimin eseridir?", "Rousseau", "Montesquieu", "Voltaire"],
+["“Ütopya” adlı eseri kim yazdı?", "Thomas More", "Francis Bacon", "Campanella"],
+["İlk yerli Türk romanı sayılan eser hangisi?", "Taaşşuk-ı Talat ve Fitnat", "İntibah", "Araba Sevdası"],
+["“Safahat” kimin eseridir?", "Mehmet Akif Ersoy", "Tevfik Fikret", "Yahya Kemal"],
+["Magna Carta hangi yıl imzalandı?", "1215", "1453", "1789"],
+["Fransız İhtilali hangi yıl başladı?", "1789", "1776", "1848"],
+["Yüzölçümü en büyük ilimiz hangisi?", "Konya", "Sivas", "Ankara"],
+["Tamamı Türkiye'de olan en uzun akarsu hangisi?", "Kızılırmak", "Sakarya", "Seyhan"],
+["Hücrede enerji üretimiyle öne çıkan organel hangisi?", "Mitokondri", "Ribozom", "Golgi aygıtı"],
+["İki zar atınca toplamın 7 gelme olasılığı nedir?", "1/6", "1/7", "1/12"],
+["İngilizcede “although” cümleye ne anlamı katar?", "Zıtlık", "Neden", "Koşul"],
+["Siber zorbalığa uğrayan biri ne yapmalı?", "Kanıtı saklayıp güvendiği bir yetişkine söylemeli", "Aynı şekilde karşılık vermeli", "Tek başına katlanmalı"]];
 const SOZ = ["Harika gidiyorsun!", "Her karo bir adım", "Bahçen büyüyor", "Sabır çiçek açtırır", "Çok iyi düşündün", "Vazgeçmek yok", "Birlikte daha güzel", "Sen yaparsın"];
 const TUR = ["yaprak", "tohum", "cicek", "toprak"], ROZET_PUAN = 3000, ROZET_BILGI = 8;
 const az = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -49,8 +65,7 @@ export default async function mount(ctx) {
 
   const KAYIT = "bahce_oyun_" + uid;
   const kayitli = () => { try { const k = JSON.parse(localStorage.getItem(KAYIT)); return k && Array.isArray(k.g) && k.g.length === N * N && Array.isArray(k.el) ? k : null; } catch (_) { return null; } };
-  const kaydet = () => { const { g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi } = S; yaz(KAYIT, JSON.stringify({ g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi })); };
-  const kayitSil = () => { try { localStorage.removeItem(KAYIT); } catch (_) {} };
+  const kaydet = () => { const { g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi, takas } = S; yaz(KAYIT, JSON.stringify({ g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi, takas })); };
 
   // ---- sınıf hayvanı: oyunda ayrı bir oyuncu
   let hayvan = { tur: "samur", evre: 3 };
@@ -133,19 +148,26 @@ export default async function mount(ctx) {
     const hero = el("div", "bh-hero"); hero.append(...["yaprak", "cicek", "tohum", "toprak"].map((t, i) => { const k = el("i", "dolu " + t); k.style.animationDelay = i * -.6 + "s"; return k; }));
     const nasil = el("ol", "bh-nasil"); [["Yerleştir", "Alttaki parçaları sürükle, tahtaya bırak."], ["Çiçek açtır", "Satır ya da sütunu doldur; üst üste yaparsan seri puanı gelir."], ["Bilgi tohumu", "Altın karoyu temizle, soruyu bil, çevresi açılsın."], ["Zorlaşır", "Her 300 puanda seviye atlarsın: parçalar büyür, taşlar çıkar."]].forEach(([b, a]) => { const li = el("li"); li.append(el("b", "", b), el("span", "", a)); nasil.append(li); });
     const s = el("div", "bh-mod"), coklu = el("div", "bh-coklu"); coklu.append(...[2, 3, 4].map(n => dugme(n + " kişi", () => basla(n), "bh-btn ikinci"))); const k0 = kayitli(); if (k0) s.append(dugme(`Devam et (${k0.puan} puan)`, () => basla(k0.kisi, k0))); s.append(dugme("Tek başıma oyna", () => basla(1)), el("p", "bh-not", "Yan yana, sırayla:"), coklu);
-    kok.replaceChildren(hero, el("h1", "", "Salvea Bahçesi"), el("p", "", "Bahçeyi karo karo büyüt. Süre yok, acele yok."), nasil, s, el("p", "bh-not", `Rekorun: ${oku("bahce_rekor_" + uid)}. Usta Bahçıvan rozeti: tek başına bir oyunda ${ROZET_PUAN} puan ve ${ROZET_BILGI} doğru bilgi tohumu.`));
+    kok.replaceChildren(hero, el("h1", "", "Salvea Bahçesi"), el("p", "", "Bahçeyi karo karo büyüt. Süre yok, acele yok."), nasil, s, el("p", "bh-not", `Rekorun: ${oku("bahce_rekor_" + uid)}. Usta Bahçıvan rozeti: tek başına bir oyunda ${ROZET_PUAN} puan ve ${ROZET_BILGI} doğru bilgi tohumu (en çok 3 yeni tohum takviyesiyle).`));
   }
   function parca(tohum) { const L = S.sev, kolay = [0, 1, 2, 4, 6, 7, 8, 9, 10], zor = [3, 5, 11, 12, 13, 14, 15, 16, 17, 18]; const h = SEKIL[Math.random() < Math.min(.65, .1 + L * .08) ? zor[rnd(zor.length)] : kolay[rnd(kolay.length)]]; return { h, t: TUR[rnd(4)], b: tohum ? rnd(h.length) : -1 }; }
   const sigar = (p, x, y) => p.h.every(([a, b]) => x + a >= 0 && y + b >= 0 && x + a < N && y + b < N && !S.g[(y + b) * N + x + a]);
   const yeriVar = p => S.g.some((_, i) => sigar(p, i % N, Math.floor(i / N)));
-  function dagit() { let dene = 0; do { S.el = [0, 1, 2].map(() => parca(++S.sayac % 5 === 0)); } while (!S.el.some(yeriVar) && ++dene < Math.max(1, 6 - S.sev)); }
+  function dagit() { S.el = [0, 1, 2].map(() => sigan(++S.sayac % 12 === 0)); }
+  // her parça dağıtıldığı anda tahtaya sığar; tek karo, boş yer oldukça hep sığar
+  function sigan(tohum, kucuk) { for (let t = 0; t < 30; t++) { const p = parca(tohum); if ((!kucuk || p.h.length < 4) && yeriVar(p)) return p; } return { h: [[0, 0]], t: TUR[rnd(4)], b: tohum ? 0 : -1 }; }
+  function yeniTohum() {
+    S.takas = (S.takas || 0) + 1;
+    for (let t = 0; t < 4 && S.g.filter(v => !v).length < 18; t++) { let en = [0, -1]; for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { let n = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (S.g[(y + b) * N + x + a]) n++; if (n > en[1]) en = [y * N + x, n]; } for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const h = en[0] + b * N + a; if (S.g[h]) { sacil(h); S.g[h] = null; } } }
+    S.el = [0, 1, 2].map(() => sigan(false, true)); S.kilit = false; ses("seviye"); ucan("Yeni tohumlar!", "Yol hep açık"); ciz();
+  }
 
   function basla(kisi, kayit) {
     S = { eski: oku("bahce_rekor_" + uid), sira2: 0, sev: 1, g: Array(N * N).fill(null), puan: 0, seri: 0, bilgi: 0, kisi, sira: 0, sec: -1, sayac: 0, kilit: false, soru: rnd(SORU.length) }; if (kayit) Object.assign(S, kayit); S.son = Date.now();
     const ust = el("div", "bh-ust"); S.pEl = el("strong", "", "0"); S.bEl = el("span", "bh-bilgi"); const sb = dugme(sessiz() ? "Ses kapalı" : "Ses açık", () => { yaz("bahce_ses", sessiz() ? "1" : "0"); sb.textContent = sessiz() ? "Ses kapalı" : "Ses açık"; }, "bh-cik"); ust.append(dugme("Çık", giris, "bh-cik"), S.pEl, S.bEl, sb); S.cubuk = el("div", "bh-sev"); S.dolgu = el("i"); S.sEl = el("span"); S.cubuk.append(S.dolgu, S.sEl);
     S.durum = el("p", "bh-durum"); S.durum.setAttribute("aria-live", "polite");
     S.tahta = el("div", "bh-tahta"); S.kare = S.g.map((_, i) => { const k = dugme("", () => { if (S.sec >= 0) koy(S.sec, i % N, Math.floor(i / N)); }, "bh-kare"); k.setAttribute("aria-label", `Satır ${Math.floor(i / N) + 1}, sütun ${i % N + 1}`); return k; }); S.tahta.append(...S.kare);
-    S.raf = el("div", "bh-raf"); const alt = el("div", "bh-alt"), mb = dugme(muzikKapali() ? "Müzik kapalı" : "Müzik açık", () => { yaz("bahce_muzik", muzikKapali() ? "1" : "0"); muzikKapali() ? muzikDur() : muzikBasla(); mb.textContent = muzikKapali() ? "Müzik kapalı" : "Müzik açık"; }, "bh-cik"); S.rEl = el("b"); alt.append(S.rEl, mb); kok.replaceChildren(ust, S.cubuk, S.durum, S.tahta, S.raf, alt); if (!kayit || S.el.every(x => !x)) dagit(); ciz(); muzikBasla(); if (kayit && !S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) bitir(); else kurtar(); }
+    S.raf = el("div", "bh-raf"); const alt = el("div", "bh-alt"), mb = dugme(muzikKapali() ? "Müzik kapalı" : "Müzik açık", () => { yaz("bahce_muzik", muzikKapali() ? "1" : "0"); muzikKapali() ? muzikDur() : muzikBasla(); mb.textContent = muzikKapali() ? "Müzik kapalı" : "Müzik açık"; }, "bh-cik"); S.rEl = el("b"); alt.append(S.rEl, mb); kok.replaceChildren(ust, S.cubuk, S.durum, S.tahta, S.raf, alt); if (!kayit || S.el.every(x => !x)) dagit(); ciz(); muzikBasla(); if (kayit && !S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) yeniTohum(); else kurtar(); }
   }
   function ciz() {
     kaydet();
@@ -200,7 +222,7 @@ export default async function mount(ctx) {
   }
   function ucan(a, b) { const u = el("div", "bh-ucan"); u.append(el("strong", "", a), el("span", "", b)); kok.append(u); setTimeout(() => u.remove(), 900); }
   function sor(m) {
-    const q = SORU[S.soru++ % SORU.length], p = el("div", "bh-perde"), k = el("div", "bh-kart"), oyun = S; S.kilit = true;
+    const sn = oku("bahce_soru") || S.soru; yaz("bahce_soru", sn + 1); const q = SORU[sn % SORU.length], p = el("div", "bh-perde"), k = el("div", "bh-kart"), oyun = S; S.kilit = true;
     const sik = q.slice(1).map((t, i) => ({ t, ok: !i })).sort(() => Math.random() - .5);
     k.append(el("h2", "", q[0]), ...sik.map(s => dugme(s.t, function () {
       k.querySelectorAll("button").forEach(b => { b.disabled = true; }); this.classList.add(s.ok ? "dogru" : "yanlis");
@@ -214,13 +236,8 @@ export default async function mount(ctx) {
     const sev = 1 + Math.floor(S.puan / 300);
     if (sev > S.sev) { S.sev = sev; ses("seviye"); konfeti(); ucan("Seviye " + sev, sev >= 3 ? "Taş çıktı!" : "Parçalar büyüyor"); if (sev >= 3) { const bos = S.g.map((v, i) => v ? -1 : i).filter(i => i >= 0); for (let i = 0; i < Math.min(sev - 2, 4) && bos.length > 20; i++) S.g[bos.splice(rnd(bos.length), 1)[0]] = { t: "tas" }; } }
     ciz();
-    if (S.kisi === 1 && S.puan >= ROZET_PUAN && S.bilgi >= ROZET_BILGI && !oku("bahce_rozet_" + uid)) { yaz("bahce_rozet_" + uid, 1); if (ctx.me.role === "student") import("../rozetler.js").then(m => m.rozetTara(ctx.me)).catch(() => {}); }
-    if (!S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) bitir(); else kurtar(); }
-  }
-  function bitir() {
-    S.kilit = true; kayitSil(); const eski = S.eski; muzikDur(); if (S.kisi === 1 && S.puan > eski) konfeti();
-    ses("bitti"); const p = el("div", "bh-perde"), k = el("div", "bh-kart");
-    k.append(el("h2", "", S.kisi > 1 ? "Bahçeyi birlikte büyüttünüz" : S.puan > eski ? "Yeni rekor!" : "Bahçe doldu"), el("p", "", `${S.puan} puan, ${S.bilgi} bilgi tohumu.`), dugme("Yeniden oyna", () => basla(S.kisi)), dugme("Menü", giris, "bh-btn ikinci")); p.append(k); kok.append(p);
+    if (S.kisi === 1 && S.puan >= ROZET_PUAN && S.bilgi >= ROZET_BILGI && (S.takas || 0) <= 3 && !oku("bahce_rozet_" + uid)) { yaz("bahce_rozet_" + uid, 1); if (ctx.me.role === "student") import("../rozetler.js").then(m => m.rozetTara(ctx.me)).catch(() => {}); }
+    if (!S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) yeniTohum(); else kurtar(); }
   }
   const son = kayitli(); if (son) basla(son.kisi, son); else giris();   // yarım oyun doğrudan açılır
 }
