@@ -45,3 +45,13 @@ html[data-tema="koyu"] .bh-kare:not(.dolu):not(.tas){background-color:#2b3833}
 html[data-tema="koyu"] .bh-kare.parlar:not(.dolu){background-color:#ffd66b}
 html[data-tema="koyu"] .bh-sev i{background:#3b7a5d}
 html[data-tema="koyu"] .bh-ucan{color:#d8ccff;text-shadow:0 2px 6px #000}
+body.bh-acik .py{display:none!important}
+.bh-pet{position:fixed;left:0;top:0;width:104px;height:104px;z-index:998;pointer-events:none}
+.bh-govde{position:absolute;inset:0;transform-origin:50% 92%}.bh-cizim{animation:bh-nefes 1.6s ease-in-out infinite;transform-origin:50% 92%}.bh-cizim svg{width:104px;height:104px;display:block;transform:scale(1.3);transform-origin:50% 100%}
+@keyframes bh-nefes{50%{transform:scale(1.03,.97)}}
+.bh-golge{position:absolute;left:20px;right:20px;bottom:2px;height:14px;border-radius:50%;background:#0004;filter:blur(3px)}
+.bh-pati{position:absolute;left:22px;top:62px;width:18px;height:28px;border-radius:50%;background:#8a5a3b;border:3px solid #5d3a24;opacity:0;transition:transform .25s,opacity .2s}.bh-pati.sag{left:auto;right:22px}
+.tasiyor .bh-pati{opacity:1;transform:translateY(-60px) rotate(-18deg)}.tasiyor .bh-pati.sag{transform:translateY(-60px) rotate(18deg)}
+.bh-yuk{position:absolute;left:50%;bottom:96px;width:0;display:flex;justify-content:center;align-items:flex-end}.bh-yuk .bh-sekil{flex:none;filter:drop-shadow(0 8px 6px #0005)}
+.bh-balon{position:absolute;left:30px;bottom:118px;width:max-content;max-width:190px;padding:9px 13px;border-radius:16px 16px 16px 4px;background:#fff;color:#1f4d3b;font:800 .95rem system-ui;box-shadow:0 6px 18px #0004;animation:bh-gir .25s}.bh-balon.sag{left:auto;right:30px;border-radius:16px 16px 4px 16px}
+.bh-pet .bh-pati{left:18px;top:2px;width:15px;height:68px;border-radius:10px;transform-origin:50% 100%;transform:translateY(30px)}.bh-pet .bh-pati.sag{left:auto;right:18px}.bh-pet.tasiyor .bh-pati{transform:rotate(-17deg)}.bh-pet.tasiyor .bh-pati.sag{transform:rotate(17deg)}
