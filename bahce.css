@@ -35,3 +35,13 @@
 .bh-yaprakcik{position:fixed;width:11px;height:11px;border-radius:80% 0 80% 0;pointer-events:none;z-index:998}
 .bh-ucan{position:fixed;left:0;right:0;top:36%;z-index:997;display:grid;pointer-events:none;color:#6c3df4;text-shadow:0 2px 0 #fff,0 0 12px #fff;animation:bh-uc .9s forwards}.bh-ucan strong{font:900 2.4rem ui-rounded,system-ui}.bh-ucan span{font:800 1.2rem system-ui}
 @keyframes bh-uc{0%{transform:scale(.5);opacity:0}25%{transform:scale(1.1);opacity:1}100%{transform:translateY(-60px);opacity:0}}
+.bh .bh-kare.golge{opacity:.55}.bh-alt{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.bh-konfeti{position:fixed;top:-14px;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:998}
+html[data-tema="koyu"] .bh,html[data-tema="koyu"] .bh-kart{color:#eef4ef}
+html[data-tema="koyu"] .bh-kart{background:#1b2622}
+html[data-tema="koyu"] .bh-nasil li,html[data-tema="koyu"] .bh-btn.ikinci,html[data-tema="koyu"] .bh-sik:not(.dogru):not(.yanlis){background:#25322d;color:#eef4ef;box-shadow:0 4px 0 #0f1614}
+html[data-tema="koyu"] .bh-parca,html[data-tema="koyu"] .bh-sev{background:#25322d}
+html[data-tema="koyu"] .bh-kare:not(.dolu):not(.tas){background-color:#2b3833}
+html[data-tema="koyu"] .bh-kare.parlar:not(.dolu){background-color:#ffd66b}
+html[data-tema="koyu"] .bh-sev i{background:#3b7a5d}
+html[data-tema="koyu"] .bh-ucan{color:#d8ccff;text-shadow:0 2px 6px #000}
