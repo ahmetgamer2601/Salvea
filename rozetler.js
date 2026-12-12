@@ -54,6 +54,7 @@ export const ROZET = [
   { id: "uclu", ad: "Üçlü Güç", ac: "Üç kişilik bir grupta eşleş", ipucu: "Bazen eşin tek kişi değildir…", gizli: true, nadir: "epik", sekil: "ucgen", ik: "insan", renk: ["#14b8a6", "#0f766e", "#99f6e4"], k: s => [Math.min(s.uclu, 1), 1] },
   { id: "koleksiyon", ad: "Koleksiyoncu", ac: "12 rozet kazan", nadir: "nadir", sekil: "daire", ik: "yildiz", renk: ["#f43f5e", "#9f1239", "#fecdd3"], meta: L => [Math.min(L.filter(r => r.ok).length, 12), 12] },
   { id: "zoo", ad: "Hayvanat Bahçesi", ac: "6 hayvan rozetinin hepsini topla", ipucu: "Altı dost, tek koleksiyon.", gizli: true, nadir: "epik", sekil: "kare", ik: "pati", renk: ["#16a34a", "#166534", "#bbf7d0"], meta: L => { const n = ["civciv", "kedi", "samur", "penguen", "timsah", "tavsan"].filter(i => (L.find(r => r.id === i) || {}).ok).length; return [n, 6]; } },
+  { id: "bahce", ad: "Usta Bahçıvan", ac: "Salvea Bahçesi'nde tek oyunda 3000 puan ve 8 bilgi tohumu", nadir: "efsanevi", sekil: "yaprak", ik: "yildiz", hayvan: ["tavsan", 4, "cicektac"], renk: ["#2f6f55", "#1f4d3b", "#bbf7d0"], k: s => [s.bahce || 0, 1] },
   { id: "tamtakim", ad: "Tam Takım", ac: "Diğer tüm kişisel rozetleri kazan", ipucu: "Hepsini toplayan olursa duyarız.", gizli: true, nadir: "efsanevi", sekil: "yildiz6", ik: "tac", hayvan: ["penguen", 4, "tac"], renk: ["#a855f7", "#581c87", "#f5d0fe"], meta: L => { const d = L.filter(r => r.id !== "tamtakim"); return [d.filter(r => r.ok).length, d.length]; } }
 ];
 // Sınıfça birlikte kazanılan rozetler (sayaçları Worker tutar). alan: toplam | tamam | capraz | kadro
@@ -80,6 +81,7 @@ export function hesapla(st) {
 export const sinifListe = (d, etiket) => SINIF_ROZET.map(r => { const cur = Math.min((d && d[r.alan]) || 0, r.max); return { id: r.id, ad: r.ad, ac: r.ac, gizli: r.gizli, ipucu: r.ipucu, nadir: r.nadir, sinifli: true, etiket, cur, max: r.max, ok: cur >= r.max }; });
 export function istatistik(L, uid, sinif) {
   const st = { n: L.length, toplam: 0, tamam: 0, mesaj: 0, sabah: 0, gunSoru: 0, sinifArasi: 0, kisiler: 0, enCok: 0, sinifSay: 0, uclu: 0, seri: 0 }, kisi = new Set(), sn = new Set(), gunler = new Set();
+  try { st.bahce = localStorage.getItem("bahce_rozet_" + uid) ? 1 : 0; } catch (_) {}
   L.forEach(e => { const say = e.say || {}, ben = say[uid] || 0; st.toplam += ben; st.enCok = Math.max(st.enCok, ben); if (Object.values(say).reduce((a, b) => a + b, 0) >= e.hedef) st.tamam++; if ((e.uyeler || []).length === 3) st.uclu++;
     (e.mesajlar || []).forEach(m => { if (m.u === uid) { st.mesaj++; const h = new Date(m.t).getHours(); if (h >= 6 && h < 10) st.sabah++; } });
     Object.entries(e.gun || {}).forEach(([g, v]) => { if (v && v[uid] != null) { st.gunSoru++; gunler.add(g); } }); let f = false;
@@ -154,7 +156,7 @@ export async function rozetTara(me) {
   await rozetHazir(); const uid = me.uid, sinif = me.sinif + "-" + me.sube;
   const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = istatistik(s.docs.map(x => x.data()), uid, sinif), liste = hesapla(st), kazan = rozetKontrol(liste, "se_rg_" + uid);
   const alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0, imza = alev + ":" + st.toplam + ":" + kazan.join(","); let eski = ""; try { eski = localStorage.getItem("se_roz_" + uid) || ""; } catch (_) {}
-  if ((alev || kazan.length) && imza !== eski && me.okulId) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan, ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
+  if ((alev || kazan.length) && imza !== eski && me.okulId) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan.filter(x => x !== "bahce"), ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
   return { st, liste, alev };
 }
 export async function sinifDoc(me) { try { const d = await getDoc(doc(db, "sinifRozet", me.okulId + "_" + me.sinif + "-" + me.sube)); return d.exists() ? d.data() : null; } catch (_) { return null; } }
