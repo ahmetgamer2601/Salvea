@@ -45,3 +45,23 @@
 .rz-par{transform-box:fill-box;transform-origin:center;animation:rz-par 2.4s ease-in-out infinite;opacity:0}.rz-p1{animation-delay:.8s}.rz-p2{animation-delay:1.6s}
 @keyframes rz-par{0%,100%{opacity:0;transform:scale(.2)}45%{opacity:.95;transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.rz-svg.canli,.rz-par{animation:none!important}.rz-par{opacity:.6}}
+/* ---- v4: nadirlik, gizli rozet, sınıf rozetleri, epik kutlama (yalnızca transform/opacity) ---- */
+.rz-halka{transform-box:view-box;transform-origin:40px 38px;animation:rz-don 14s linear infinite}.rz-halka.ters{animation-direction:reverse;animation-duration:20s}@keyframes rz-don{to{transform:rotate(360deg)}}
+.rz-h.n-epik b,.rzp-kart.n-epik b{color:#7e22ce}.rz-h.n-efsanevi b,.rzp-kart.n-efsanevi b{color:#b45309}.rz-h small.gz{opacity:.6;font-style:italic;max-width:90px}
+.rz-yakin{font-style:normal;font-size:.62rem;font-weight:700;padding:1px 8px;border-radius:99px;background:#f59e0b;color:#fff;animation:rz-nab 1.4s ease-in-out infinite}
+.rzp-f{display:flex;gap:6px;flex-wrap:wrap}.rzp-acik{margin:0;font-size:.82rem;opacity:.7}.rzp-nad{display:flex;gap:6px;flex-wrap:wrap}.rzp-n{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--n);font-size:.74rem;font-weight:700;color:var(--ink)}.rzp-n i{width:9px;height:9px;border-radius:50%;background:var(--n)}
+.rzp-kart{position:relative}.rzp-kart.ok{border-color:var(--n,var(--mor))}.rzp-nd{position:absolute;top:8px;left:8px;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:2px 7px;border-radius:99px;background:var(--n);color:#fff}
+.rzp-kart.n-efsanevi.ok{box-shadow:0 0 0 3px rgba(245,158,11,.18)}.rzp-kart.n-epik.ok{box-shadow:0 0 0 3px rgba(147,51,234,.14)}
+/* epik kutlama ekranı */
+.rz-ov{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(8,11,10,.95);overflow:hidden;animation:rz-gir .3s ease both}.rz-ov.kapan{animation:rz-git .22s ease both}@keyframes rz-git{to{opacity:0}}
+.rz-isin{position:absolute;width:min(150vw,1100px);height:min(150vw,1100px);animation:rz-don 40s linear infinite;pointer-events:none}
+.rz-k{position:relative;z-index:2;display:grid;justify-items:center;gap:8px;width:min(100%,340px);text-align:center;color:#fff;background:none;padding:0}
+.rz-k .rz-buyuk{animation:rz-zipla 1.1s cubic-bezier(.2,1.5,.3,1) both;filter:drop-shadow(0 12px 28px rgba(0,0,0,.5))}
+@keyframes rz-zipla{0%{transform:scale(0) rotate(-40deg);opacity:0}55%{transform:scale(1.22) rotate(8deg);opacity:1}80%{transform:scale(.94) rotate(-3deg)}100%{transform:none}}
+.rz-etk{letter-spacing:.18em;font-weight:800;font-size:.72rem;animation:rz-gir .5s .5s ease both}.rz-k h2{margin:0;font-size:1.9rem;animation:rz-baslik .7s .6s cubic-bezier(.2,1.4,.3,1) both}.rz-k p{margin:0;opacity:.85;animation:rz-gir .5s .95s ease both}
+@keyframes rz-baslik{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.rz-sira{font-size:.78rem;opacity:.8;animation:rz-nab 1.6s ease-in-out infinite}
+.rz-alt{display:grid;gap:6px;width:100%;margin-top:12px;animation:rz-gir .5s 1.2s ease both}.rz-ov .rz-btn{margin:0}.rz-link{color:#fff;opacity:.8;font-size:.84rem;text-decoration:underline;padding:6px}
+.rz-konf{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden}.rz-konf i{position:absolute;top:-24px;border-radius:2px;opacity:0;animation:rz-konf linear both}
+@keyframes rz-konf{0%{opacity:1;transform:translate3d(0,0,0) rotate(0)}100%{opacity:1;transform:translate3d(var(--dx),110vh,0) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.rz-halka,.rz-isin,.rz-k .rz-buyuk,.rz-etk,.rz-k h2,.rz-k p,.rz-alt,.rz-yakin,.rz-sira{animation:none!important}}
