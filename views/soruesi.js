@@ -3,7 +3,7 @@ import { db } from "../firebase.js";
 import { doc, setDoc, updateDoc, arrayUnion, serverTimestamp, collection, query, where, getDocs, FieldPath } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { SORU_BANKASI } from "../soru-bankasi.js";
 import { el, css, halka, kalan, izle } from "../soruesi.js";
-import { hesapla, hucre, kutla, istatistik, rozetHazir } from "../rozetler.js";
+import { hucre, rozetTara } from "../rozetler.js";
 import { bildir } from "../push.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Soru arkadaşı</b><span id="seSub">2 günlük ortak çalışma</span></div></header><main id="seMain" class="se" aria-live="polite"></main>`;
@@ -26,17 +26,7 @@ export default async function mount(ctx) {
   const topla = es => Object.values(es.say || {}).reduce((x, y) => x + y, 0), uzun = (es) => es.uyeler.filter(u => u !== uid).map(u => (es.kisi[u] || {}).ad || "Eşin").join(" & ");
   const avatar = (t, i) => { const a = el("span", "se-av", (t || "?")[0].toUpperCase()); a.style.background = "hsl(" + (i * 47 % 360) + " 70% 90%)"; return a; };
   const NS = "http://www.w3.org/2000/svg";
-  async function rozetYukle() {
-    try {
-      await rozetHazir(); const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = istatistik(s.docs.map(x => x.data()), uid, sinif); const liste = hesapla(st); roz = { ...st, liste }; alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0;
-      const kazan = liste.filter(r => r.ok).map(r => r.id); let onceki = null; try { onceki = JSON.parse(localStorage.getItem("se_rg_" + uid) || "null"); } catch (_) {}
-      if (Array.isArray(onceki)) { const yeni = liste.find(r => r.ok && !onceki.includes(r.id)); if (yeni) kutla(yeni); }   // yeni rozet kutlaması
-      try { localStorage.setItem("se_rg_" + uid, JSON.stringify(kazan)); } catch (_) {}
-      const imza = alev + ":" + st.toplam + ":" + kazan.join(","); let eski = ""; try { eski = localStorage.getItem("se_roz_" + uid) || ""; } catch (_) {}
-      if ((alev || kazan.length) && imza !== eski) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan, ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
-      if (son) ciz(son);
-    } catch (_) {}
-  }
+  async function rozetYukle() { try { const t = await rozetTara(me); roz = { ...t.st, liste: t.liste }; alev = t.alev; if (son) ciz(son); } catch (_) {} }
   function rozetKart() {
     const k = el("section", "se-kart se-roz"), g = el("div", "rz-grid"), f = el("div", "se-alev-satir"), al = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"), say2 = roz.liste.filter(r => r.ok).length;
     al.setAttribute("viewBox", "0 0 24 24"); al.setAttribute("class", "se-alev-ic a" + alev); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); al.append(p);
