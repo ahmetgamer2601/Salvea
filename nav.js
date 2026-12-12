@@ -4,6 +4,8 @@ import { yerelOkundu } from "./ayar.js";
 import { kapat as pushKapat } from "./push.js";
 import { gelenDuyurular, okunmamis as duyuruOkunmamis, STILLER } from "./duyuru-veri.js";
 import { doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+
+import { rozetIzleBaslat } from "./rozet-izle.js";
 const T = x => (x && x.toMillis ? x.toMillis() : typeof x === "number" ? x : 0);
 const isPast = r => new Date(r.tarih + "T" + r.saat + ":00") < new Date();
 const GUN = s => new Date(s + "T12:00:00").toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" });
@@ -110,6 +112,7 @@ export function mountNav(me, active) {
   setActive(active);
   watchChat(me);
   watchDestek(me);
+  rozetIzleBaslat(me);
   watchRandevu(me);
   watchDuyuru(me);
 }
