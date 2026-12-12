@@ -154,9 +154,10 @@ export function rozetKontrol(liste, anahtar) {   // yeni kazanılanı bulur, kut
 // Kişisel rozetleri hesapla, kutla ve (başkaları görsün diye) özet belgesine yaz
 export async function rozetTara(me) {
   await rozetHazir(); const uid = me.uid, sinif = me.sinif + "-" + me.sube;
+  try { const k = "bahce_rozet_" + me.uid; if (!localStorage.getItem(k) && (await getDoc(doc(db, "soruEsiRozet", me.uid))).data()?.rozet?.includes("bahce")) localStorage.setItem(k, "1"); } catch (_) {}   // başka cihazda kazanılan bahçe rozeti silinmesin
   const s = await getDocs(query(collection(db, "soruEsi"), where("uyeler", "array-contains", uid))), st = istatistik(s.docs.map(x => x.data()), uid, sinif), liste = hesapla(st), kazan = rozetKontrol(liste, "se_rg_" + uid);
   const alev = st.toplam >= 300 ? 3 : st.toplam >= 150 ? 2 : st.toplam >= 50 ? 1 : 0, imza = alev + ":" + st.toplam + ":" + kazan.join(","); let eski = ""; try { eski = localStorage.getItem("se_roz_" + uid) || ""; } catch (_) {}
-  if ((alev || kazan.length) && imza !== eski && me.okulId) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan.filter(x => x !== "bahce"), ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
+  if ((alev || kazan.length) && imza !== eski && me.okulId) setDoc(doc(db, "soruEsiRozet", uid), { okulId: me.okulId, alev, toplam: st.toplam, tamam: st.tamam, rozet: kazan, ts: serverTimestamp() }).then(() => { try { localStorage.setItem("se_roz_" + uid, imza); } catch (_) {} }).catch(() => {});
   return { st, liste, alev };
 }
 export async function sinifDoc(me) { try { const d = await getDoc(doc(db, "sinifRozet", me.okulId + "_" + me.sinif + "-" + me.sube)); return d.exists() ? d.data() : null; } catch (_) { return null; } }
