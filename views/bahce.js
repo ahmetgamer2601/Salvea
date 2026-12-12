@@ -21,7 +21,7 @@ const az = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rnd = n => Math.floor(Math.random() * n);
 
 export default async function mount(ctx) {
-  if (!document.getElementById("bh-css")) { const l = document.createElement("link"); l.id = "bh-css"; l.rel = "stylesheet"; l.href = "bahce.css?v=3"; document.head.append(l); }
+  if (!document.getElementById("bh-css")) { const l = document.createElement("link"); l.id = "bh-css"; l.rel = "stylesheet"; l.href = "bahce.css?v=6"; document.head.append(l); }
   const kok = ctx.$("bh"), uid = ctx.me.uid, oku = k => { try { return +localStorage.getItem(k) || 0; } catch (_) { return 0; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   let S, hayalet = null, ac = null;
   const sessiz = () => { try { return localStorage.getItem("bahce_ses") === "0"; } catch (_) { return false; } };
@@ -40,18 +40,99 @@ export default async function mount(ctx) {
   const muzikDur = () => { clearInterval(zm); zm = 0; };
   const muzikBasla = () => { if (zm || muzikKapali()) return; try { ctxA(); } catch (_) { return; }
     const AKOR = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
-    zm = setInterval(() => { if (document.hidden) return; if (!kok.isConnected) return muzikDur(); const a = AKOR[Math.floor(vurus / 8) % 4]; if (vurus % 8 === 0) a.forEach(h => nota(h / 2, 0, .025, 3)); if (vurus % 2 === 0 || Math.random() < .35) nota(a[[0, 1, 2, 1][vurus % 4]] * (Math.random() < .25 ? 4 : 2), 0, .022, .9); vurus++; }, 380); };
+    zm = setInterval(() => { if (document.hidden || ac.state !== "running") return; if (!kok.isConnected) return muzikDur(); const a = AKOR[Math.floor(vurus / 8) % 4]; if (vurus % 8 === 0) a.forEach(h => nota(h / 2, 0, .025, 3)); if (vurus % 2 === 0 || Math.random() < .35) nota(a[[0, 1, 2, 1][vurus % 4]] * (Math.random() < .25 ? 4 : 2), 0, .022, .9); vurus++; }, 380); };
   function konfeti(n = 40) { if (az() || document.querySelectorAll(".bh-konfeti").length > 50) return; for (let i = 0; i < n; i++) { const s = el("i", "bh-konfeti"); s.style.cssText = `left:${rnd(100)}vw;background:${["#e5739d", "#f0b43c", "#5bbf8a", "#8d6bff", "#4ab3f4"][i % 5]}`; kok.append(s); s.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: `translate(${rnd(120) - 60}px,105vh) rotate(${rnd(900)}deg)`, opacity: .7 }], { duration: 1300 + rnd(900), delay: rnd(250), easing: "ease-in", fill: "backwards" }).onfinish = () => s.remove(); } }
   const temizleHayalet = () => { hayalet?.remove(); hayalet = null; };
-  ctx.leave(() => { muzikDur(); temizleHayalet(); ac?.close(); });
+  ctx.leave(() => { S = null; document.body.classList.remove("bh-acik"); muzikDur(); temizleHayalet(); ac?.close(); });
   const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; };
   const dugme = (m, f, c = "bh-btn") => { const b = el("button", c, m); b.type = "button"; b.onclick = f; return b; };
 
+  const KAYIT = "bahce_oyun_" + uid;
+  const kayitli = () => { try { const k = JSON.parse(localStorage.getItem(KAYIT)); return k && Array.isArray(k.g) && k.g.length === N * N && Array.isArray(k.el) ? k : null; } catch (_) { return null; } };
+  const kaydet = () => { const { g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi } = S; yaz(KAYIT, JSON.stringify({ g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi })); };
+  const kayitSil = () => { try { localStorage.removeItem(KAYIT); } catch (_) {} };
+
+  // ---- sınıf hayvanı: oyunda ayrı bir oyuncu
+  let hayvan = { tur: "samur", evre: 3 };
+  (async () => { try {
+    const [{ db }, F, M] = await Promise.all([import("../firebase.js"), import("https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js"), import("../petmantik.js")]);
+    const s = await F.getDocs(F.query(F.collection(db, "sohbetler"), F.where("uyeler", "array-contains", uid)));
+    const c = s.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.tur === "sinif" && c.pet && c.pet.tur && !c.pet.olum)[0]; if (!c) return;
+    const d = M.petDurum(c); hayvan = { tur: d.tur.id, evre: Math.max(1, d.evre), giysi: Object.values(M.giyilenler(c, M.gunAnahtar(new Date()))).map(x => x.id) };
+  } catch (_) {} })();
+  const bekle = ms => new Promise(r => setTimeout(r, az() ? 60 : ms));
+  const orta = e => { const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  async function oyuncu() {
+    const { petSvg } = await import("../pet-cizim.js");
+    const a = el("div", "bh-pet"), golge = el("i", "bh-golge"), govde = el("div", "bh-govde"), ciz_ = el("div", "bh-cizim"), yuk = el("div", "bh-yuk"), balon = el("div", "bh-balon");
+    ciz_.innerHTML = petSvg({ ...hayvan, ruh: "mutlu", kimlik: "bh" });   // yalnızca kendi SVG üreticimiz
+    balon.hidden = true; balon.setAttribute("role", "status"); govde.append(el("i", "bh-pati"), el("i", "bh-pati sag"), ciz_, yuk); a.append(golge, govde, balon); kok.append(a);
+    const P = { a, govde, yuk, x: -100, y: innerHeight * .65 };
+    const yer = (x, y) => `translate(${x - 52}px,${y - 92}px)`;
+    a.style.transform = yer(P.x, P.y);
+    P.git = async (x, y, sicra = 16, sure) => {
+      const x0 = P.x, y0 = P.y, uz = Math.hypot(x - x0, y - y0), n = sicra > 40 ? 1 : Math.max(1, Math.round(uz / 60)), t = az() ? 1 : sure || Math.max(380, n * 230);
+      const yol = [], zip = [];
+      for (let i = 0; i <= n * 8; i++) { const o = i / (n * 8), f = (o * n) % 1, h = i === n * 8 ? 0 : Math.sin(f * Math.PI); yol.push({ transform: yer(x0 + (x - x0) * o, y0 + (y - y0) * o) }); zip.push({ transform: `translateY(${-h * sicra}px) rotate(${(Math.floor(o * n) % 2 ? 1 : -1) * h * 7}deg) scale(${1.14 - h * .2},${.86 + h * .24})` }); }
+      zip[0] = zip[zip.length - 1] = { transform: "none" }; P.x = x; P.y = y; a.style.transform = yer(x, y);
+      govde.animate(zip, { duration: t }); await a.animate(yol, { duration: t }).finished.catch(() => {});
+      govde.animate([{ transform: "scale(1.22,.76)" }, { transform: "scale(.92,1.1)" }, { transform: "none" }], { duration: 240, easing: "ease-out" });
+    };
+    P.de = m => { balon.textContent = m; balon.hidden = !m; balon.classList.toggle("sag", P.x > innerWidth / 2); };
+    P.cik = async () => { P.de(""); await P.git(-110, P.y, 22); a.remove(); };
+    return P;
+  }
+  const bosta = () => S && !S.kilit && !hayalet && !document.hidden && S.tahta.isConnected && !kok.querySelector(".bh-perde");
+  function enIyi() {
+    let en = null;
+    S.el.forEach((p, n) => { if (p) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (sigar(p, x, y)) {
+      const ek = p.h.map(([a, b]) => (y + b) * N + x + a), dolu = k => S.g[k] || ek.includes(k);
+      let puan = hatlar(dolu).length * 100; ek.forEach(k => { [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const u = k % N + dx, v = Math.floor(k / N) + dy; if (u < 0 || v < 0 || u >= N || v >= N || S.g[v * N + u]) puan++; }); });
+      if (!en || puan > en.puan) en = { n, x, y, puan };
+    } });
+    return en;
+  }
+  async function yardimEt() {
+    const h = enIyi(); if (!h) return; const oyun = S, p = S.el[h.n]; S.kilit = true; S.sec = -1; ciz();
+    const P = await oyuncu(), surer = () => oyun === S && P.a.isConnected;
+    const raf = S.raf.children[h.n], [rx, ry] = orta(raf);
+    await P.git(34, ry + 40, 20); P.de("Hımm… bakayım");
+    await P.govde.animate([{ transform: "none" }, { transform: "rotate(-12deg)" }, { transform: "rotate(-12deg)" }, { transform: "rotate(10deg)" }, { transform: "rotate(10deg)" }, { transform: "none" }], { duration: az() ? 1 : 1900, easing: "ease-in-out" }).finished; if (!surer()) return;
+    P.de("Ben yardım edeyim!"); await P.git(rx, ry + 46, 24); await bekle(250); if (!surer()) return;
+    const k0 = S.kare[0].getBoundingClientRect(), adim = S.kare[1].getBoundingClientRect().left - k0.left, sk = sekil(p);
+    sk.style.setProperty("--boy", adim - 3 + "px"); P.yuk.append(sk); raf.replaceChildren(); P.a.classList.add("tasiyor"); P.de(""); ses("al");
+    sk.animate([{ transform: "translateY(60px) scale(.4)" }, { transform: "translateY(-14px) scale(1.08)" }, { transform: "none" }], { duration: 380, easing: "ease-out" }); await bekle(450);
+    const w = Math.max(...p.h.map(q => q[0])) + 1, yk = Math.max(...p.h.map(q => q[1])) + 1, hx = k0.left + (h.x + w / 2) * adim, alt = k0.top + (h.y + yk) * adim;
+    await P.git(hx, alt + 74, 12, 1300); if (!surer()) return;
+    const s = sk.getBoundingClientRect();
+    await sk.animate([{ transform: "none" }, { transform: `translate(0,-22px) rotate(-6deg)`, offset: .35 }, { transform: `translate(${k0.left + h.x * adim - s.left}px,${k0.top + h.y * adim - s.top}px)` }], { duration: az() ? 1 : 520, easing: "cubic-bezier(.5,0,.7,1)", fill: "forwards" }).finished; if (!surer()) return;
+    sk.remove(); P.a.classList.remove("tasiyor"); S.kilit = false; koy(h.n, h.x, h.y); P.de("İşte oldu!"); P.govde.animate([{ transform: "none" }, { transform: "translateY(-26px) rotate(12deg)" }, { transform: "none" }], { duration: 420 }); await bekle(900); await P.cik();
+  }
+  async function kurtar() {
+    const oyun = S; S.kilit = true; ses("bitti"); const P = await oyuncu(), surer = () => oyun === S && P.a.isConnected;
+    const [tx, ty] = orta(S.tahta); await P.git(34, ty, 24); P.de("Dur! Yalnız değilsin."); await bekle(1400);
+    for (let t = 0; t < 3; t++) {
+      if (!surer()) return; let en = [0, -1];
+      for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { let n = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) if (S.g[(y + b) * N + x + a]) n++; if (n > en[1]) en = [y * N + x, n]; }
+      const m = en[0], [mx, my] = orta(S.kare[m]); P.de("");
+      await P.govde.animate([{ transform: "none" }, { transform: "scale(1.25,.7)" }], { duration: az() ? 1 : 200, fill: "none" }).finished;
+      await P.git(mx, my + 20, 120, 620); if (!surer()) return;
+      for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const k = m + b * N + a; if (S.g[k]) { sacil(k); sacil(k); S.g[k] = null; S.kare[k].classList.add("acti"); } }
+      ses("sil", t + 1); navigator.vibrate?.(60); if (!az()) S.tahta.animate([{ transform: "none" }, { transform: "translateY(9px) scale(1.02,.98)" }, { transform: "translateY(-5px)" }, { transform: "none" }], 300);
+      await bekle(420); ciz();
+    }
+    await P.git(tx, ty + 60, 50); P.de("Arkadaşlık bunun içindir!"); konfeti(); ses("seviye"); await bekle(2200); if (!surer()) return;
+    S.kurtarildi = true; if (!S.el.some(p => p && yeriVar(p))) dagit(); S.kilit = false; S.son = Date.now(); ciz(); await P.cik();
+  }
+  const bekci = setInterval(() => { if (bosta() && Date.now() - S.son > 15000 && (S.yardim || 0) < 2) { S.yardim = (S.yardim || 0) + 1; S.son = Date.now(); yardimEt().catch(() => { if (S) S.kilit = false; }); } }, 1000);
+  document.body.classList.add("bh-acik");
+  kok.addEventListener("pointerdown", () => { if (S) S.son = Date.now(); ac?.resume(); });
+
   function giris() {
-    muzikDur();
+    muzikDur(); S = null;
     const hero = el("div", "bh-hero"); hero.append(...["yaprak", "cicek", "tohum", "toprak"].map((t, i) => { const k = el("i", "dolu " + t); k.style.animationDelay = i * -.6 + "s"; return k; }));
     const nasil = el("ol", "bh-nasil"); [["Yerleştir", "Alttaki parçaları sürükle, tahtaya bırak."], ["Çiçek açtır", "Satır ya da sütunu doldur; üst üste yaparsan seri puanı gelir."], ["Bilgi tohumu", "Altın karoyu temizle, soruyu bil, çevresi açılsın."], ["Zorlaşır", "Her 300 puanda seviye atlarsın: parçalar büyür, taşlar çıkar."]].forEach(([b, a]) => { const li = el("li"); li.append(el("b", "", b), el("span", "", a)); nasil.append(li); });
-    const s = el("div", "bh-mod"), coklu = el("div", "bh-coklu"); coklu.append(...[2, 3, 4].map(n => dugme(n + " kişi", () => basla(n), "bh-btn ikinci"))); s.append(dugme("Tek başıma oyna", () => basla(1)), el("p", "bh-not", "Yan yana, sırayla:"), coklu);
+    const s = el("div", "bh-mod"), coklu = el("div", "bh-coklu"); coklu.append(...[2, 3, 4].map(n => dugme(n + " kişi", () => basla(n), "bh-btn ikinci"))); const k0 = kayitli(); if (k0) s.append(dugme(`Devam et (${k0.puan} puan)`, () => basla(k0.kisi, k0))); s.append(dugme("Tek başıma oyna", () => basla(1)), el("p", "bh-not", "Yan yana, sırayla:"), coklu);
     kok.replaceChildren(hero, el("h1", "", "Salvea Bahçesi"), el("p", "", "Bahçeyi karo karo büyüt. Süre yok, acele yok."), nasil, s, el("p", "bh-not", `Rekorun: ${oku("bahce_rekor_" + uid)}. Usta Bahçıvan rozeti: tek başına bir oyunda ${ROZET_PUAN} puan ve ${ROZET_BILGI} doğru bilgi tohumu.`));
   }
   function parca(tohum) { const L = S.sev, kolay = [0, 1, 2, 4, 6, 7, 8, 9, 10], zor = [3, 5, 11, 12, 13, 14, 15, 16, 17, 18]; const h = SEKIL[Math.random() < Math.min(.65, .1 + L * .08) ? zor[rnd(zor.length)] : kolay[rnd(kolay.length)]]; return { h, t: TUR[rnd(4)], b: tohum ? rnd(h.length) : -1 }; }
@@ -59,14 +140,15 @@ export default async function mount(ctx) {
   const yeriVar = p => S.g.some((_, i) => sigar(p, i % N, Math.floor(i / N)));
   function dagit() { let dene = 0; do { S.el = [0, 1, 2].map(() => parca(++S.sayac % 5 === 0)); } while (!S.el.some(yeriVar) && ++dene < Math.max(1, 6 - S.sev)); }
 
-  function basla(kisi) {
-    S = { eski: oku("bahce_rekor_" + uid), sira2: 0, sev: 1, g: Array(N * N).fill(null), puan: 0, seri: 0, bilgi: 0, kisi, sira: 0, sec: -1, sayac: 0, kilit: false, soru: rnd(SORU.length) };
+  function basla(kisi, kayit) {
+    S = { eski: oku("bahce_rekor_" + uid), sira2: 0, sev: 1, g: Array(N * N).fill(null), puan: 0, seri: 0, bilgi: 0, kisi, sira: 0, sec: -1, sayac: 0, kilit: false, soru: rnd(SORU.length) }; if (kayit) Object.assign(S, kayit); S.son = Date.now();
     const ust = el("div", "bh-ust"); S.pEl = el("strong", "", "0"); S.bEl = el("span", "bh-bilgi"); const sb = dugme(sessiz() ? "Ses kapalı" : "Ses açık", () => { yaz("bahce_ses", sessiz() ? "1" : "0"); sb.textContent = sessiz() ? "Ses kapalı" : "Ses açık"; }, "bh-cik"); ust.append(dugme("Çık", giris, "bh-cik"), S.pEl, S.bEl, sb); S.cubuk = el("div", "bh-sev"); S.dolgu = el("i"); S.sEl = el("span"); S.cubuk.append(S.dolgu, S.sEl);
     S.durum = el("p", "bh-durum"); S.durum.setAttribute("aria-live", "polite");
     S.tahta = el("div", "bh-tahta"); S.kare = S.g.map((_, i) => { const k = dugme("", () => { if (S.sec >= 0) koy(S.sec, i % N, Math.floor(i / N)); }, "bh-kare"); k.setAttribute("aria-label", `Satır ${Math.floor(i / N) + 1}, sütun ${i % N + 1}`); return k; }); S.tahta.append(...S.kare);
-    S.raf = el("div", "bh-raf"); const alt = el("div", "bh-alt"), mb = dugme(muzikKapali() ? "Müzik kapalı" : "Müzik açık", () => { yaz("bahce_muzik", muzikKapali() ? "1" : "0"); muzikKapali() ? muzikDur() : muzikBasla(); mb.textContent = muzikKapali() ? "Müzik kapalı" : "Müzik açık"; }, "bh-cik"); S.rEl = el("b"); alt.append(S.rEl, mb); kok.replaceChildren(ust, S.cubuk, S.durum, S.tahta, S.raf, alt); dagit(); ciz(); muzikBasla();
+    S.raf = el("div", "bh-raf"); const alt = el("div", "bh-alt"), mb = dugme(muzikKapali() ? "Müzik kapalı" : "Müzik açık", () => { yaz("bahce_muzik", muzikKapali() ? "1" : "0"); muzikKapali() ? muzikDur() : muzikBasla(); mb.textContent = muzikKapali() ? "Müzik kapalı" : "Müzik açık"; }, "bh-cik"); S.rEl = el("b"); alt.append(S.rEl, mb); kok.replaceChildren(ust, S.cubuk, S.durum, S.tahta, S.raf, alt); if (!kayit || S.el.every(x => !x)) dagit(); ciz(); muzikBasla(); if (kayit && !S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) bitir(); else kurtar(); }
   }
   function ciz() {
+    kaydet();
     S.kare.forEach((k, i) => { const d = S.g[i]; k.className = "bh-kare" + (d ? " dolu " + d.t + (d.b ? " bilgi" : "") : ""); });
     const rekor = oku("bahce_rekor_" + uid); if (S.kisi === 1 && S.puan > rekor) { yaz("bahce_rekor_" + uid, S.puan); if (S.eski && !S.kutlandi) { S.kutlandi = true; ucan("Yeni rekor!", "Kendini geçtin"); konfeti(); } } S.rEl.textContent = "Rekorun: " + Math.max(rekor, S.kisi === 1 ? S.puan : 0); S.pEl.textContent = S.puan; S.sEl.textContent = "Seviye " + S.sev; S.dolgu.style.transform = `scaleX(${(S.puan % 300) / 300})`; S.bEl.textContent = "Bilgi " + S.bilgi;
     S.durum.textContent = S.kisi > 1 ? `Sıra ${S.sira + 1}. oyuncuda. Bahçe ortak.` : S.seri > 1 ? `${S.seri} seri! Puan katlanıyor.` : "Bir parçayı sürükle ya da seçip kareye dokun.";
@@ -105,7 +187,7 @@ export default async function mount(ctx) {
     if (hat.length) { S.seri++; S.puan += 15 * hat.length * hat.length + 5 * (S.seri - 1); ses("sil", Math.min(4, hat.length + S.seri - 2)); navigator.vibrate?.(25); } else { S.seri = 0; ses("koy"); }
     ciz(); S.kilit = true;
     if (!az()) p.h.forEach(([a, b]) => S.kare[(y + b) * N + x + a].classList.add("kondu"));
-    let i = 0; sil.forEach(k => { S.kare[k].classList.add("acti"); if (i++ % 2 === 0) sacil(k); S.g[k] = null; });
+    let i = 0; sil.forEach(k => { S.kare[k].classList.add("acti"); if (i++ % 2 === 0) sacil(k); S.g[k] = null; }); kaydet(); S.son = Date.now();
     if (hat.length) { ucan(`+${S.puan - once}`, S.seri > 1 ? S.seri + " seri! " + SOZ[rnd(SOZ.length)] : SOZ[rnd(SOZ.length)]); if (hat.length > 1 && !az()) S.tahta.animate([{ transform: "translateX(0)" }, { transform: "translateX(-7px)" }, { transform: "translateX(6px)" }, { transform: "translateX(0)" }], 280); }
     if (hat.length > 1) konfeti(); else if (!hat.length && ++S.sira2 % 6 === 0) ucan("", SOZ[rnd(SOZ.length)]);
     setTimeout(() => { if (!kok.isConnected) return; S.kilit = false; if (tohum != null) sor(tohum); else sonraki(); }, sil.size && !az() ? 460 : 60);
@@ -133,12 +215,12 @@ export default async function mount(ctx) {
     if (sev > S.sev) { S.sev = sev; ses("seviye"); konfeti(); ucan("Seviye " + sev, sev >= 3 ? "Taş çıktı!" : "Parçalar büyüyor"); if (sev >= 3) { const bos = S.g.map((v, i) => v ? -1 : i).filter(i => i >= 0); for (let i = 0; i < Math.min(sev - 2, 4) && bos.length > 20; i++) S.g[bos.splice(rnd(bos.length), 1)[0]] = { t: "tas" }; } }
     ciz();
     if (S.kisi === 1 && S.puan >= ROZET_PUAN && S.bilgi >= ROZET_BILGI && !oku("bahce_rozet_" + uid)) { yaz("bahce_rozet_" + uid, 1); if (ctx.me.role === "student") import("../rozetler.js").then(m => m.rozetTara(ctx.me)).catch(() => {}); }
-    if (!S.el.some(p => p && yeriVar(p))) bitir();
+    if (!S.el.some(p => p && yeriVar(p))) { if (S.kurtarildi) bitir(); else kurtar(); }
   }
   function bitir() {
-    S.kilit = true; const eski = S.eski; muzikDur(); if (S.kisi === 1 && S.puan > eski) konfeti();
+    S.kilit = true; kayitSil(); const eski = S.eski; muzikDur(); if (S.kisi === 1 && S.puan > eski) konfeti();
     ses("bitti"); const p = el("div", "bh-perde"), k = el("div", "bh-kart");
     k.append(el("h2", "", S.kisi > 1 ? "Bahçeyi birlikte büyüttünüz" : S.puan > eski ? "Yeni rekor!" : "Bahçe doldu"), el("p", "", `${S.puan} puan, ${S.bilgi} bilgi tohumu.`), dugme("Yeniden oyna", () => basla(S.kisi)), dugme("Menü", giris, "bh-btn ikinci")); p.append(k); kok.append(p);
   }
-  giris();
+  const son = kayitli(); if (son) basla(son.kisi, son); else giris();   // yarım oyun doğrudan açılır
 }
