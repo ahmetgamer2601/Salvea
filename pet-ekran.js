@@ -1,7 +1,7 @@
 // Sınıf hayvanı penceresi (TikTok tarzı tam ekran alt sayfa). Canlı sahne, seçim, besleme, çamur temizliği, seri ve bakıcı listesi.
 // Veri ek okuma doğurmaz: getChat() zaten dinlenen sınıf sohbet belgesini döndürür; yenileme "salvea-sohbetler" olayıyla gelir.
 import { petSvg, yumurtaSvg, yildizSvg } from "./pet-cizim.js";
-import { petDurum, HAYVANLAR, SABIT, gunAnahtar, seriHesapla, dondurulabilir, camurAdimim, oySayim, oyAyir, isimTemizle, bakimEkibi, bugunGorevler, hedefler, ogrenciListe, giysiOf, giyilenler, puanBakiye, kacDurum } from "./petmantik.js";
+import { petDurum, HAYVANLAR, SABIT, gunAnahtar, gunEkle, seriHesapla, dondurulabilir, camurAdimim, oySayim, oyAyir, isimTemizle, bakimEkibi, bugunGorevler, hedefler, ogrenciListe, giysiOf, giyilenler, puanBakiye, kacDurum } from "./petmantik.js";
 import { sozSec, dokunTepkisi, eylemSozu, kacHikayeAl, kacGidisSozu } from "./pet-soz.js";
 import { petSec, oyVer, besle, temizle, yeniYumurta, seriDondur, sergiYaz } from "./pet.js";
 import { maskotTur, maskotSec } from "./pet-rehber.js";
@@ -231,7 +231,7 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
     // seri
     const sat = el("div", "pe-seri"); const chip = el("span", "pe-seri-chip" + (sr.n >= 30 ? " b3" : sr.n >= 7 ? " b2" : "")); chip.innerHTML = alevSvg(sr.n) + "<b>" + sr.n + "</b> günlük seri"; sat.append(chip);
     if (sr.dondurulmus) sat.append(el("span", "pe-donuk", "Bugün donduruldu"));
-    else { const dd = dondurulabilir(c, bk); if (dd.ok && sr.n >= 2) { const b = el("button", "pe-dondur", ""); b.type = "button"; b.innerHTML = ik("buz") + " Seriyi dondur <small>(" + d.dondur.kalan + " hak)</small>"; let onay = false; b.onclick = async () => { if (!onay) { onay = true; b.classList.add("emin"); b.innerHTML = ik("buz") + " Emin misin? Tekrar dokun"; setTimeout(() => { if (!b.isConnected) return; onay = false; b.classList.remove("emin"); b.innerHTML = ik("buz") + " Seriyi dondur <small>(" + d.dondur.kalan + " hak)</small>"; }, 3500); return; } try { await seriDondur(getChat(), bk); toast("Bugün donduruldu. Seri güvende!", true); panelCiz(); } catch (er) { toast(er.message || "Dondurulamadı."); } }; sat.append(b); } }
+    else { let hg = bk, dd = dondurulabilir(c, bk); if (!(dd.ok && sr.n >= 2)) { const dn = gunEkle(bk, -1), d2 = dondurulabilir(c, dn); if (d2.ok && seriHesapla({ ...c, pet: { ...(c.pet || {}), dondur: [...((c.pet && c.pet.dondur) || []), dn] } }).n >= 2) { hg = dn; dd = d2; } } if (dd.ok && (hg !== bk || sr.n >= 2)) { const b = el("button", "pe-dondur", ""); b.type = "button"; b.innerHTML = ik("buz") + (hg === bk ? " Seriyi dondur" : " Dünü dondur, seriyi kurtar") + " <small>(" + d.dondur.kalan + " hak)</small>"; let onay = false; b.onclick = async () => { if (!onay) { onay = true; b.classList.add("emin"); b.innerHTML = ik("buz") + " Emin misin? Tekrar dokun"; setTimeout(() => { if (!b.isConnected) return; onay = false; b.classList.remove("emin"); b.innerHTML = ik("buz") + (hg === bk ? " Seriyi dondur" : " Dünü dondur, seriyi kurtar") + " <small>(" + d.dondur.kalan + " hak)</small>"; }, 3500); return; } try { await seriDondur(getChat(), hg); toast(hg === bk ? "Bugün donduruldu. Seri güvende!" : "Dün donduruldu. Seri geri geldi!", true); panelCiz(); } catch (er) { toast(er.message || "Dondurulamadı."); } }; sat.append(b); } }
     k.append(sat); k.append(hedefCiz(c));
     // bugünkü bakım
     if (d.evre > 0) {
