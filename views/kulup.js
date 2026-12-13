@@ -1,6 +1,7 @@
 // Kulüpler: kurulum, üyelik onayı, toplantı/etkinlik kaydı, takvim, rapor. Tüm kullanıcı metni textContent ile basılır.
 import { db } from "../firebase.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { roket, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js";
 import { KULUP, gun, hafta, kalan } from "../kulup-veri.js";
 export const html = `<div class="kl" id="kl"></div>`;
 export const max = "720px";
@@ -10,7 +11,7 @@ const SABLON = { toplanti: ["Aylık kulüp toplantısı", "Yıllık plan toplant
 const tr = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
 
 export default async function mount(ctx) {
-  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=2"; document.head.append(l); }
+  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=3"; document.head.append(l); }
   const kok = ctx.$("kl"), me = ctx.me, yon = me.admin === true, ogr = me.role === "student" && !yon;
   let okul = me.okulId || (yon && sessionStorage.getItem("kl_okul"));
   const adSoyad = me.ad + " " + me.soyad;
@@ -25,11 +26,12 @@ export default async function mount(ctx) {
     kok.replaceChildren(h, ...L.map(d => btn(d.data().ad, async () => { okul = d.id; sessionStorage.setItem("kl_okul", okul); await yukle(); }, "kl-btn ikinci")));
   }
   const liste = async (kol, ...k) => (await getDocs(query(collection(db, kol), where("okulId", "==", okul), ...k, limit(300)))).docs.map(d => ({ id: d.id, ...d.data() }));
-  let ayar, kulupler, kayitlar, uyelik;
+  let ayar, kulupler, kayitlar, uyelik, skorlar = [];
   async function yukle() {
     kok.replaceChildren(el("div", "kl-bekle"));
     try {
       [ayar, kulupler, kayitlar] = await Promise.all([getDoc(doc(db, "kulupAyar", okul)).then(d => d.data() || {}), liste("kulupler"), liste("kulupKayit")]);
+      skorlar = await liste("kulupYaris", where("ay", "==", yarisHaftasi().slice(0, 7))).catch(() => []);
       uyelik = ogr ? (await getDoc(doc(db, "kulupUyelik", me.uid))).data() : null; ana();
     } catch (_) { kok.replaceChildren(el("p", "kl-bos", "Kulüpler yüklenemedi. Firebase kuralları yayınlandı mı?"), btn("Tekrar dene", yukle)); }
   }
@@ -42,6 +44,18 @@ export default async function mount(ctx) {
     return s;
   }
   const kart = (k, i) => { const b = renk(el("article", "kl-kart"), k.slug); b.style.animationDelay = i * 60 + "ms"; const ay = gun().slice(0, 7); b.append(amblem(k.slug), el("h3", "", k.ad), el("p", "", "Danışman: " + adlar(k))); if (!ogr && !kayitlar.some(x => x.kulup === k.id && x.tur === "toplanti" && x.tarih.startsWith(ay))) b.append(el("em", "kl-uyari", "Bu ay toplanmadı")); return b; };
+  function siralama() {
+    const s = el("section"); s.append(el("h2", "", "Bu ayın kulüp yarışı"));
+    const L = kulupler.map(k => { const S = skorlar.filter(x => x.kulup === k.id && x.puan > 0); return { k, n: new Set(S.map(x => x.uid)).size, o: S.length ? Math.round(S.reduce((a, x) => a + x.puan, 0) / S.length) : 0 }; }).filter(x => x.n).sort((a, b) => b.o - a.o);
+    if (!L.length) s.append(el("p", "kl-bos", "Bu ay henüz yarışan olmadı."));
+    L.slice(0, 5).forEach((x, i) => { const r = renk(el("div", "kl-sira"), x.k.slug), d = el("i"); d.style.width = Math.max(8, x.o / L[0].o * 100) + "%"; r.append(el("b", "", i + 1), el("span", "", `${x.k.ad} · ortalama ${x.o} · ${x.n} kişi`), d); s.append(r); });
+    return s;
+  }
+  async function kulupSil(k) {
+    if (!confirm(k.ad + " kulübü, defteri ve üyelikleriyle birlikte silinsin mi? Geri alınamaz.")) return;
+    for (const kol of ["kulupKayit", "kulupUyelik", "kulupYaris"]) for (const x of await liste(kol, where("kulup", "==", k.id))) await deleteDoc(doc(db, kol, x.id));
+    await deleteDoc(doc(db, "kulupler", k.id)); await yukle();
+  }
   function ana() {
     const izgara = el("div", "kl-izgara");
     if (ogr) {
@@ -58,7 +72,7 @@ export default async function mount(ctx) {
     const ozel = giris("text", "Listede yoksa kulüp adı yaz", 60);
     kur.append(cip, ozel, btn("Seçilenleri oluştur", async () => { if (ozel.value.trim()) secili.set("ozel" + Date.now().toString(36), ozel.value.trim()); if (!secili.size) return alert("Önce bir kulüp seç."); for (const [slug, ad] of secili) await setDoc(doc(db, "kulupler", okul + "_" + slug), { okulId: okul, slug, ad, danismanlar: yon ? [] : [me.uid], danismanAdlar: yon ? [] : [adSoyad] }); await yukle(); }),
       btn(ayar.tamam ? "Öğrenci seçimi açık. Kapat" : "Kulüpler tamam, öğrencilere sor", async () => { await setDoc(doc(db, "kulupAyar", okul), { tamam: !ayar.tamam, ts: serverTimestamp() }); await yukle(); }, "kl-btn ikinci"));
-    kok.replaceChildren(baslik("Kulüpler", `${kulupler.length} kulüp`), ...(yon && !me.okulId ? [btn("Okul değiştir", okulSec, "kl-geri")] : []), ...(benimkiler.length ? [takvimKutu(benimkiler.map(k => k.id))] : []), izgara, kur);
+    kok.replaceChildren(baslik("Kulüpler", `${kulupler.length} kulüp`), ...(yon && !me.okulId ? [btn("Okul değiştir", okulSec, "kl-geri")] : []), ...(benimkiler.length ? [takvimKutu(benimkiler.map(k => k.id))] : []), izgara, siralama(), kur);
   }
   // danışman ekleme / çıkarma
   async function ogretmenBolumu(k) {
@@ -105,7 +119,9 @@ export default async function mount(ctx) {
     const yonet = !ogr && (yon || danis(k).includes(me.uid)), tepe = renk(el("header", "kl-tepe renkli"), k.slug); tepe.append(amblem(k.slug), el("h1", "", k.ad), el("p", "", "Danışman: " + adlar(k)));
     const P = [tepe]; if (!ogr) P.unshift(btn("‹ Tüm kulüpler", ana, "kl-geri"));
     if (ogr && uyelik.durum !== "onayli") P.push(el("p", "kl-bildirim", "Seçimin danışman öğretmenin onayını bekliyor."));
-    P.push(takvimKutu([k.id]));
+    P.push(roket((KULUP.find(x => x[0] === k.slug) || [0, 0, "#2f6f55"])[2], puanla(kayitlar, skorlar, k.id)));
+    if (ogr && uyelik.durum === "onayli") { const oynadi = skorlar.some(x => x.uid === me.uid && x.hafta === yarisHaftasi()); const b = btn(oynadi ? "Bu haftaki yarışını tamamladın" : "Haftalık kulüp yarışına katıl (5 soru)", () => yarisOyna(db, kok, { uid: me.uid, okulId: okul, kulup: k.id }, async () => { await yukle(); }), "kl-btn kl-buyuk"); b.disabled = oynadi; if (oynadi) b.onclick = null; P.push(b); }
+    P.push(siralama(), takvimKutu([k.id]));
     const gecmis = kayitlar.filter(x => x.kulup === k.id).sort((a, b) => b.tarih.localeCompare(a.tarih));
     let uyeler = [];
     if (yonet) {
@@ -117,7 +133,7 @@ export default async function mount(ctx) {
     const d = el("section"); d.append(el("h2", "", "Defter")); if (!gecmis.length) d.append(el("p", "kl-bos", "Henüz kayıt yok."));
     gecmis.forEach(x => { const r = el("div", "kl-kayit"); r.append(el("small", "", `${tr(x.tarih)} · ${x.tur === "toplanti" ? "Toplantı" : "Etkinlik"}${x.saat ? " · " + x.saat + " saat hizmet" : ""}`), el("strong", "", x.baslik), el("p", "", x.not)); if (yonet) r.append(btn("Sil", async () => { if (confirm("Kayıt silinsin mi?")) { await deleteDoc(doc(db, "kulupKayit", x.id)); await yukle(); } }, "kl-kucuk sil")); d.append(r); });
     if (yonet) d.append(btn("Çalışma raporunu kopyala", async () => { await navigator.clipboard.writeText([`${k.ad} Kulübü Çalışma Raporu`, `Danışman: ${adlar(k)}`, `Üye sayısı: ${uyeler.filter(u => u.durum === "onayli").length}`, `Toplantı: ${gecmis.filter(x => x.tur === "toplanti").length}, Etkinlik: ${gecmis.filter(x => x.tur === "etkinlik").length}, Toplum hizmeti: ${gecmis.reduce((a, x) => a + (x.saat || 0), 0)} saat`, "", ...[...gecmis].reverse().map(x => `${tr(x.tarih)} - ${x.baslik}${x.not ? ": " + x.not : ""}`)].join("\n")); alert("Rapor kopyalandı."); }, "kl-btn ikinci"));
-    P.push(d); kok.replaceChildren(...P);
+    P.push(d); if (yon) P.push(btn("Kulübü kaldır", () => kulupSil(k), "kl-kucuk sil")); kok.replaceChildren(...P);
   }
   if (!okul) await okulSec(); else await yukle();
 }
