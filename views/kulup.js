@@ -1,7 +1,7 @@
 // Kulüpler: kurulum, üyelik onayı, toplantı/etkinlik kaydı, takvim, rapor. Tüm kullanıcı metni textContent ile basılır.
 import { db } from "../firebase.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { roket, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js";
+import { sahne, tanitim, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js";
 import { KULUP, gun, hafta, kalan } from "../kulup-veri.js";
 export const html = `<div class="kl" id="kl"></div>`;
 export const max = "720px";
@@ -11,12 +11,12 @@ const SABLON = { toplanti: ["Aylık kulüp toplantısı", "Yıllık plan toplant
 const tr = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
 
 export default async function mount(ctx) {
-  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=3"; document.head.append(l); }
+  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=4"; document.head.append(l); }
   const kok = ctx.$("kl"), me = ctx.me, yon = me.admin === true, ogr = me.role === "student" && !yon;
   let okul = me.okulId || (yon && sessionStorage.getItem("kl_okul"));
   const adSoyad = me.ad + " " + me.soyad;
   const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; };
-  const btn = (m, f, c = "kl-btn") => { const b = el("button", c, m); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await f(); } catch (_) { alert("İşlem yapılamadı. İnterneti ve yetkini kontrol et."); } b.disabled = false; }; return b; };
+  const btn = (m, f, c = "kl-btn") => { const b = el("button", c, m); b.type = "button"; b.onclick = async () => { b.disabled = true; try { await f(); } catch (e) { alert(e.code === "permission-denied" ? "Firebase izin vermedi. Güncel kulüp kurallarını yayınladığından emin ol." : "İşlem yapılamadı. İnternetini kontrol et."); } b.disabled = false; }; return b; };
   const amblem = slug => { const k = KULUP.find(x => x[0] === slug), a = el("span", "kl-amblem"); a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IK[k ? k[3] : "ampul"]}"/></svg>`; return a; };
   const renk = (e, slug) => { e.style.setProperty("--r", (KULUP.find(x => x[0] === slug) || [0, 0, "#2f6f55"])[2]); return e; };
   const giris = (tip, yer, max) => { const i = el(tip === "textarea" ? "textarea" : "input", "kl-giris"); if (tip !== "textarea") i.type = tip; i.placeholder = yer; i.setAttribute("aria-label", yer); if (max) i.maxLength = max; return i; };
@@ -74,17 +74,16 @@ export default async function mount(ctx) {
       btn(ayar.tamam ? "Öğrenci seçimi açık. Kapat" : "Kulüpler tamam, öğrencilere sor", async () => { await setDoc(doc(db, "kulupAyar", okul), { tamam: !ayar.tamam, ts: serverTimestamp() }); await yukle(); }, "kl-btn ikinci"));
     kok.replaceChildren(baslik("Kulüpler", `${kulupler.length} kulüp`), ...(yon && !me.okulId ? [btn("Okul değiştir", okulSec, "kl-geri")] : []), ...(benimkiler.length ? [takvimKutu(benimkiler.map(k => k.id))] : []), izgara, siralama(), kur);
   }
-  // danışman ekleme / çıkarma
+  // yalnız yönetici: danışman ekle/çıkar ve ad değiştir
   async function ogretmenBolumu(k) {
-    const s = el("section"), sec = el("select", "kl-giris"), ref = doc(db, "kulupler", k.id), L = await liste("users", where("role", "==", "teacher"));
-    const yaz = async (d, a) => { await updateDoc(ref, { danismanlar: d, danismanAdlar: a }); k.danismanlar = d; k.danismanAdlar = a; await detay(k); };
+    const s = el("section", "kl-panel"), sec = el("select", "kl-giris"), ref = doc(db, "kulupler", k.id), L = await liste("users", where("role", "==", "teacher")), d = danis(k), a = k.danismanAdlar || (k.danismanAd ? [k.danismanAd] : []);
+    const yaz = async v => { await updateDoc(ref, v); Object.assign(k, v); await detay(k, "yonetim"); };
     s.append(el("h2", "", "Danışman öğretmenler"));
-    const d = danis(k), a = k.danismanAdlar || (k.danismanAd ? [k.danismanAd] : []);
-    d.forEach((u, i) => { const r = el("div", "kl-uye"); r.append(el("span", "", a[i] || "Öğretmen")); if (yon) r.append(btn("Çıkar", () => yaz(d.filter((_, x) => x !== i), a.filter((_, x) => x !== i)), "kl-kucuk sil")); s.append(r); });
+    if (!d.length) s.append(el("p", "kl-bos", "Bu kulübe henüz öğretmen atanmadı."));
+    d.forEach((u, i) => { const r = el("div", "kl-uye"); r.append(el("span", "", a[i] || "Öğretmen"), btn("Çıkar", () => yaz({ danismanlar: d.filter((_, x) => x !== i), danismanAdlar: a.filter((_, x) => x !== i) }), "kl-kucuk sil")); s.append(r); });
     const bos = L.filter(u => u.onayli && !d.includes(u.id));
-    if (!bos.length) { s.append(el("p", "kl-bos", "Eklenebilecek onaylı öğretmen yok. Hocalar kaydolup onaylanınca burada görünür.")); return s; }
-    bos.forEach(u => { const o = el("option", "", u.ad + " " + u.soyad); o.value = u.id; sec.append(o); });
-    s.append(sec, btn("Danışman olarak ekle", () => yaz([...d, sec.value], [...a, sec.selectedOptions[0].textContent]), "kl-btn ikinci"));
+    if (bos.length) { bos.forEach(u => { const o = el("option", "", u.ad + " " + u.soyad); o.value = u.id; sec.append(o); }); s.append(sec, btn("Seçili öğretmeni ekle", () => yaz({ danismanlar: [...d, sec.value], danismanAdlar: [...a, sec.selectedOptions[0].textContent] }), "kl-btn ikinci")); }
+    const ad = giris("text", "Kulüp adı", 60); ad.value = k.ad; s.append(el("h2", "", "Kulüp adı"), ad, btn("Adı değiştir", async () => { if (ad.value.trim()) await yaz({ ad: ad.value.trim() }); }, "kl-btn ikinci"));
     return s;
   }
   // adım adım kayıt: kaydırmalı sihirbaz
@@ -115,25 +114,34 @@ export default async function mount(ctx) {
     const kapat = btn("×", () => p.remove(), "kl-kapat"); kapat.setAttribute("aria-label", "Kapat");
     cubuk.append(dolu); pencere.append(ray); alt.append(geri, ileri); kutu.append(kapat, cubuk, pencere, alt); p.append(kutu); kok.append(p); git(0);
   }
-  async function detay(k) {
-    const yonet = !ogr && (yon || danis(k).includes(me.uid)), tepe = renk(el("header", "kl-tepe renkli"), k.slug); tepe.append(amblem(k.slug), el("h1", "", k.ad), el("p", "", "Danışman: " + adlar(k)));
+  async function detay(k, sekme = "gorev") {
+    const yonet = !ogr && (yon || danis(k).includes(me.uid)), renkK = (KULUP.find(x => x[0] === k.slug) || [0, 0, "#2f6f55"])[2], tepe = renk(el("header", "kl-tepe renkli"), k.slug);
+    tepe.append(amblem(k.slug), el("h1", "", k.ad), el("p", "", "Danışman: " + adlar(k)));
     const P = [tepe]; if (!ogr) P.unshift(btn("‹ Tüm kulüpler", ana, "kl-geri"));
-    if (ogr && uyelik.durum !== "onayli") P.push(el("p", "kl-bildirim", "Seçimin danışman öğretmenin onayını bekliyor."));
-    P.push(roket((KULUP.find(x => x[0] === k.slug) || [0, 0, "#2f6f55"])[2], puanla(kayitlar, skorlar, k.id)));
-    if (ogr && uyelik.durum === "onayli") { const oynadi = skorlar.some(x => x.uid === me.uid && x.hafta === yarisHaftasi()); const b = btn(oynadi ? "Bu haftaki yarışını tamamladın" : "Haftalık kulüp yarışına katıl (5 soru)", () => yarisOyna(db, kok, { uid: me.uid, okulId: okul, kulup: k.id }, async () => { await yukle(); }), "kl-btn kl-buyuk"); b.disabled = oynadi; if (oynadi) b.onclick = null; P.push(b); }
-    P.push(siralama(), takvimKutu([k.id]));
+    if (ogr && uyelik.durum !== "onayli") P.push(el("p", "kl-bildirim", "Seçimin danışman öğretmenin onayını bekliyor. Onaylanınca görevler açılır."));
+    const S = await liste("kulupYaris", where("kulup", "==", k.id)).catch(() => []);
+    const sek = el("div", "kl-sekme"); [["gorev", "Uzay görevi"], ["defter", "Defter ve takvim"], ...(yonet ? [["yonetim", "Yönetim"]] : [])].forEach(([id, ad]) => sek.append(btn(ad, () => detay(k, id), id === sekme ? "secili" : ""))); P.push(sek);
     const gecmis = kayitlar.filter(x => x.kulup === k.id).sort((a, b) => b.tarih.localeCompare(a.tarih));
-    let uyeler = [];
-    if (yonet) {
-      uyeler = await liste("kulupUyelik", where("kulup", "==", k.id));
-      const s = el("section"); s.append(el("h2", "", `Üyeler (${uyeler.filter(u => u.durum === "onayli").length})`));
-      uyeler.sort((a, b) => a.durum.localeCompare(b.durum)).forEach(u => { const r = el("div", "kl-uye"), ref = doc(db, "kulupUyelik", u.id); r.append(el("span", "", `${u.ad} · ${u.sinif}`)); if (u.durum !== "onayli") r.append(btn("Onayla", async () => { await updateDoc(ref, { durum: "onayli" }); await detay(k); }, "kl-kucuk")); r.append(btn("Çıkar", async () => { if (confirm(u.ad + " kulüpten çıkarılsın mı?")) { await deleteDoc(ref); await detay(k); } }, "kl-kucuk sil")); s.append(r); });
-      P.push(btn("+ Toplantı ya da etkinlik ekle", () => sihirbaz(k), "kl-btn kl-buyuk"), await ogretmenBolumu(k), s);
+    const uyeler = yonet ? await liste("kulupUyelik", where("kulup", "==", k.id)) : [];
+    if (sekme === "gorev") {
+      P.push(sahne(renkK, puanla(kayitlar, S, k.id)));
+      if (ogr && uyelik.durum === "onayli") { const oynadi = S.some(x => x.uid === me.uid && x.hafta === yarisHaftasi()); const b = btn(oynadi ? "Bu haftaki görevini tamamladın. Pazartesi yenisi gelecek." : "Haftalık görevi başlat (10 soru)", () => yarisOyna(db, kok, { uid: me.uid, okulId: okul, kulup: k.id, slug: k.slug }, yukle), "kl-btn kl-buyuk"); b.disabled = oynadi; if (oynadi) b.onclick = null; P.push(b); }
+      if (!ogr) P.push(el("p", "kl-bildirim", "Haftalık 10 soruyu onaylı üye öğrenciler kendi ekranından çözer. Sonuç burada rokete yakıt olur."));
+      P.push(siralama());
+    } else if (sekme === "defter") {
+      const d = el("section"); d.append(el("h2", "", "Toplantı ve etkinlik defteri")); if (!gecmis.length) d.append(el("p", "kl-bos", "Henüz kayıt yok."));
+      gecmis.forEach(x => { const r = el("div", "kl-kayit"); r.append(el("small", "", `${tr(x.tarih)} · ${x.tur === "toplanti" ? "Toplantı" : "Etkinlik"}${x.saat ? " · " + x.saat + " saat hizmet" : ""}`), el("strong", "", x.baslik), el("p", "", x.not)); if (yonet) r.append(btn("Sil", async () => { if (confirm("Kayıt silinsin mi?")) { await deleteDoc(doc(db, "kulupKayit", x.id)); await yukle(); } }, "kl-kucuk sil")); d.append(r); });
+      if (yonet) d.prepend(btn("+ Toplantı ya da etkinlik ekle", () => sihirbaz(k), "kl-btn kl-buyuk"));
+      if (yonet) d.append(btn("Çalışma raporunu kopyala", async () => { await navigator.clipboard.writeText([`${k.ad} Kulübü Çalışma Raporu`, `Danışman: ${adlar(k)}`, `Üye sayısı: ${uyeler.filter(u => u.durum === "onayli").length}`, `Toplum hizmeti: ${gecmis.reduce((a, x) => a + (x.saat || 0), 0)} saat`, "", ...[...gecmis].reverse().map(x => `${tr(x.tarih)} - ${x.baslik}${x.not ? ": " + x.not : ""}`)].join("\n")); alert("Rapor kopyalandı."); }, "kl-btn ikinci"));
+      P.push(d, takvimKutu([k.id]));
+    } else {
+      const s = el("section", "kl-panel"); s.append(el("h2", "", `Üyeler (${uyeler.filter(u => u.durum === "onayli").length})`)); if (!uyeler.length) s.append(el("p", "kl-bos", "Henüz bu kulübü seçen öğrenci yok."));
+      uyeler.sort((a, b) => a.durum.localeCompare(b.durum)).forEach(u => { const r = el("div", "kl-uye"), ref = doc(db, "kulupUyelik", u.id); r.append(el("span", "", `${u.ad} · ${u.sinif}`)); if (u.durum !== "onayli") r.append(btn("Onayla", async () => { await updateDoc(ref, { durum: "onayli" }); await detay(k, "yonetim"); }, "kl-kucuk")); r.append(btn("Çıkar", async () => { if (confirm(u.ad + " kulüpten çıkarılsın mı?")) { await deleteDoc(ref); await detay(k, "yonetim"); } }, "kl-kucuk sil")); s.append(r); });
+      P.push(s);
+      if (yon) P.push(await ogretmenBolumu(k), btn("Kulübü tamamen kaldır", () => kulupSil(k), "kl-kucuk sil"));
+      else P.push(el("p", "kl-bos", "Danışman ekleme ve kulüp adını değiştirme işlemlerini okul yöneticisi yapar."));
     }
-    const d = el("section"); d.append(el("h2", "", "Defter")); if (!gecmis.length) d.append(el("p", "kl-bos", "Henüz kayıt yok."));
-    gecmis.forEach(x => { const r = el("div", "kl-kayit"); r.append(el("small", "", `${tr(x.tarih)} · ${x.tur === "toplanti" ? "Toplantı" : "Etkinlik"}${x.saat ? " · " + x.saat + " saat hizmet" : ""}`), el("strong", "", x.baslik), el("p", "", x.not)); if (yonet) r.append(btn("Sil", async () => { if (confirm("Kayıt silinsin mi?")) { await deleteDoc(doc(db, "kulupKayit", x.id)); await yukle(); } }, "kl-kucuk sil")); d.append(r); });
-    if (yonet) d.append(btn("Çalışma raporunu kopyala", async () => { await navigator.clipboard.writeText([`${k.ad} Kulübü Çalışma Raporu`, `Danışman: ${adlar(k)}`, `Üye sayısı: ${uyeler.filter(u => u.durum === "onayli").length}`, `Toplantı: ${gecmis.filter(x => x.tur === "toplanti").length}, Etkinlik: ${gecmis.filter(x => x.tur === "etkinlik").length}, Toplum hizmeti: ${gecmis.reduce((a, x) => a + (x.saat || 0), 0)} saat`, "", ...[...gecmis].reverse().map(x => `${tr(x.tarih)} - ${x.baslik}${x.not ? ": " + x.not : ""}`)].join("\n")); alert("Rapor kopyalandı."); }, "kl-btn ikinci"));
-    P.push(d); if (yon) P.push(btn("Kulübü kaldır", () => kulupSil(k), "kl-kucuk sil")); kok.replaceChildren(...P);
+    kok.replaceChildren(...P); if (sekme === "gorev") tanitim(kok);
   }
   if (!okul) await okulSec(); else await yukle();
 }
