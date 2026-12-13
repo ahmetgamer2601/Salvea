@@ -1,3 +1,4 @@
+import "./kulup-admin.js";
 // Yönetici paneli eklentileri: Sınıflar (sınıf öğretmeni / rehber atama), Duyuru, Güvenlik (toplu onay, hesap askıya alma)
 import { db } from "./firebase.js";
 import { guard } from "./guard.js";
