@@ -17,6 +17,7 @@ const ROTA = {
   program: { key: "program", baslik: "Program", mod: () => import("./views/program.js") },
   kultur: { key: "kultur", baslik: "Bilgi kartları", mod: () => import("./views/kultur.js") },
   soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
+  kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
   bahce: { key: "bahce", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
@@ -94,6 +95,7 @@ async function render() {
   window.__route = rota; setActive(r.key); window.scrollTo(0, 0);
   try { await mod.default(baglam(root, query, t)); }
   catch (e) { console.error(e); if (t === tok) S.show("Sayfa tam yüklenemedi: " + (e.code || e.message)); }
+  if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
   if (t === tok) bar.hidden = true;
   uyariDene();
   $g("splash")?.remove();
