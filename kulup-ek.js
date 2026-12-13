@@ -3,7 +3,7 @@ import { doc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com
 import { SORU_BANKASI } from "./soru-bankasi.js";
 import { gun } from "./kulup-veri.js";
 // Hikâye: Kayıp Sinyal. [gereken yakıt, yer, gezegen renkleri, bölüm metni]
-export const DURAK = [[0, "Dünya", "#7fe0a0", "#1b6fb8", "Bir gece kulübün eski radyosundan cılız bir ses duyuldu: “Orada biri var mı?” Kimse cevap vermemiş. Siz vermeye karar verdiniz."],
+export const DURAK = [[0, "Dünya", "#7fe0a0", "#1b6fb8", "Bir marketin eski radyosundan cılız bir ses duyuldu: “Orada biri var mı?” Kimse cevap vermemiş. Siz vermeye karar verdiniz."],
 [80, "Ay", "#f4f1e4", "#8d8a84", "Ay’daki paslı fenerde bir not buldunuz. Sinyalin sahibinin adı Nova. Uzun zamandır tek başına."],
 [180, "Mars", "#ffb08a", "#a8361f", "Kızıl fırtına anteni devirmek üzere. Herkes bir ucundan tutunca anten ayakta kaldı ve ses netleşti."],
 [290, "Asteroit Kuşağı", "#d9c3a5", "#5e4a3a", "Her mürettebat üyesi kayaların arasında farklı bir geçit görüyor. Yol, ancak herkes dinlenince bulundu."],
