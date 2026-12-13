@@ -30,3 +30,8 @@ html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .kl-alt{display:grid;grid-template-columns:1fr 2fr;gap:10px}
 .kl-tamam{display:grid;justify-items:center;gap:12px;padding:40px 0}.kl-tamam svg{width:96px;fill:none;stroke:#2f8f63;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.kl-tamam circle,.kl-tamam path{stroke-dasharray:150;stroke-dashoffset:150;animation:kl-ciz .7s forwards}.kl-tamam path{animation-delay:.35s}@keyframes kl-ciz{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.kl-ray{transition:none}.kl-tamam circle,.kl-tamam path{stroke-dashoffset:0}}
+.kl-roket svg{width:100%;display:block;border-radius:24px;cursor:pointer;box-shadow:0 10px 24px #0004}.kl-gemi{animation:kl-suz 2.4s ease-in-out infinite}@keyframes kl-suz{50%{transform:translateY(-7px)}}
+.kl-alev{transform-origin:180px 156px;animation:kl-alev .18s ease-in-out infinite alternate}@keyframes kl-alev{to{transform:scaleY(1.35)}}.kl-yildiz circle{animation:kl-nabiz 1.2s infinite alternate}
+.kl-sira{display:grid;grid-template-columns:28px 1fr;gap:4px 8px;align-items:center;background:var(--z);border-radius:14px;padding:10px 12px}.kl-sira b{grid-row:span 2;font:800 1.3rem Fraunces,Georgia,serif}.kl-sira i{height:8px;border-radius:9px;background:var(--r)}
+.kl-siklar{display:grid;gap:8px}.kl-secenek.dogru{background:#2f8f63;border-color:#2f8f63;color:#fff}.kl-secenek.yanlis{background:#b5483d;border-color:#b5483d;color:#fff}
+.kl-sure i{animation:kl-sure 20s linear forwards}@keyframes kl-sure{to{transform:scaleX(0)}}
