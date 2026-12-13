@@ -2,6 +2,7 @@
 import { db } from "../firebase.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { sahne, tanitim, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js";
+import { oyunPaneli } from "../kulup-oyun.js";
 import { KULUP, gun, haftalar, kalan } from "../kulup-veri.js";
 export const html = `<div class="kl" id="kl"></div>`;
 export const max = "720px";
@@ -11,7 +12,7 @@ const SABLON = { toplanti: ["Aylık kulüp toplantısı", "Yıllık plan toplant
 const tr = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
 
 export default async function mount(ctx) {
-  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=5"; document.head.append(l); }
+  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=6"; document.head.append(l); }
   const kok = ctx.$("kl"), me = ctx.me, yon = me.admin === true, ogr = me.role === "student" && !yon;
   let okul = me.okulId || (yon && sessionStorage.getItem("kl_okul"));
   const adSoyad = me.ad + " " + me.soyad;
@@ -124,7 +125,7 @@ export default async function mount(ctx) {
     const gecmis = kayitlar.filter(x => x.kulup === k.id).sort((a, b) => b.tarih.localeCompare(a.tarih));
     const uyeler = yonet ? await liste("kulupUyelik", where("kulup", "==", k.id)) : [];
     if (sekme === "gorev") {
-      P.push(sahne(renkK, puanla(kayitlar, S, k.id)));
+      const yakit = puanla(kayitlar, S, k.id); P.push(sahne(renkK, yakit), oyunPaneli(kok, { uid: me.uid, kulup: k.id, puan: yakit }));
       if (ogr && uyelik.durum === "onayli") { const oynadi = S.some(x => x.uid === me.uid && x.hafta === yarisHaftasi()); const b = btn(oynadi ? "Bu haftaki görevini tamamladın. Pazartesi yenisi gelecek." : "Haftalık görevi başlat (10 soru)", () => yarisOyna(db, kok, { uid: me.uid, okulId: okul, kulup: k.id, slug: k.slug }, yukle), "kl-btn kl-buyuk"); b.disabled = oynadi; if (oynadi) b.onclick = null; P.push(b); }
       if (!ogr) P.push(el("p", "kl-bildirim", "Haftalık 10 soruyu onaylı üye öğrenciler kendi ekranından çözer. Sonuç burada rokete yakıt olur."));
       P.push(siralama());
