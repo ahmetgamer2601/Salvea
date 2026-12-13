@@ -34,7 +34,7 @@ const SORU = [
 const SOZ = ["Harika gidiyorsun!", "Her karo bir adım", "Bahçen büyüyor", "Sabır çiçek açtırır", "Çok iyi düşündün", "Vazgeçmek yok", "Birlikte daha güzel", "Sen yaparsın"];
 const URUN = [["z", "bahce", "Toprak Bahçe", 0, "a"], ["z", "gunbatimi", "Gün Batımı", 600, "a"], ["z", "deniz", "Deniz Kıyısı", 1200, "a"], ["z", "gece", "Yıldızlı Gece", 25, "e"], ["z", "kiraz", "Kiraz Bahçesi", 40, "e"],
 ["s", "klasik", "Klasik Karo", 0, "a"], ["s", "seker", "Şeker", 800, "a"], ["s", "ahsap", "Ahşap", 1500, "a"], ["s", "kristal", "Kristal", 35, "e"], ["s", "altin", "Altın", 60, "e"]];
-const IKON = {"ayar": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M10 2h4l.5 3 2 1 2.8-1.6 2 3.5L19 10v3l2.3 2.1-2 3.5-2.8-1.2-2 1.2L14 22h-4l-.5-3.4-2-1.2-2.8 1.2-2-3.5L5 13v-3L2.7 7.900l2-3.500L7.500 6l2-1zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z\"/></svg>", "dukkan": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M4 3h16l2 6a3 3 0 01-5 2 3 3 0 01-5 0 3 3 0 01-5 0 3 3 0 01-5-2zM5 13h14v8h-5v-5h-4v5H5z\"/></svg>", "altin": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"10\" fill=\"#f0b43c\" stroke=\"#a96f0a\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"6\" fill=\"#ffd874\"/><path d=\"M12 8c3 2 3 6 0 8-3-2-3-6 0-8z\" fill=\"#c98a12\"/></svg>", "elmas": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 4h12l4 6-10 11L2 10z\" fill=\"#3fb6e8\" stroke=\"#146a98\" stroke-width=\"1.6\"/><path d=\"M6 4l3 6h6l3-6M2 10h20M9 10l3 11 3-11\" stroke=\"#d9f6ff\" stroke-width=\"1.2\" fill=\"none\"/></svg>"};
+const IKON = {"ayar": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M10 2h4l.5 3 2 1 2.8-1.6 2 3.5L19 10v3l2.3 2.1-2 3.5-2.8-1.2-2 1.2L14 22h-4l-.5-3.4-2-1.2-2.8 1.2-2-3.5L5 13v-3L2.7 7.900l2-3.500L7.500 6l2-1zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z\"/></svg>", "dukkan": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M4 3h16l2 6a3 3 0 01-5 2 3 3 0 01-5 0 3 3 0 01-5 0 3 3 0 01-5-2zM5 13h14v8h-5v-5h-4v5H5z\"/></svg>", "altin": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><circle cx=\"16\" cy=\"17\" r=\"14\" fill=\"#8f5a06\"/><circle cx=\"16\" cy=\"15\" r=\"14\" fill=\"#f6b626\"/><circle cx=\"16\" cy=\"15\" r=\"10.5\" fill=\"#d98f0c\"/><circle cx=\"16\" cy=\"16\" r=\"9.5\" fill=\"#ffd257\"/><path d=\"M16 8.5c5 4 5 10 0 14-5-4-5-10 0-14z\" fill=\"#e79a12\"/><path d=\"M16 11v12\" stroke=\"#ffe9a3\" stroke-width=\"1.4\"/><path d=\"M5.500 12a11 11 0 017-7.500\" stroke=\"#fff6cf\" stroke-width=\"2.400\" fill=\"none\" stroke-linecap=\"round\"/></svg>", "elmas": "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\"><path d=\"M8 4h16l7 9-15 17L1 13z\" fill=\"#0e5f9c\"/><path d=\"M8 4h16l6 8.500H2z\" fill=\"#7fe0ff\"/><path d=\"M2 12.500h9L16 28z\" fill=\"#2aa7e6\"/><path d=\"M11 12.500h10L16 28z\" fill=\"#55c6f5\"/><path d=\"M21 12.500h9L16 28z\" fill=\"#1681c4\"/><path d=\"M8 4l3 8.500L16 4l5 8.500L24 4\" fill=\"#c4f2ff\"/><path d=\"M5 11l4-5\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>"};
 const ikon = a => { const s = document.createElement("span"); s.className = "bh-ik"; s.innerHTML = IKON[a]; return s; };   // yalnız sabit SVG
 const acik = a => { try { return localStorage.getItem("bahce_" + a) !== "0"; } catch (_) { return true; } };
 const titre = ms => { if (acik("titresim")) navigator.vibrate?.(ms); };
@@ -44,7 +44,7 @@ const az = () => matchMedia("(prefers-reduced-motion: reduce)").matches || local
 const rnd = n => Math.floor(Math.random() * n);
 
 export default async function mount(ctx) {
-  if (!document.getElementById("bh-css")) { const l = document.createElement("link"); l.id = "bh-css"; l.rel = "stylesheet"; l.href = "bahce.css?v=8"; document.head.append(l); }
+  if (!document.getElementById("bh-css")) { const l = document.createElement("link"); l.id = "bh-css"; l.rel = "stylesheet"; l.href = "bahce.css?v=9"; document.head.append(l); }
   const kok = ctx.$("bh"), uid = ctx.me.uid, oku = k => { try { return +localStorage.getItem(k) || 0; } catch (_) { return 0; } }, yaz = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   let S, hayalet = null, ac = null;
   const sessiz = () => !acik("ses");
@@ -84,17 +84,43 @@ export default async function mount(ctx) {
     if (S) { const k2 = kayitli() ? S.kisi : 1, yeni = dugme("Yeni oyun başlat", () => { if (yeni.textContent !== "Emin misin? Bu tahta silinir") { yeni.textContent = "Emin misin? Bu tahta silinir"; return; } p.remove(); basla(k2); }, "bh-btn ikinci"); k.append(yeni); }
     k.append(dugme("Kapat", kapat)); p.append(k); kok.append(p);
   }
+  // vitrin çizimi: yalnız sabit SVG
+  function vitrinSvg() {
+    const cicek = (x, y, r, renk) => `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<ellipse cy="${-r}" rx="${r * .65}" ry="${r}" fill="${renk}" transform="rotate(${a})"/>`).join("")}<circle r="${r * .6}" fill="#ffd257"/></g>`;
+    const saksi = x => `<g transform="translate(${x} 112)"><path d="M-14-6q-16-18-2-30q10 12 2 30M10-6q22-10 16-30q-18 4-16 30" fill="#5fae7d"/>${cicek(-9, -30, 7, "#ff8fb3")}${cicek(11, -22, 6, "#fff3f7")}${cicek(0, -10, 6, "#c3a6ff")}<path d="M-19 0h38l-6 30h-26z" fill="#c8754a"/><rect x="-22" y="-4" width="44" height="9" rx="3" fill="#e08e5f"/></g>`;
+    let tente = ""; for (let i = 0; i < 9; i++) { const x = i * 40, r = i % 2 ? "#fff1e6" : "#e8628f"; tente += `<path d="M${x} 0h40v34a20 16 0 01-40 0z" fill="${r}"/><path d="M${x + 33} 0h7v34q0 5-3 9q-4-4-4-9z" fill="#0001"/>`; }
+    return `<svg viewBox="0 0 360 150" aria-hidden="true"><rect y="30" width="360" height="12" fill="#0003"/>${tente}<path d="M128 46v18M232 46v18" stroke="#d9b98a" stroke-width="3"/><rect x="88" y="62" width="184" height="62" rx="14" fill="#6b3f22"/><rect x="88" y="58" width="184" height="62" rx="14" fill="#b5774a"/><rect x="95" y="65" width="170" height="48" rx="9" fill="#fff6e8"/><text x="180" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="21" font-weight="700" fill="#1f4d3b">Çiçek Dükkânı</text><text x="180" y="104" text-anchor="middle" font-family="Georgia,serif" font-size="10" font-style="italic" fill="#a2486b">bahçene güzel şeyler</text>${saksi(42)}${saksi(318)}</svg>`;
+  }
+  const ZEMIN = { bahce: "#f3ecdf", gunbatimi: "#ffe6cf", deniz: "#e2f6f8", gece: "#3b4178", kiraz: "#fff0f5" };
+  function onizle(t, id) {
+    const v = el("div", "bh-sahne");
+    if (t === "z") { const m = el("div", "bh-mini bh-onizle z-" + id); for (let i = 0; i < 16; i++) { const tas = { 5: "cicek", 9: "yaprak", 10: "yaprak", 14: "gunes" }[i], h = el("i", tas ? `dolu ${tas} s-klasik` : ""); if (!tas) h.style.background = ZEMIN[id]; m.append(h); } v.append(m); }
+    else { const m = el("div", "bh-kume"); ["cicek", "yaprak", "", "mantar", "gunes", "cicek"].forEach(x => m.append(el("i", x ? `dolu ${x} s-${id}` : ""))); v.append(m); }
+    return v;
+  }
   function magaza() {
-    const p = el("div", "bh-perde"), k = el("div", "bh-kart bh-dukkan"), c = el("div", "bh-cuzdan"), sek = el("div", "bh-sekme"), liste = el("div", "bh-urunler"); let onay = "", tip = "z";
-    const ciz3 = () => { const s = kasa(); sek.replaceChildren(...[["z", "Arka planlar"], ["s", "Karolar"]].map(([t, ad]) => dugme(ad, () => { tip = t; onay = ""; ciz3(); }, t === tip ? "secili" : "")));
-      liste.replaceChildren(...URUN.filter(u => u[0] === tip).map(([t, id, ad, fiyat, para]) => {
-        const var_ = !fiyat || s.sahip.includes(t + id), secili = s[t] === id, u = el("div", "bh-urun" + (secili ? " secili" : "")), vitrin = el("div", "bh-vitrin");
-        if (t === "z") vitrin.append(el("i", "bh-onizle z-" + id)); else vitrin.append(...["cicek", "yaprak", "mantar"].map(x => el("i", `bh-onizle dolu ${x} s-${id}`)));
-        const b = dugme("", () => { const y = kasa(); if (!var_) { const eksik = fiyat - y[para]; if (eksik > 0) { b.textContent = eksik + " eksik"; return; } if (onay !== t + id) { onay = t + id; return ciz3(); } y[para] -= fiyat; y.sahip.push(t + id); ses("seviye"); konfeti(); }
-          y[t] = id; onay = ""; kasaYaz(y); giydir(); cuzdanCiz(); ciz3(); rozetBak(); }, "bh-fiyat" + (var_ ? " sahip" : ""));
-        if (secili) b.textContent = "Kullanılıyor"; else if (var_) b.textContent = "Kullan"; else if (onay === t + id) b.textContent = "Satın al?"; else b.append(ikon(para === "a" ? "altin" : "elmas"), el("span", "", fiyat));
-        b.disabled = secili; u.append(vitrin, el("span", "", ad), b); return u; })); };
-    k.append(el("div", "bh-tente"), el("h2", "", "Çiçek Dükkânı"), c, sek, liste, el("p", "bh-not", "Altın: sıra doldur. Elmas: bilgi sorusu, her 3 seviye ve günün ilk rekoru."), dugme("Dükkândan çık", () => { p.remove(); if (S) S.son = Date.now(); })); p.append(k); kok.append(p); cuzdanCiz(); ciz3();
+    const p = el("div", "bh-market"), ic = el("div", "bh-ic"), c = el("div", "bh-cuzdan"), vit = el("div", "bh-vit"), sek = el("div", "bh-sekme"), liste = el("div", "bh-raflar"), ust = el("div", "bh-mbar"); let tip = "z";
+    const kapat = () => { p.remove(); if (S) { S.son = Date.now(); } };
+    const geri = dugme("‹", kapat, "bh-geri"); geri.setAttribute("aria-label", "Dükkândan çık"); ust.append(geri, c); vit.innerHTML = vitrinSvg();
+    const derece = (f, para) => !f ? ["Hediye", "d0"] : para === "e" ? (f >= 40 ? ["Efsane", "d3"] : ["Epik", "d2"]) : (f >= 1200 ? ["Nadir", "d1"] : ["Güzel", "d0"]);
+    const kullan = (t, id) => { const y = kasa(); y[t] = id; kasaYaz(y); giydir(); cuzdanCiz(); ciz3(); };
+    function sor2([t, id, ad, fiyat, para]) {
+      const perde = el("div", "bh-alttan"), kart = el("div", "bh-sayfa"), eksik = fiyat - kasa()[para], satir = el("p", "bh-tutar"); satir.append(ikon(para === "a" ? "altin" : "elmas"), el("b", "", fiyat));
+      const al = dugme(eksik > 0 ? `${eksik} ${para === "a" ? "altın" : "elmas"} daha lazım` : "Satın al", () => { const y = kasa(); if (y[para] < fiyat || y.sahip.includes(t + id)) return; y[para] -= fiyat; y.sahip.push(t + id); y[t] = id; kasaYaz(y); giydir(); cuzdanCiz(); ses("seviye"); konfeti(); perde.remove(); ciz3(); rozetBak(); }, "bh-al"); al.disabled = eksik > 0;
+      kart.append(onizle(t, id), el("h3", "", ad), satir, al, dugme("Vazgeç", () => perde.remove(), "bh-vazgec")); perde.append(kart); perde.onclick = e => { if (e.target === perde) perde.remove(); }; p.append(perde);
+    }
+    function ciz3() {
+      const s = kasa(); sek.replaceChildren(...[["z", "Bahçeler"], ["s", "Karolar"]].map(([t, ad]) => dugme(ad, () => { tip = t; ciz3(); }, t === tip ? "secili" : "")));
+      liste.replaceChildren(...URUN.filter(u => u[0] === tip).map(u => {
+        const [t, id, ad, fiyat, para] = u, var_ = !fiyat || s.sahip.includes(t + id), secili = s[t] === id, [dad, dsinif] = derece(fiyat, para), k = el("div", `bh-mal ${dsinif}${secili ? " secili" : ""}`);
+        const b = dugme("", () => var_ ? kullan(t, id) : sor2(u), "bh-etiket" + (var_ ? " sahip" : "")); b.disabled = secili;
+        if (secili) b.textContent = "✓ Kullanımda"; else if (var_) b.textContent = "Kullan"; else b.append(ikon(para === "a" ? "altin" : "elmas"), el("span", "", fiyat));
+        k.append(el("span", "bh-derece", dad), onizle(t, id), el("h3", "", ad), b);
+        if (!var_) { const c2 = el("div", "bh-birikim"), d = el("i"); d.style.transform = `scaleX(${Math.min(1, s[para] / fiyat)})`; c2.append(d); k.append(c2); }
+        return k; }));
+    }
+    const bilgi = el("div", "bh-kazanc"); [["altin", "Sıra doldurdukça altın"], ["elmas", "Bilgi sorusu, 3 seviyede bir ve günün ilk rekoru"]].forEach(([a, m]) => { const d = el("p"); d.append(ikon(a), el("span", "", m)); bilgi.append(d); });
+    ic.append(ust, vit, sek, liste, bilgi); p.append(ic); kok.append(p); cuzdanCiz(); ciz3();
   }
   const kasaYaz = k => { k.d = Date.now(); yaz(KASA, JSON.stringify(k)); };
   // ---- hesap eşitleme (bahceKasa/{uid}): okuma başarısız olursa buluta hiç yazılmaz, veri ezilmez
