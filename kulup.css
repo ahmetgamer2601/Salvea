@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap");
 .kl{--z:#fffaf0;--y:#1f3d31;--c:#e6d9bf;max-width:860px;margin:auto;color:var(--y);display:grid;gap:18px;padding-bottom:30px}
 html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .kl h1,.kl h2,.kl h3{font-family:Fraunces,Georgia,serif;margin:0}.kl p{margin:4px 0}.kl section{display:grid;gap:10px}
@@ -44,21 +44,97 @@ html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .kl-sure i{animation-duration:30s}
 .kl-video{position:relative;display:block;max-width:320px;border-radius:14px;overflow:hidden}.kl-video img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}.kl-video span{position:absolute;inset:0;margin:auto;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#c0392be6;color:#fff;font-size:20px}
 .kl-bas{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2f6f55;color:#fff}.kl-onay{display:flex;gap:10px;align-items:center;font-weight:700}.kl-onay input{width:20px;height:20px}
-.ko-panel{display:grid;gap:8px;padding:16px;border-radius:24px;background:linear-gradient(#17204a,#0a0e26);color:#eef0ff}.ko-panel p{opacity:.8}
-.ko-bolum{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;text-align:left;border:1px solid #ffffff26;border-radius:16px;padding:12px;background:#ffffff14;color:inherit;font:700 .95rem system-ui;cursor:pointer}.ko-bolum:disabled{opacity:.45}.ko-bolum b{display:grid;place-items:center;height:36px;border-radius:50%;background:#6c3df4}.ko-bolum.bitti b{background:#2f8f63}
-.ko{position:fixed;inset:0;z-index:996;display:flex;flex-direction:column;background:#05071a;color:#eef0ff;font-family:system-ui}
-.ko-uzay{--x:0;--y:0;position:relative;flex:1;min-height:34%;overflow:hidden;background:radial-gradient(ellipse at 30% 60%,#3b1f7a66,transparent 60%),#05071a;touch-action:none}
-.ko-yildiz{position:absolute;inset:-60px;background:radial-gradient(1px 1px at 20px 30px,#fff,#0000),radial-gradient(1.5px 1.5px at 90px 80px,#cdf,#0000),radial-gradient(1px 1px at 150px 20px,#fff,#0000);background-size:170px 130px;translate:calc(var(--x)*-18px) calc(var(--y)*-18px);animation:ko-ak 9s linear infinite}.ko-yildiz.iki{background-size:260px 210px;translate:calc(var(--x)*-40px) calc(var(--y)*-40px);animation-duration:5s}@keyframes ko-ak{to{background-position:0 420px,0 420px,0 420px}}
-.ko-gezegen{position:absolute;right:8%;top:14%;width:min(46vw,230px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--a),var(--b) 68%,#000);box-shadow:0 0 50px var(--b);translate:calc(var(--x)*-70px) calc(var(--y)*-50px);animation:ko-yakin 14s ease-out both}@keyframes ko-yakin{from{scale:.35}}
-.ko-nova{position:absolute;left:50%;bottom:4%;width:130px;margin-left:-65px;opacity:0;transition:opacity .4s;filter:drop-shadow(0 0 14px #7ff);animation:kl-suz 2.4s ease-in-out infinite}.ko-nova.var{opacity:1}.ko-goz{animation:ko-kirp 3.5s infinite;transform-origin:50px 49px}@keyframes ko-kirp{96%{transform:scaleY(.1)}}
-.ko-cam{position:absolute;inset:0;pointer-events:none;border:14px solid #2a2f55;border-bottom-width:22px;border-radius:38px 38px 0 0;box-shadow:inset 0 0 50px #000a,inset 0 0 0 2px #6d78c955}
-.ko-uzay.sars{animation:ko-sars .45s}@keyframes ko-sars{25%{transform:translate(-9px,5px)}50%{transform:translate(8px,-6px)}75%{transform:translate(-4px,3px)}}
-.ko-kapat{position:absolute;right:22px;top:22px;width:38px;height:38px;border:0;border-radius:50%;background:#0008;color:#fff;font-size:22px}.ko-baslik{position:absolute;left:28px;top:30px;text-shadow:0 2px 8px #000}
-.ko-konsol{max-height:62%;min-height:230px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));background:repeating-linear-gradient(90deg,#ffffff05 0 2px,#0000 2px 8px),linear-gradient(#232850,#10132c);border-top:3px solid #6d78c9}
-.ko-kim{align-self:flex-start;padding:3px 12px;border-radius:99px;font-weight:800;background:#6d78c9}.ko-kim.K{background:#d98a2b}.ko-kim.N{background:#1f9aa8}.ko-soz{margin:0;font-size:1.08rem;line-height:1.55;min-height:3.2em}
-.ko-btn,.ko-sec{border:0;border-radius:14px;padding:13px;font:800 1rem system-ui;cursor:pointer;background:#ffd257;color:#3d2a00;box-shadow:0 4px 0 #a97d12}.ko-btn.ince{background:#ffffff1f;color:#fff;box-shadow:none;padding:8px}.ko-secim{display:grid;gap:10px}.ko-sec{background:#2d3570;color:#fff;box-shadow:0 4px 0 #171c44;text-align:left}
-.ko-kablo{display:flex;justify-content:space-between;padding:0 12px}.ko-kablo>div{display:grid;gap:8px}.ko-uc{width:64px;height:44px;border:2px solid #ffffff33;border-radius:12px;background:#0006;font-size:24px}.ko-uc.sec{border-color:#fff}.ko-uc.tamam{background:currentColor}
-.ko-isik{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ko-dugme{height:66px;border:0;border-radius:18px;background:var(--r);opacity:.35}.ko-dugme.yan{opacity:1;box-shadow:0 0 26px var(--r)}
-.ko-dalga{display:flex;gap:4px;height:90px;align-items:center}.ko-dalga i{flex:1;height:100%;border-radius:4px;background:#4be0c0;transform:scaleY(.08)}.ko-ayar{width:100%;height:40px;accent-color:#ffd257}
-.ko-radar{position:relative;height:210px;border-radius:18px;background:repeating-radial-gradient(circle,#0000 0 30px,#4be08a33 31px 32px),#06140f}.ko-kaya{position:absolute;width:56px;height:52px;border:0;border-radius:44% 56% 52% 48%;background:radial-gradient(circle at 35% 30%,#c9ad8c,#5e4a3a 70%);animation:ko-gel 2.2s linear}@keyframes ko-gel{from{scale:.4}to{scale:1.25}}
+
+/* --- KAYIP SİNYAL: YENİ KOKPİT & OYUN TASARIMI --- */
+.ko-panel{display:grid;gap:10px;padding:18px;border-radius:24px;background:radial-gradient(circle at top right,#263475,#0b0f26 75%);border:1px solid #4e5db844;color:#eef0ff;box-shadow:0 12px 28px #0004}
+.ko-panel p{opacity:.82;font-size:.92rem}
+.ko-bolum{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;text-align:left;border:1px solid #7c8ce033;border-radius:16px;padding:13px 14px;background:#151b3d99;color:inherit;font:700 .95rem system-ui;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.ko-bolum:not(:disabled):hover{background:#222c61;border-color:#7c8ce088;transform:translateY(-2px)}
+.ko-bolum:disabled{opacity:.42;cursor:not-allowed}
+.ko-bolum b{display:grid;place-items:center;height:38px;border-radius:12px;background:linear-gradient(135deg,#6c3df4,#4527a0);font-family:"JetBrains Mono",monospace;box-shadow:0 3px 10px #6c3df466}
+.ko-bolum.bitti b{background:linear-gradient(135deg,#27ae60,#1e8449);box-shadow:0 3px 10px #27ae6066}
+.ko-bolum small{font-family:"JetBrains Mono",monospace;font-size:.75rem;padding:4px 9px;border-radius:8px;background:#ffffff12;color:#a5b4fc}
+
+/* Tam ekran karartmalı, ortalanmış oturaklı kokpit kabini */
+.ko{position:fixed;inset:0;z-index:996;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at center,#0d1333ee,#03050ef8);backdrop-filter:blur(8px);color:#eef2ff;font-family:system-ui}
+.ko-kabin{width:min(100%,680px);height:min(92dvh,820px);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:#0a0e24;border:2px solid #3c4785;box-shadow:0 24px 70px #000c,inset 0 0 0 1px #8fa0ff33;animation:kl-gir .35s ease-out}
+
+/* Üst Gösterge Penceresi (Uzay & HUD) */
+.ko-uzay{--x:0;--y:0;position:relative;flex:0 0 43%;min-height:230px;overflow:hidden;background:radial-gradient(ellipse at 25% 70%,#381c7a55,transparent 65%),radial-gradient(ellipse at 80% 20%,#114b5f44,transparent 55%),#040614;touch-action:none;border-bottom:3px solid #2b3469}
+.ko-yildiz{position:absolute;inset:-60px;background:radial-gradient(1.5px 1.5px at 24px 36px,#fff,#0000),radial-gradient(2px 2px at 110px 90px,#9be7ff,#0000),radial-gradient(1px 1px at 170px 25px,#ffd27d,#0000);background-size:190px 150px;translate:calc(var(--x)*-16px) calc(var(--y)*-16px);animation:ko-ak 14s linear infinite}
+.ko-yildiz.iki{background-size:290px 230px;translate:calc(var(--x)*-36px) calc(var(--y)*-36px);animation-duration:8s}@keyframes ko-ak{to{background-position:0 460px,0 460px,0 460px}}
+.ko-gezegen{position:absolute;right:9%;top:18%;width:clamp(115px,24vw,175px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 26%,var(--a),var(--b) 66%,#02030a 96%);box-shadow:inset -16px -14px 28px #000c,0 0 42px color-mix(in srgb,var(--b) 55%,transparent);translate:calc(var(--x)*-55px) calc(var(--y)*-40px);animation:ko-yakin 18s ease-out both}@keyframes ko-yakin{from{scale:.45;opacity:.6}}
+.ko-gezegen::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 35%,transparent);transform:rotateX(72deg) rotateY(-18deg)}
+
+/* Yeni Robot / Android Nova Tasarımı */
+.ko-nova{position:absolute;left:50%;bottom:6px;width:154px;margin-left:-77px;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 8px 22px #00e5ff44);animation:kl-suz 3s ease-in-out infinite;pointer-events:none}
+.ko-nova.var{opacity:1;transform:translateY(0) scale(1)}
+.ko-goz{animation:ko-kirp 4.2s infinite;transform-origin:70px 64px}@keyframes ko-kirp{94%,98%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.ko-cekirdek{animation:ko-nabiz 1.4s ease-in-out infinite alternate}
+
+/* Kokpit Camı & HUD Çizgileri */
+.ko-cam{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#64d8ff08 50%,#0000 50%) 0 0/100% 4px,radial-gradient(circle at center,transparent 58%,#030511aa 100%);box-shadow:inset 0 0 0 10px #151b3b,inset 0 0 0 12px #4c5bb066}
+.ko-hud{position:absolute;left:22px;bottom:14px;display:flex;gap:12px;font:700 .7rem "JetBrains Mono",monospace;color:#7dd3fc99;letter-spacing:.06em;pointer-events:none}
+.ko-uzay.sars{animation:ko-sars .45s}@keyframes ko-sars{20%{transform:translate(-7px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
+
+.ko-ustbar{position:absolute;inset:14px 16px auto 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.ko-baslik{padding:6px 13px;border-radius:99px;background:#090d24cc;border:1px solid #5c6bc055;font:700 .82rem "JetBrains Mono",monospace;color:#c7d2fe;backdrop-filter:blur(4px)}
+.ko-kapat{width:36px;height:36px;border:1px solid #ffffff26;border-radius:12px;background:#090d24cc;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.ko-kapat:hover{background:#b5483d}
+
+/* Alt Komuta Konsolu */
+.ko-konsol{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#1d2554,#0d112b 80%)}
+.ko-diyalog{display:grid;gap:10px}
+.ko-kim{align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:8px;font:700 .76rem "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;background:#39448a;color:#fff}
+.ko-kim::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ko-kim.K{background:#784212;color:#ffd27d;border:1px solid #f39c1255}
+.ko-kim.N{background:#0e4d5c;color:#7ef9ff;border:1px solid #00e5ff55}
+.ko-kim.A{background:#283163;color:#c7d2fe;border:1px solid #818cf844}
+.ko-soz{margin:0;padding:14px 16px;border-radius:16px;background:#13193b;border:1px solid #3c488a66;font-size:1.02rem;line-height:1.6;min-height:4.4em;color:#f1f5f9;box-shadow:inset 0 2px 8px #0004;cursor:pointer}
+
+.ko-btn,.ko-sec{border:0;border-radius:14px;padding:13px 16px;font:800 .95rem system-ui;cursor:pointer;background:linear-gradient(180deg,#ffd86b,#f5b922);color:#2b1d00;box-shadow:0 4px 0 #9e7108;transition:transform .12s,filter .15s}
+.ko-btn:active,.ko-sec:active{transform:translateY(3px);box-shadow:none}
+.ko-btn.ince{background:#ffffff14;color:#cbd5e1;border:1px solid #ffffff22;box-shadow:none;padding:9px 12px;font-size:.85rem}
+.ko-secim{display:grid;gap:10px}
+.ko-sec{background:linear-gradient(180deg,#26306b,#1b224f);color:#eef2ff;border:1px solid #5c6bc066;box-shadow:0 4px 0 #0e1330;text-align:left;line-height:1.4}
+.ko-sec:hover{filter:brightness(1.12)}
+
+/* Mini Oyun 1: Gerçek Kablo Bağlantı Panosu */
+.ko-gorev-kutu{display:grid;gap:12px;padding:14px;border-radius:18px;background:#080b1f;border:1px solid #39448a}
+.ko-gorev-baslik{margin:0;font-size:.9rem;color:#93c5fd;font-weight:700}
+.ko-pano{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;min-height:200px}
+.ko-pano svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ko-sutun{position:relative;z-index:1;display:grid;gap:12px}
+.ko-uc{width:54px;height:40px;border:2px solid #ffffff33;border-radius:12px;background:#121738;display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
+.ko-uc i{width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.ko-uc.sec{border-color:#fff;transform:scale(1.1);box-shadow:0 0 16px currentColor}
+.ko-uc.tamam{background:color-mix(in srgb,currentColor 25%,#121738);border-color:currentColor;cursor:default}
+
+/* Mini Oyun 2: Hafıza Matrisi */
+.ko-isik{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ko-dugme{height:64px;border:2px solid #ffffff22;border-radius:16px;background:var(--r);opacity:.28;cursor:pointer;transition:opacity .12s,transform .12s,box-shadow .12s}
+.ko-dugme.yan{opacity:1;transform:scale(1.03);border-color:#fff;box-shadow:0 0 28px var(--r)}
+
+/* Mini Oyun 3: Frekans Osiloskopu */
+.ko-dalga{display:flex;gap:5px;height:86px;padding:10px;border-radius:14px;background:#040814;border:1px solid #1e3a5f;align-items:center}
+.ko-dalga i{flex:1;height:100%;border-radius:4px;background:linear-gradient(180deg,#5eead4,#0d9488);transform:scaleY(.08);transition:transform .08s}
+.ko-ayar{width:100%;height:36px;accent-color:#ffd257;cursor:pointer}
+
+/* Mini Oyun 4: Lazer Radarı */
+.ko-radar{position:relative;height:200px;border-radius:18px;overflow:hidden;border:2px solid #22c55e55;background:repeating-radial-gradient(circle,#0000 0 28px,#22c55e28 29px 30px),radial-gradient(circle,#072116,#030f0a)}
+.ko-radar::after{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 75%,#22c55e33 100%);animation:ko-don 3s linear infinite;pointer-events:none}@keyframes ko-don{to{transform:rotate(360deg)}}
+.ko-kaya{position:absolute;width:52px;height:48px;border:2px solid #fca5a555;border-radius:42% 58% 50% 50%;background:radial-gradient(circle at 32% 28%,#e2c29f,#6b4c35 72%);box-shadow:0 4px 12px #000a;cursor:pointer;animation:ko-gel 2.3s linear}@keyframes ko-gel{from{scale:.35;opacity:.5}to{scale:1.2;opacity:1}}
+
+/* Mini Oyun 5: Şifre Kırıcı (Matris) */
+.ko-matris{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ko-kod{padding:14px 6px;border:1px solid #4f5d9e66;border-radius:12px;background:#13193b;color:#a5b4fc;font:700 .95rem "JetBrains Mono",monospace;cursor:pointer;transition:all .15s}
+.ko-kod:hover{background:#222c66;color:#fff}
+.ko-kod.dogru{background:#15803d;border-color:#4ade80;color:#fff}
+.ko-kod.yanlis{background:#991b1b;border-color:#f87171;color:#fff}
+
+@media(max-width:520px){
+  .ko{padding:0}
+  .ko-kabin{height:100dvh;border-radius:0;border:0}
+  .ko-uzay{flex:0 0 38%}
+}
 @media(prefers-reduced-motion:reduce){.ko *{animation:none!important}}
