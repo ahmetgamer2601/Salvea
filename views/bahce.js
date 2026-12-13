@@ -66,16 +66,16 @@ export default async function mount(ctx) {
     zm = setInterval(() => { if (document.hidden || ac.state !== "running") return; if (!kok.isConnected) return muzikDur(); const a = AKOR[Math.floor(vurus / 8) % 4]; if (vurus % 8 === 0) a.forEach(h => nota(h / 2, 0, .025, 3)); if (vurus % 2 === 0 || Math.random() < .35) nota(a[[0, 1, 2, 1][vurus % 4]] * (Math.random() < .25 ? 4 : 2), 0, .022, .9); vurus++; }, 380); };
   function konfeti(n = 40) { if (az() || document.querySelectorAll(".bh-konfeti").length > 50) return; for (let i = 0; i < n; i++) { const s = el("i", "bh-konfeti"); s.style.cssText = `left:${rnd(100)}vw;background:${["#e5739d", "#f0b43c", "#5bbf8a", "#8d6bff", "#4ab3f4"][i % 5]}`; kok.append(s); s.animate([{ transform: "translateY(0) rotate(0)", opacity: 1 }, { transform: `translate(${rnd(120) - 60}px,105vh) rotate(${rnd(900)}deg)`, opacity: .7 }], { duration: 1300 + rnd(900), delay: rnd(250), easing: "ease-in", fill: "backwards" }).onfinish = () => s.remove(); } }
   const temizleHayalet = () => { hayalet?.remove(); hayalet = null; };
-  ctx.leave(() => { S = null; document.body.classList.remove("bh-acik"); document.body.className = document.body.className.replace(/ ?bh-[zs]-\w+/g, ""); muzikDur(); temizleHayalet(); ac?.close(); });
+  ctx.leave(() => { gonder(); clearInterval(esitleyici); document.removeEventListener("visibilitychange", gizlenince); S = null; document.body.classList.remove("bh-acik"); document.body.className = document.body.className.replace(/ ?bh-[zs]-\w+/g, ""); muzikDur(); temizleHayalet(); ac?.close(); });
   const el = (t, c, m) => { const e = document.createElement(t); if (c) e.className = c; if (m != null) e.textContent = m; return e; };
   const dugme = (m, f, c = "bh-btn") => { const b = el("button", c, m); b.type = "button"; b.onclick = f; return b; };
 
   const KASA = "bahce_kasa_" + uid;
-  const kasa = () => { let k = {}; try { k = JSON.parse(localStorage.getItem(KASA)) || {}; } catch (_) {} return { a: Math.max(0, +k.a || 0), e: Math.max(0, +k.e || 0), t: Math.max(0, +k.t || 0), sahip: Array.isArray(k.sahip) ? k.sahip : [], z: k.z || "bahce", s: k.s || "klasik" }; };
+  const kasa = () => { let k = {}; try { k = JSON.parse(localStorage.getItem(KASA)) || {}; } catch (_) {} return { a: Math.max(0, +k.a || 0), e: Math.max(0, +k.e || 0), t: Math.max(0, +k.t || 0), d: +k.d || 0, sahip: Array.isArray(k.sahip) ? k.sahip : [], z: k.z || "bahce", s: k.s || "klasik" }; };
   const giydir = () => { const k = kasa(); document.body.className = document.body.className.replace(/ ?bh-[zs]-\w+/g, ""); document.body.classList.add("bh-z-" + k.z, "bh-s-" + k.s); };
   const cuzdanCiz = () => { const k = kasa(); kok.querySelectorAll(".bh-cuzdan").forEach(c => { c.replaceChildren(ikon("altin"), el("b", "", k.a), ikon("elmas"), el("b", "", k.e)); }); };
   const rozetBak = () => { const k = kasa(); [["pazarci", k.sahip.length >= 5], ["hazine", k.t >= 2500]].forEach(([id, tamam]) => { const anahtar = "bahce_rozet_" + id + "_" + uid; if (!tamam || oku(anahtar)) return; yaz(anahtar, 1); ucan("Yeni rozet!", id === "pazarci" ? "Dükkânın Gözdesi" : "Hazine Bahçesi"); konfeti(); if (ctx.me.role === "student") import("../rozetler.js").then(m => m.rozetTara(ctx.me)).catch(() => {}); }); };
-  const kazan = (a, e) => { const k = kasa(); k.a += a; k.t += a; k.e += e; yaz(KASA, JSON.stringify(k)); cuzdanCiz(); rozetBak(); };
+  const kazan = (a, e) => { const k = kasa(); k.a += a; k.t += a; k.e += e; kasaYaz(k); cuzdanCiz(); rozetBak(); };
   const ikonDugme = (a, etiket, f) => { const b = dugme("", f, "bh-cik bh-yuvarlak"); b.append(ikon(a)); b.setAttribute("aria-label", etiket); b.title = etiket; return b; };
   function ayarlar() {
     const p = el("div", "bh-perde"), k = el("div", "bh-kart"), kapat = () => { p.remove(); if (S) S.son = Date.now(); };
@@ -91,11 +91,27 @@ export default async function mount(ctx) {
         const var_ = !fiyat || s.sahip.includes(t + id), secili = s[t] === id, u = el("div", "bh-urun" + (secili ? " secili" : "")), vitrin = el("div", "bh-vitrin");
         if (t === "z") vitrin.append(el("i", "bh-onizle z-" + id)); else vitrin.append(...["cicek", "yaprak", "mantar"].map(x => el("i", `bh-onizle dolu ${x} s-${id}`)));
         const b = dugme("", () => { const y = kasa(); if (!var_) { const eksik = fiyat - y[para]; if (eksik > 0) { b.textContent = eksik + " eksik"; return; } if (onay !== t + id) { onay = t + id; return ciz3(); } y[para] -= fiyat; y.sahip.push(t + id); ses("seviye"); konfeti(); }
-          y[t] = id; onay = ""; yaz(KASA, JSON.stringify(y)); giydir(); cuzdanCiz(); ciz3(); rozetBak(); }, "bh-fiyat" + (var_ ? " sahip" : ""));
+          y[t] = id; onay = ""; kasaYaz(y); giydir(); cuzdanCiz(); ciz3(); rozetBak(); }, "bh-fiyat" + (var_ ? " sahip" : ""));
         if (secili) b.textContent = "Kullanılıyor"; else if (var_) b.textContent = "Kullan"; else if (onay === t + id) b.textContent = "Satın al?"; else b.append(ikon(para === "a" ? "altin" : "elmas"), el("span", "", fiyat));
         b.disabled = secili; u.append(vitrin, el("span", "", ad), b); return u; })); };
     k.append(el("div", "bh-tente"), el("h2", "", "Çiçek Dükkânı"), c, sek, liste, el("p", "bh-not", "Altın: sıra doldur. Elmas: bilgi sorusu, her 3 seviye ve günün ilk rekoru."), dugme("Dükkândan çık", () => { p.remove(); if (S) S.son = Date.now(); })); p.append(k); kok.append(p); cuzdanCiz(); ciz3();
   }
+  const kasaYaz = k => { k.d = Date.now(); yaz(KASA, JSON.stringify(k)); };
+  // ---- hesap eşitleme (bahceKasa/{uid}): okuma başarısız olursa buluta hiç yazılmaz, veri ezilmez
+  let bulut = null, gonderilen = "";
+  const paket = () => { const k = kasa(); return { a: Math.round(k.a), e: Math.round(k.e), t: Math.round(k.t), sahip: k.sahip.slice(0, 20), z: k.z, s: k.s, rekor: oku("bahce_rekor_" + uid), d: k.d }; };
+  const gonder = () => { if (!bulut) return; const v = paket(), m = JSON.stringify(v); if (m === gonderilen) return; gonderilen = m; bulut.F.setDoc(bulut.ref, v).catch(() => { gonderilen = ""; }); };
+  (async () => { try {
+    const [{ db }, F] = await Promise.all([import("../firebase.js"), import("https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js")]);
+    const ref = F.doc(db, "bahceKasa", uid), c = (await F.getDoc(ref)).data();
+    if (c) { const k = kasa(), yeni = c.d > k.d, sahip = [...new Set([...k.sahip, ...(c.sahip || [])])];
+      yaz(KASA, JSON.stringify({ ...(yeni ? { a: c.a, e: c.e, z: c.z, s: c.s, d: c.d } : k), t: Math.max(k.t, c.t || 0), sahip }));
+      if (c.rekor > oku("bahce_rekor_" + uid)) yaz("bahce_rekor_" + uid, c.rekor);
+      if (kok.isConnected) { giydir(); if (S) ciz(); else if (!kok.querySelector(".bh-perde")) giris(); cuzdanCiz(); } }
+    bulut = { F, ref }; gonder();
+  } catch (_) {} })();
+  const esitleyici = setInterval(gonder, 15000), gizlenince = () => { if (document.hidden) gonder(); };
+  document.addEventListener("visibilitychange", gizlenince);
   const KAYIT = "bahce_oyun_" + uid;
   const kayitli = () => { try { const k = JSON.parse(localStorage.getItem(KAYIT)); return k && Array.isArray(k.g) && k.g.length === N * N && Array.isArray(k.el) ? k : null; } catch (_) { return null; } };
   const kaydet = () => { const { g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi, takas } = S; yaz(KAYIT, JSON.stringify({ g, el: e, puan, seri, bilgi, sev, kisi, sira, sayac, eski, soru, sira2, kurtarildi, yardim, kutlandi, takas })); };
