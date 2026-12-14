@@ -12,7 +12,7 @@ const SABLON = { toplanti: ["Aylık kulüp toplantısı", "Yıllık plan toplant
 const tr = t => new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
 
 export default async function mount(ctx) {
-  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=6"; document.head.append(l); }
+  if (!document.getElementById("kl-css")) { const l = document.createElement("link"); l.id = "kl-css"; l.rel = "stylesheet"; l.href = "kulup.css?v=8"; document.head.append(l); }
   const kok = ctx.$("kl"), me = ctx.me, yon = me.admin === true, ogr = me.role === "student" && !yon;
   let okul = me.okulId || (yon && sessionStorage.getItem("kl_okul"));
   const adSoyad = me.ad + " " + me.soyad;
