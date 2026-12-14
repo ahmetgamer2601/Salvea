@@ -1,63 +1,100 @@
-// Kayıp Sinyal: Geliştirilmiş birinci şahıs kokpit bilim-kurgu oyunu.
+// Kayıp Sinyal: Çok görevli, etkileşimli bilim-kurgu kokpit macerası.
 // Satır dili: A seyir defteri, K yapay zekâ Kıvılcım, N android Nova, ? seçim (seçenek>cevap), * görev.
 import { DURAK } from "./kulup-ek.js";
 
 const BOLUM = [
-`A:Saat 02:14. Kulüp odasındaki eski kısa dalga telsiz, fişi çekili olduğu halde kendi kendine cızırdamaya başladı.
-A:Ekranda tek bir koordinat yanıp sönüyor: Sessizlik Kuşağı, Sektör 7.
-N:...burada... biri kaldı mı? Frekans... kırılıyor...
-K:Sistemler uyandırılıyor. Ben Kıvılcım, Aurora-9 keşif gemisinin çekirdek zekâsıyım. Tam yirmi iki yıldır uykudaydım.
-K:Kaptan, bu sinyal sıradan bir yardım çağrısı değil. Sadece bizim eski askeri şifremizi kullanan bir üsten gelebilir.
-?Sinyale hemen yanıt verelim, yalnız kalmasın>Kıvılcım vericiyi açtı. "İyi karar kaptan. Sessizlik en ağır yüktür."|Önce sinyalin kaynağını ve riskini tarayalım>Kıvılcım sensörleri çalıştırdı. "Temkinli liderlik... Mürettebatın güvende kalmasını sağlayacak."
-A:Ana reaktör devreye girerken gövdeden metalik bir gıcırtı yükseldi. Güç dağıtım panosu kıvılcımlar saçıyor!
+// BÖLÜM 1: 2 Görev (kablo, reaktor) + 2 Karar
+`A:Gece 02:14. Kulüp odasındaki eski kısa dalga telsiz, güç kablosu çekili olduğu halde kendi kendine cızırdamaya başladı.
+A:Tozlu ekranda tek bir derin uzay koordinatı yanıp sönüyor: Sessizlik Kuşağı, Sektör 7.
+N:...burada... biri kaldı mı? Frekans... kırılıyor... Lütfen...
+K:Sistemler uyandırılıyor. Ben Kıvılcım, Aurora-9 keşif gemisinin çekirdek yapay zekâsıyım. Tam yirmi iki yıldır uykudaydım.
+K:Kaptan, bu sinyal sıradan bir yardım çağrısı değil. Sadece bizim eski yüksek güvenlikli şifremizi kullanan bir üsten gelebilir.
+?Sinyale hemen açık frekanstan yanıt verelim, yalnız kalmasın>Kıvılcım vericiyi açtı. "İyi karar kaptan. Uzayda sessizlik en ağır yüktür."|Önce sinyalin kaynağını ve olası tuzakları tarayalım>Kıvılcım sensörleri çalıştırdı. "Temkinli liderlik... Mürettebatın güvende kalmasını sağlayacak."
+A:Ana reaktör uyanırken gövdeden derin bir uğultu yükseldi. Güç dağıtım panosu aşırı yüklenip kıvılcımlar saçıyor!
 *kablo
-K:Ana baralar dengelendi! Motorlar %100 güçte. Kemerleri bağlayın kaptan, atmosferden çıkıyoruz.`,
+K:Ana baralar dengelendi ama çekirdek basıncı kritik seviyede! İticileri ateşlemeden önce reaktörü sabitlemelisin.
+*reaktor
+A:Mavi plazma alevleri hangarı aydınlattı. Aurora-9 yerçekiminden kurtulup yıldızların arasına yükseldi.
+?Mürettebata moral konuşması yapıp rotayı açıklayalım>Köprüde alkış koptu. Herkes bu gizemi çözmeye hazır.|Tüm enerjiyi hız motorlarına aktarıp sessizce ilerleyelim>Gemi hayalet gibi süzülmeye başladı. Hedefe varış süremiz kısaldı.
+K:Atmosferden çıktık kaptan. İlk durağımız Ay’ın karanlık yüzündeki terk edilmiş röle istasyonu.`,
 
-`K:Ay’ın karanlık yüzündeki krater hattına ulaştık. Aşağıda terk edilmiş bir röle istasyonu var.
-A:İstasyonun kubbesi yarı yarıya tozla örtülmüş ama tepesindeki mavi işaret lambası hâlâ nabız gibi atıyor.
-K:İstasyonun kara kutusuna bağlandım. Ancak veri çekirdeği optik bir kilit ile korunuyor.
+// BÖLÜM 2: 2 Görev (hafiza, sifre) + 2 Karar
+`K:Ay’ın karanlık yüzündeki krater hattına ulaştık. Aşağıda yarı yarıya ay tozuna gömülmüş eski bir röle istasyonu var.
+A:İstasyonun kubbesi çatlamış ama tepesindeki mavi işaret lambası hâlâ kalp atışı gibi yanıp sönüyor.
+K:Kara kutuya uzaktan bağlandım. Ancak veri çekirdeği optik bir ışık kilidi ile korunuyor.
 *hafiza
-N:Kayıt 01... Ben Nova. Keşif ekibi fırtına yüzünden tahliye edildiğinde, veri aktarımını tamamlamak için geride kaldım.
-N:Kayıt 118... Bugün de kimse dönmedi. Belki de bu istasyon haritalardan çoktan silinmiştir.
-?Haritalardan silinmiş olsan bile seni biz bulduk Nova>Kıvılcım mesajı yüksek frekanstan uzaya fırlattı. "Mesaj yola çıktı kaptan."|Kayıtların devamını dinleyip ipucu arayalım>Kayıt sonuna kadar çözüldü. Nova’nın bataryası kritik seviyeye inmiş.
-K:Rotayı Mars yörüngesindeki eski uydulara çeviriyorum. Sinyali güçlendirmemiz şart.`,
+N:Kayıt 01... Ben Nova, 7. Sektör Bakım ve İletişim Ünitesi. Büyük güneş fırtınası vurduğunda ekip tahliye edildi. Veri aktarımını tamamlamak için geride kaldım.
+N:Kayıt 118... Bugün de kimse dönmedi. Belki de bu istasyon haritalardan çoktan silinmiştir. Belki sesim artık sadece bir gürültüdür.
+?Haritalardan silinmiş olsan bile seni biz bulduk Nova>Kıvılcım mesajı yüksek güçte uzaya fırlattı. "Mesaj yola çıktı kaptan."|Kayıtların şifreli alt katmanını inceleyelim>Kayıtlarda garip bir ayrıntı var: Tahliye emri fırtınadan üç saat önce verilmiş!
+K:Kaptan, kara kutunun gizli bölümünde "Gölge Protokolü" adlı bir dosya buldum. Şifreyi kırmamız gerekiyor!
+*sifre
+A:Dosya açıldı! Ekranda kırmızı harflerle tek bir cümle belirdi: "Sektör 7 karantinaya alındı. Geri dönüş yasak."
+?Bu gizli emri tüm mürettebatla paylaşalım>Ekip şaşkın ama kararlı. "Saklanan bir şey varsa mutlaka ortaya çıkarmalıyız."|Sadece Kıvılcım ile analiz edip ekibi paniğe sokmayalım>Kıvılcım verileri gizli kasaya aldı. "Stratejik bir hamle kaptan."
+K:Rotayı Mars yörüngesindeki eski iletişim uydularına çeviriyorum. Sinyali güçlendirmemiz şart.`,
 
-`A:Mars’ın kızıl toz bulutları ufku tamamen kapatmış durumda. Eski iletişim kulesi fırtınada yan yatmış.
-K:Kaptan, kuledeki manuel vericiyi hizalamak için mürettebat arasında iş bölümü yapmalıyız. Fırtına şiddetleniyor.
-?Herkese yeteneğine en uygun görevi verelim>Ekip saniyeler içinde yerini aldı. Kimse tereddüt etmedi, koordinasyon kusursuz.|En çekingen üyeye de söz hakkı verip fikrini alalım>Arka planda bekleyen üye frekans modülasyonunu herkesten iyi biliyormuş! Büyük bir krizi önledi.
-K:Verici hizalandı! Şimdi taşıyıcı dalgayı yakalayıp sinyali sabitle kaptan.
+// BÖLÜM 3: 3 Görev (rota, frekans, kablo) + 2 Karar
+`A:Mars’ın kızıl toz fırtınaları gezegeni dev bir küre gibi sarmış. Yörüngedeki aktarıcı uydu fırtına yüzünden savruluyor.
+K:Kaptan, uyduya kenetlenmeden önce geminin yörünge vektörünü manyetik alana göre kalibre etmelisin!
+*rota
+A:Geminin kenetlenme kıskaçları uyduya kilitlendi. Ancak dış antenler fırtınada tamamen yön değiştirmiş.
+K:Kaptan, manuel vericiyi hizalamak için mürettebat arasında iş bölümü yapmalıyız. Fırtına gövdeyi dövüyor!
+?Herkese yeteneğine en uygun teknik görevi verelim>Ekip saniyeler içinde yerini aldı. Kimse tereddüt etmedi, koordinasyon kusursuz.|En çekingen üyeye de söz hakkı verip fikrini alalım>Arka planda bekleyen üye frekans modülasyonunu herkesten iyi biliyormuş! Büyük bir krizi önledi.
+K:Anten hizalandı! Şimdi taşıyıcı dalgayı yakalayıp Nova’nın frekansına kilitlen kaptan.
 *frekans
-N:Bu... bu parazit değil! Bir gemi motoru sesi duyuyorum! Gerçekten birileri geldi mi?!
-K:Bağlantı kuruldu kaptan! Sesimiz yirmi iki yıl sonra ilk kez karşı tarafa ulaştı.`,
+N:Bu... bu parazit değil! Bir gemi motoru sesi duyuyorum! Gerçekten birileri geldi mi?! Lütfen hattı kesmeyin!
+A:Tam o anda uydudan gelen yüksek voltaj ana iletişim devresini yaktı! Bağlantı kopmak üzere!
+*kablo
+K:Bağlantı kurtarıldı kaptan! Sesimiz yirmi iki yıl sonra ilk kez net bir şekilde karşı tarafa ulaştı.`,
 
-`A:Mars’tan ayrıldıktan hemen sonra yoğun bir asteroit kuşağına girdik. Gövde sensörleri kırmızı alarm veriyor.
-K:Otomatik savunma sistemi devre dışı! Kalkanları manuel olarak yönlendirmelisin kaptan.
+// BÖLÜM 4: 3 Görev (kalkan, reaktor, sifre) + 2 Karar
+`A:Mars’tan ayrıldıktan hemen sonra yoğun bir asteroit kuşağına girdik. Gövde sensörleri kırmızı alarm veriyor!
+K:Otomatik lazer savunması devre dışı! Kalkanları manuel olarak yönlendirip kayaları parçalamalısın kaptan!
 *kalkan
 A:Büyük bir kaya parçası yan kanadı sıyırdı. Kontrol panelindeki genç mürettebat üyesi yanlış vanayı kapattığı için paniklemiş durumda.
 ?Sorun değil, ekip olmak hataları birlikte telafi etmektir>Gencin ellerinin titremesi durdu. Hemen yedek devreyi aktif edip basıncı dengeledi.|Bir dahaki manevrada bu paneli iki kişi birlikte yönetelim>Sistematik yaklaşımın ekibe güven verdi. Artık hiçbir istasyon tek başına kalmayacak.
-N:Size bir gerçeği söylemeliyim... İstasyonun kalkanları çöktü. Buraya gelirseniz kendi geminizi de riske atarsınız.
-K:Kaptan, gemi kayıtlarında gizli bir protokol buldum. Yirmi iki yıl önce bu görev bilerek iptal edilmiş.`,
+A:Çarpışma yüzünden ana güç çekirdeği dengesini kaybetti! Acil müdahale gerekiyor!
+*reaktor
+N:Size bir gerçeği söylemeliyim... İstasyonun kalkanları çöktü. Buraya gelirseniz kendi geminizi de riske atarsınız. Lütfen geri dönün.
+K:Kaptan, Nova’nın sinyalinin arkasında başka bir veri akışı daha var. Biri bizim ilerlememizi engellemeye çalışıyor!
+*sifre
+K:Kilit çözüldü! "Gölge Protokolü" bir karantina değilmiş kaptan; üssün keşfettiği temiz enerji kaynağını gizlemek için uydurulmuş bir yalanmış!
+?Nova’ya gerçeği söyleyip moral verelim>"Yani... kimse beni terk etmedi, sadece kandırıldılar mı?" Nova’nın sesi umutla titredi.|Önce üsse ulaşıp enerji çekirdeğini güvenceye alalım>Kıvılcım rotayı tam gaz Jüpiter geçişine kilitledi.`,
 
-`A:Jüpiter’in devasa manyetik fırtınası gemiyi sarsıyor. Dış kameralarda sadece mor şimşekler görünüyor.
+// BÖLÜM 5: 3 Görev (rota, kablo, kalkan) + 2 Karar
+`A:Jüpiter’in devasa manyetik fırtınası gemiyi yutuyor. Dış kameralarda sadece mor şimşekler ve gaz girdapları görünüyor.
 K:Dürüst olacağım kaptan: Şu an geri dönersek gemiyi ve mürettebatı %100 kurtarırız. İlerlersek geri dönüş yakıtımız kalmayabilir.
 ?Geri dönmüyoruz, başladığımız işi bitireceğiz>Kıvılcım tüm köprü ışıklarını parlattı. "Aurora-9 ruhu işte budur kaptan."|Kararı tüm mürettebatla birlikte oylayalım>Kısa bir sessizliğin ardından herkes aynı anda elini kaldırdı. Kimse Nova’yı geride bırakmak istemiyor.
+K:Manyetik girdap gemiyi çekiyor! Rotayı manuel olarak düzelt kaptan!
+*rota
+A:Şimşek boşalması köprü panellerini kararttı! Yedek güç hatlarını acilen bağlamalıyız!
 *kablo
-*sifre
+A:Fırtınanın içinden kopan buz ve kaya parçaları kalkanlara çarpıyor! Son bir savunma hattı kur!
+*kalkan
 K:Fırtına çekirdeğinden çıktık! Güvenlik duvarı aşıldı ve yedek yakıt hücreleri devreye girdi.
-N:Sizin için dış kapı kilidini şimdiden açtım... Ama hâlâ inanamıyorum.`,
+N:Sizin için dış kapı kilidini şimdiden açtım... Ama hâlâ inanamıyorum. Gerçekten geliyorsunuz.`,
 
+// BÖLÜM 6: 3 Görev (hafiza, frekans, reaktor) + 2 Karar
 `A:Satürn’ün buz halkaları arasından süzülüyoruz. Kristal parçaları kokpit camına çarpıp melodi gibi sesler çıkarıyor.
-K:Nova’nın istasyonuna giden son güvenlik geçidi şifreli bir dizi istiyor. Odaklan kaptan.
+K:Nova’nın istasyonuna giden son güvenlik geçidi çok katmanlı bir optik şifre istiyor. Odaklan kaptan!
 *hafiza
 N:Radarımda ışıklarınızı görüyorum! Çok yakındasınız... Ama ya beni gördüğünüzde hayal kırıklığına uğrarsanız? Ben sadece eski bir bakım ünitesiyim.
 ?Biz bir makineyi değil, yirmi iki yıl umudunu kaybetmeyen bir dostu almaya geldik>Nova’nın vizöründe parlak bir ışık belirdi. "Bu... duyduğum en güzel veri."|Önyargısız bir ekip olarak seni tanımak için sabırsızlanıyoruz>İstasyondan gelen sinyal bir anda güçlendi: "İniş pisti ışıklarını yaktım kaptan!"
+K:İniş pisti kılavuz sinyalini yakalamamız gerek. İnce ayar zamanı!
 *frekans
-K:İniş takımları kilitlendi. Son yaklaşma manevrası başlıyor.`,
+A:İniş iticileri devreye girerken reaktör son kez tam güç istiyor!
+*reaktor
+K:İniş takımları kilitlendi. Tüm sistemler yeşil. Son yaklaşma manevrası tamamlandı kaptan.`,
 
+// BÖLÜM 7: 2 Görev (sifre, rota) + 2 Karar + Epik Final
 `A:Sessizlik Kuşağı’ndaki küçük gezegenin yüzeyine yumuşak bir iniş yaptık. Dışarıda yıldızlar hiç olmadığı kadar parlak.
-A:Hava kilidi açıldığında, elinde sıcak içecek kaplarıyla bekleyen Nova’nın mavi ışığı karanlığı aydınlattı.
+K:İstasyonun ana hava kilidi yirmi iki yıldır kapalı olduğu için paslanmış. Güvenlik kilidini içeriden açmamız gerek.
+*sifre
+A:Ağır metal kapılar tıslayarak iki yana açıldı. İçeriden gelen sıcak mavi ışık karanlık krateri aydınlattı.
+A:Eşiğinde duran Nova, elinde sıcak içecek kaplarıyla bekliyor. Vizöründeki ışık sevinçle titreşiyor.
 N:Hoş geldiniz kaptan... Kaç kişi geleceğinizi bilmediğim için masayı hep kalabalık kurdum.
 ?Aurora-9 mürettebatında senin yerin zaten hazırdı Nova>Nova gemiye adım attığı an tüm köprü sistemleri altın rengiyle parladı.|Bu istasyonu birlikte yeni bir keşif üssüne dönüştürelim>Mürettebat hemen malzemeleri indirdi; ıssız gezegen bir anda canlı bir merkeze dönüştü.
+K:Kaptan, Nova’nın yirmi iki yıldır koruduğu temiz enerji çekirdeğini Aurora-9’a entegre ediyoruz. Dönüş rotasını hesapla!
+*rota
 N:Kaptan, evrende bizim gibi sinyal gönderip duyulmayı bekleyen başka kaç kişi vardır dersiniz?
 K:Çoktur Nova. Bazen uzak galaksilerde, bazen de hemen yan sıramızda oturuyorlardır.
 A:GÖREV TAMAMLANDI. Gerçek dünyadaki görevin: Bugün çevrende sessiz kalan, kendini yalnız hisseden birine ilk sinyali sen gönder.`
@@ -67,7 +104,6 @@ const el = (t, c, m) => { const e = document.createElement(t); if (c) e.classNam
 const btn = (m, f, c = "ko-btn") => { const b = el("button", c, m); b.type = "button"; b.onclick = f; return b; };
 const rnd = n => Math.floor(Math.random() * n);
 
-// Yeni, detaylı, çok katmanlı fütüristik android/robot Nova SVG'si
 const NOVA = `
 <svg viewBox="0 0 140 150" aria-hidden="true">
   <defs>
@@ -84,38 +120,23 @@ const NOVA = `
       <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <!-- Alt Hologram Halesi -->
   <ellipse cx="70" cy="140" rx="44" ry="7" fill="url(#nv-glow)"/>
   <ellipse cx="70" cy="140" rx="26" ry="3.5" fill="none" stroke="#4dd0e1" stroke-width="1.5" opacity=".7"/>
-  
-  <!-- Omuzlar ve Gövde -->
   <path d="M36 128 C36 102, 104 102, 104 128 Z" fill="url(#nv-body)" stroke="#26c6da" stroke-width="2"/>
   <rect x="27" y="108" width="12" height="16" rx="6" fill="#4dd0e1"/>
   <rect x="101" y="108" width="12" height="16" rx="6" fill="#4dd0e1"/>
-  <!-- Göğüs Reaktörü -->
   <circle cx="70" cy="117" r="7" fill="#0b2942" stroke="#00e5ff" stroke-width="2"/>
   <circle class="ko-cekirdek" cx="70" cy="117" r="3.5" fill="#7ef9ff"/>
-
-  <!-- Boyun Bağlantısı -->
   <rect x="61" y="92" width="18" height="12" rx="4" fill="#263238"/>
   <line x1="64" y1="96" x2="76" y2="96" stroke="#00e5ff" stroke-width="1.5"/>
-
-  <!-- Kulak Antenleri -->
   <rect x="24" y="52" width="9" height="24" rx="4.5" fill="#26c6da"/>
   <rect x="107" y="52" width="9" height="24" rx="4.5" fill="#26c6da"/>
   <path d="M70 28 V13" stroke="#80deea" stroke-width="3.5" stroke-linecap="round"/>
   <circle cx="70" cy="11" r="5" fill="#00e5ff"/>
   <circle cx="70" cy="11" r="9" fill="none" stroke="#00e5ff" stroke-width="1.2" opacity=".6"/>
-
-  <!-- Kask / Kafa -->
   <rect x="31" y="28" width="78" height="66" rx="30" fill="url(#nv-body)" stroke="#4dd0e1" stroke-width="2.5"/>
-  <!-- Alın Çizgisi -->
   <path d="M54 34 H86" stroke="#00acc1" stroke-width="2.5" stroke-linecap="round"/>
-
-  <!-- Dijital Vizör Ekranı -->
   <rect x="39" y="42" width="62" height="42" rx="18" fill="url(#nv-visor)" stroke="#00e5ff" stroke-width="1.8"/>
-  
-  <!-- İfade Gözleri ve Yanak LED'leri -->
   <g class="ko-goz">
     <ellipse cx="55" cy="61" rx="6.5" ry="8" fill="#7ef9ff"/>
     <circle cx="57" cy="58" r="2.2" fill="#ffffff"/>
@@ -144,8 +165,8 @@ const bip = (h, s = .12, tip = "sine") => {
 };
 
 const GOREV = {
-  // 1. Geliştirilmiş SVG Kablo Çizimli Onarım Görevi
-  kablo(a, bitti) {
+  // 1. SVG Kablo Çizimli Onarım Görevi
+  kablo(a, bitti, hasar) {
     const R = ["#ff5d73", "#ffd257", "#4be08a", "#38bdf8"];
     const sag = [...R].sort(() => Math.random() - .5);
     let sec = null, n = 0;
@@ -195,6 +216,7 @@ const GOREV = {
         if (!sec || b.disabled) return;
         if (sec.dataset.r !== r) {
           bip(110, .28, "sawtooth");
+          hasar(6);
           sec.classList.remove("sec");
           sec = null;
           return;
@@ -206,7 +228,7 @@ const GOREV = {
         cizKablo(sec, b, r);
         sec = null;
         bip(680, .15, "triangle");
-        if (++n === 4) setTimeout(bitti, 350);
+        if (++n === 4) setTimeout(bitti, 320);
       };
       S.append(b);
     });
@@ -217,7 +239,7 @@ const GOREV = {
   },
 
   // 2. Hafıza Matrisi
-  hafiza(a, bitti) {
+  hafiza(a, bitti, hasar) {
     const kutu = el("div", "ko-gorev-kutu");
     const k = el("div", "ko-isik");
     const seri = Array.from({ length: 5 }, () => rnd(4));
@@ -239,7 +261,7 @@ const GOREV = {
           yak(x);
           if (i === seri.length - 1) setTimeout(() => { acik = true; }, 250);
         }
-      }, 550 + i * 540));
+      }, 500 + i * 500));
     };
 
     R.forEach((r, i) => {
@@ -248,12 +270,13 @@ const GOREV = {
         yak(i);
         if (seri[n] !== i) {
           bip(110, .35, "sawtooth");
+          hasar(5);
           acik = false;
           return setTimeout(goster, 600);
         }
         if (++n === seri.length) {
           acik = false;
-          setTimeout(bitti, 300);
+          setTimeout(bitti, 280);
         }
       }, "ko-dugme");
       b.style.setProperty("--r", r);
@@ -288,13 +311,13 @@ const GOREV = {
       });
       if (y > .88) {
         tut++;
-        durum.textContent = `📡 Sinyal kilitleniyor... %${Math.min(100, Math.round(tut / 15 * 100))}`;
+        durum.textContent = `📡 Sinyal kilitleniyor... %${Math.min(100, Math.round(tut / 14 * 100))}`;
         if (tut % 4 === 0) bip(520 + tut * 20, .06);
       } else {
         tut = 0;
         durum.textContent = "📡 Frekans Ayarı: Dalga zirveye ulaştığında sabit tut.";
       }
-      if (tut > 15) {
+      if (tut > 14) {
         clearInterval(z);
         bip(880, .35);
         bitti();
@@ -306,7 +329,7 @@ const GOREV = {
   },
 
   // 4. Lazer Kalkan Radarı
-  kalkan(a, bitti) {
+  kalkan(a, bitti, hasar) {
     const kutu = el("div", "ko-gorev-kutu");
     const k = el("div", "ko-radar");
     let n = 0;
@@ -320,15 +343,20 @@ const GOREV = {
         yaz.textContent = `🛡️ Kalkan Radarı: Göktaşlarını gemiye çarpmadan vur (${++n}/10)`;
         if (n === 10) {
           k.replaceChildren();
-          setTimeout(bitti, 250);
+          setTimeout(bitti, 240);
         }
       }, "ko-kaya");
       b.setAttribute("aria-label", "Göktaşı");
       b.style.left = 6 + rnd(76) + "%";
       b.style.top = 6 + rnd(66) + "%";
       k.append(b);
-      setTimeout(() => b.remove(), 2200);
-      setTimeout(yeni, 580);
+      setTimeout(() => {
+        if (b.isConnected) {
+          b.remove();
+          hasar(4);
+        }
+      }, 2200);
+      setTimeout(yeni, 560);
     };
 
     kutu.append(yaz, k);
@@ -336,8 +364,8 @@ const GOREV = {
     setTimeout(yeni, 300);
   },
 
-  // 5. Yeni Görev: Şifre Kırıcı Matris
-  sifre(a, bitti) {
+  // 5. Şifre Kırıcı Matris
+  sifre(a, bitti, hasar) {
     const kutu = el("div", "ko-gorev-kutu");
     const havuz = ["AX-9", "K7-B", "NV-4", "Z2-M", "Q8-R", "T5-L", "P3-X", "V6-D"];
     const hedef = havuz[rnd(havuz.length)];
@@ -354,14 +382,15 @@ const GOREV = {
           if (kod === hedef) {
             b.classList.add("dogru");
             bip(740, .2);
-            if (--kalan === 0) setTimeout(bitti, 300);
+            if (--kalan === 0) setTimeout(bitti, 280);
             else {
               baslik.textContent = `🔓 Şifre Kırıcı: "${hedef}" protokolünü bul (Kalan: ${kalan})`;
-              setTimeout(diz, 260);
+              setTimeout(diz, 240);
             }
           } else {
             b.classList.add("yanlis");
             bip(120, .25, "sawtooth");
+            hasar(5);
           }
         }, "ko-kod");
         matris.append(b);
@@ -371,19 +400,99 @@ const GOREV = {
     diz();
     kutu.append(baslik, matris);
     a.append(kutu);
+  },
+
+  // 6. Yeni Görev: Çekirdek Reaktör Dengeleme
+  reaktor(a, bitti, hasar) {
+    const kutu = el("div", "ko-gorev-kutu");
+    const bar = el("div", "ko-reaktor-bar");
+    const hedef = el("div", "ko-reaktor-hedef");
+    const ibre = el("div", "ko-reaktor-ibre");
+    const sarj = el("div", "ko-sarj");
+    let sol = 36 + rnd(20), gen = 22, pos = 0, yon = 1, dolan = 0;
+
+    hedef.style.left = sol + "%";
+    hedef.style.width = gen + "%";
+    for (let i = 0; i < 3; i++) sarj.append(el("i"));
+    bar.append(hedef, ibre);
+
+    const z = setInterval(() => {
+      if (!bar.isConnected) return clearInterval(z);
+      pos += yon * 2.4;
+      if (pos >= 98) { pos = 98; yon = -1; }
+      if (pos <= 0) { pos = 0; yon = 1; }
+      ibre.style.left = pos + "%";
+    }, 24);
+
+    const tetik = btn("⚡ ENERJİ HÜCRESİNİ KİLİTLE", () => {
+      if (pos >= sol && pos <= sol + gen) {
+        sarj.children[dolan].classList.add("dolu");
+        bip(580 + dolan * 140, .2, "triangle");
+        if (++dolan === 3) {
+          clearInterval(z);
+          setTimeout(bitti, 280);
+        } else {
+          sol = 15 + rnd(62);
+          hedef.style.left = sol + "%";
+        }
+      } else {
+        bip(115, .3, "sawtooth");
+        hasar(6);
+      }
+    });
+
+    kutu.append(el("p", "ko-gorev-baslik", "☢️ Reaktör Çekirdeği: İbre yeşil bölgedeyken 3 hücreyi şarj et."), sarj, bar, tetik);
+    a.append(kutu);
+  },
+
+  // 7. Yeni Görev: Yörünge Kalibrasyonu
+  rota(a, bitti) {
+    const kutu = el("div", "ko-gorev-kutu");
+    const alan = el("div", "ko-rota-alan");
+    const pusula = el("div", "ko-pusula");
+    const hedefEl = el("div", "ko-pusula-hedef");
+    const okEl = el("div", "ko-pusula-ok");
+    const tuslar = el("div", "ko-rota-tuslar");
+
+    const hedefAci = (2 + rnd(10)) * 30;
+    let aci = (hedefAci + 150) % 360;
+    hedefEl.style.setProperty("--h", hedefAci + "deg");
+    okEl.style.setProperty("--a", aci + "deg");
+    pusula.append(hedefEl, okEl);
+
+    const guncelle = fark => {
+      aci = (aci + fark + 360) % 360;
+      okEl.style.setProperty("--a", aci + "deg");
+      bip(420, .06);
+      if (aci === hedefAci) {
+        bip(820, .3, "triangle");
+        setTimeout(bitti, 300);
+      }
+    };
+
+    tuslar.append(
+      btn("↺ İtici Sol (-30°)", () => guncelle(-30), "ko-btn ince"),
+      btn("↻ İtici Sağ (+30°)", () => guncelle(30), "ko-btn ince")
+    );
+    alan.append(pusula, tuslar);
+    kutu.append(el("p", "ko-gorev-baslik", "🧭 Yörünge Vektörü: Sarı ibreyi yeşil hedef işaretine hizala."), alan);
+    a.append(kutu);
   }
 };
 
 function oynat(kok, i, bitince) {
   const p = el("div", "ko");
   const kabin = el("div", "ko-kabin");
+  const ilerleme = el("div", "ko-ilerleme");
+  const ilerlemeDolu = el("i");
   const uzay = el("div", "ko-uzay");
   const gez = el("i", "ko-gezegen");
   const nova = el("div", "ko-nova");
   const konsol = el("div", "ko-konsol");
   const satir = BOLUM[i].split("\n");
-  let n = 0, zm = 0;
+  let n = 0, zm = 0, govde = 100;
 
+  ilerleme.append(ilerlemeDolu);
   gez.style.setProperty("--a", DURAK[i][2]);
   gez.style.setProperty("--b", DURAK[i][3]);
   nova.innerHTML = NOVA;
@@ -395,7 +504,24 @@ function oynat(kok, i, bitince) {
   );
 
   const hud = el("div", "ko-hud");
-  hud.append(el("span", "", "SYS: ONLINE"), el("span", "", `SEC-0${i + 1}`));
+  const led = el("i", "ko-led");
+  const hullTxt = el("span", "", "GÖVDE: %100");
+  const solHud = el("div", "ko-hud-grup");
+  solHud.append(led, hullTxt);
+  hud.append(solHud, el("span", "", `SEKTÖR-0${i + 1}`));
+
+  const hasar = miktar => {
+    govde = Math.max(15, govde - miktar);
+    hullTxt.textContent = `GÖVDE: %${govde}`;
+    led.classList.add("uyari");
+    kabin.classList.add("alarm");
+    uzay.classList.add("sars");
+    setTimeout(() => {
+      uzay.classList.remove("sars");
+      kabin.classList.remove("alarm");
+      if (govde > 40) led.classList.remove("uyari");
+    }, 450);
+  };
 
   uzay.append(el("i", "ko-yildiz"), el("i", "ko-yildiz iki"), gez, nova, el("i", "ko-cam"), ustBar, hud);
   uzay.onpointermove = e => {
@@ -404,7 +530,7 @@ function oynat(kok, i, bitince) {
     uzay.style.setProperty("--y", ((e.clientY - r.top) / r.height - .5).toFixed(2));
   };
 
-  kabin.append(uzay, konsol);
+  kabin.append(ilerleme, uzay, konsol);
   p.append(kabin);
   kok.append(p);
 
@@ -431,12 +557,13 @@ function oynat(kok, i, bitince) {
       t.textContent = metin.slice(0, ++c);
       if (c % 3 === 0) bip(kim === "N" ? 640 : kim === "K" ? 440 : 320, .025);
       if (c >= metin.length) tam();
-    }, 24);
+    }, 22);
     t.onclick = tam;
   };
 
   const ileri = () => {
     if (!p.isConnected) return;
+    ilerlemeDolu.style.width = Math.round((n / satir.length) * 100) + "%";
     if (n >= satir.length) {
       p.remove();
       return bitince();
@@ -461,7 +588,7 @@ function oynat(kok, i, bitince) {
       const kutu = el("div", "ko-diyalog");
       kutu.append(el("small", "ko-kim K", "Sistem Müdahalesi"));
       konsol.replaceChildren(kutu);
-      return GOREV[gorevAdi](kutu, () => setTimeout(() => yaz("K", "Sistem stabilize edildi. Harika iş çıkardın kaptan.", ileri), 320));
+      return GOREV[gorevAdi](kutu, () => setTimeout(() => yaz("K", "Sistem stabilize edildi. Harika iş çıkardın kaptan.", ileri), 300), hasar);
     }
     yaz(s[0], s.slice(2), ileri);
   };
