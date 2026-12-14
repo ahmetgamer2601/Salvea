@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=JetBrains+Mono:wght@500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=JetBrains+Mono:wght@500;700;800&display=swap");
 .kl{--z:#fffaf0;--y:#1f3d31;--c:#e6d9bf;max-width:860px;margin:auto;color:var(--y);display:grid;gap:18px;padding-bottom:30px}
 html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .kl h1,.kl h2,.kl h3{font-family:Fraunces,Georgia,serif;margin:0}.kl p{margin:4px 0}.kl section{display:grid;gap:10px}
@@ -45,7 +45,7 @@ html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .kl-video{position:relative;display:block;max-width:320px;border-radius:14px;overflow:hidden}.kl-video img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover}.kl-video span{position:absolute;inset:0;margin:auto;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#c0392be6;color:#fff;font-size:20px}
 .kl-bas{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#2f6f55;color:#fff}.kl-onay{display:flex;gap:10px;align-items:center;font-weight:700}.kl-onay input{width:20px;height:20px}
 
-/* --- KAYIP SİNYAL: GELİŞMİŞ KOMUTA KÖPRÜSÜ --- */
+/* --- KAYIP SİNYAL: MASTER EDİTİON KOKPİT & ZORLU BULMACALAR --- */
 .ko-panel{display:grid;gap:10px;padding:18px;border-radius:24px;background:radial-gradient(circle at top right,#263475,#0b0f26 75%);border:1px solid #4e5db844;color:#eef0ff;box-shadow:0 12px 28px #0004}
 .ko-panel p{opacity:.82;font-size:.92rem}
 .ko-bolum{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;text-align:left;border:1px solid #7c8ce033;border-radius:16px;padding:13px 14px;background:#151b3d99;color:inherit;font:700 .95rem system-ui;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
@@ -55,114 +55,119 @@ html[data-tema="koyu"] .kl{--z:#202c27;--y:#eef4ef;--c:#34453d}
 .ko-bolum.bitti b{background:linear-gradient(135deg,#27ae60,#1e8449);box-shadow:0 3px 10px #27ae6066}
 .ko-bolum small{font-family:"JetBrains Mono",monospace;font-size:.75rem;padding:4px 9px;border-radius:8px;background:#ffffff12;color:#a5b4fc}
 
-/* Tam ekran karartmalı, ortalanmış oturaklı kokpit kabini */
-.ko{position:fixed;inset:0;z-index:996;display:grid;place-items:center;padding:14px;background:radial-gradient(circle at center,#0d1333ee,#03050ef8);backdrop-filter:blur(8px);color:#eef2ff;font-family:system-ui}
-.ko-kabin{width:min(100%,680px);height:min(94dvh,850px);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:#0a0e24;border:2px solid #3c4785;box-shadow:0 24px 70px #000c,inset 0 0 0 1px #8fa0ff33;animation:kl-gir .35s ease-out;transition:border-color .3s,box-shadow .3s}
-.ko-kabin.alarm{border-color:#ef4444;box-shadow:0 0 45px #ef444466,inset 0 0 30px #ef444433}
+.ko{position:fixed;inset:0;z-index:996;display:grid;place-items:center;padding:12px;background:radial-gradient(circle at center,#0d1333f0,#02040af8);backdrop-filter:blur(10px);color:#eef2ff;font-family:system-ui}
+.ko-kabin{width:min(100%,700px);height:min(95dvh,880px);display:flex;flex-direction:column;border-radius:28px;overflow:hidden;background:#080b1f;border:2px solid #435096;box-shadow:0 24px 80px #000d,inset 0 0 0 1px #8fa0ff33;animation:kl-gir .35s ease-out;transition:border-color .25s,box-shadow .25s}
+.ko-kabin.alarm{border-color:#ef4444;box-shadow:0 0 55px #ef444488,inset 0 0 35px #ef444444}
+.ko-kabin.odul{border-color:#4ade80;box-shadow:0 0 45px #22c55e66}
 
-/* İlerleme Çubuğu */
-.ko-ilerleme{height:4px;background:#151c42;width:100%}
+.ko-ilerleme{height:5px;background:#151c42;width:100%}
 .ko-ilerleme i{display:block;height:100%;background:linear-gradient(90deg,#38bdf8,#818cf8,#ffd257);transition:width .4s ease}
 
-/* Üst Gösterge Penceresi (Uzay & HUD) */
-.ko-uzay{--x:0;--y:0;position:relative;flex:0 0 40%;min-height:220px;overflow:hidden;background:radial-gradient(ellipse at 25% 70%,#381c7a55,transparent 65%),radial-gradient(ellipse at 80% 20%,#114b5f44,transparent 55%),#040614;touch-action:none;border-bottom:3px solid #2b3469}
+.ko-uzay{--x:0;--y:0;position:relative;flex:0 0 36%;min-height:195px;overflow:hidden;background:radial-gradient(ellipse at 25% 70%,#381c7a66,transparent 65%),radial-gradient(ellipse at 80% 20%,#0e749044,transparent 55%),#030512;touch-action:none;border-bottom:3px solid #2b3469}
 .ko-yildiz{position:absolute;inset:-60px;background:radial-gradient(1.5px 1.5px at 24px 36px,#fff,#0000),radial-gradient(2px 2px at 110px 90px,#9be7ff,#0000),radial-gradient(1px 1px at 170px 25px,#ffd27d,#0000);background-size:190px 150px;translate:calc(var(--x)*-16px) calc(var(--y)*-16px);animation:ko-ak 14s linear infinite}
 .ko-yildiz.iki{background-size:290px 230px;translate:calc(var(--x)*-36px) calc(var(--y)*-36px);animation-duration:8s}@keyframes ko-ak{to{background-position:0 460px,0 460px,0 460px}}
-.ko-gezegen{position:absolute;right:9%;top:18%;width:clamp(115px,23vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 26%,var(--a),var(--b) 66%,#02030a 96%);box-shadow:inset -16px -14px 28px #000c,0 0 42px color-mix(in srgb,var(--b) 55%,transparent);translate:calc(var(--x)*-55px) calc(var(--y)*-40px);animation:ko-yakin 18s ease-out both}@keyframes ko-yakin{from{scale:.45;opacity:.6}}
+.ko-gezegen{position:absolute;right:8%;top:16%;width:clamp(105px,21vw,160px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 26%,var(--a),var(--b) 66%,#02030a 96%);box-shadow:inset -16px -14px 28px #000c,0 0 42px color-mix(in srgb,var(--b) 55%,transparent);translate:calc(var(--x)*-55px) calc(var(--y)*-40px);animation:ko-yakin 18s ease-out both}@keyframes ko-yakin{from{scale:.45;opacity:.6}}
 .ko-gezegen::after{content:"";position:absolute;inset:-14%;border-radius:50%;border:2px solid color-mix(in srgb,var(--a) 35%,transparent);transform:rotateX(72deg) rotateY(-18deg)}
 
-/* Robot / Android Nova Tasarımı */
-.ko-nova{position:absolute;left:50%;bottom:4px;width:150px;margin-left:-75px;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 8px 22px #00e5ff44);animation:kl-suz 3s ease-in-out infinite;pointer-events:none}
+.ko-nova{position:absolute;left:50%;bottom:4px;width:142px;margin-left:-71px;opacity:0;transform:translateY(14px) scale(.94);transition:opacity .4s,transform .4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 8px 22px #00e5ff55);animation:kl-suz 3s ease-in-out infinite;pointer-events:none}
 .ko-nova.var{opacity:1;transform:translateY(0) scale(1)}
 .ko-goz{animation:ko-kirp 4.2s infinite;transform-origin:70px 64px}@keyframes ko-kirp{94%,98%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 .ko-cekirdek{animation:ko-nabiz 1.4s ease-in-out infinite alternate}
 
-/* Kokpit Camı & HUD Çizgileri */
 .ko-cam{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#64d8ff08 50%,#0000 50%) 0 0/100% 4px,radial-gradient(circle at center,transparent 58%,#030511aa 100%);box-shadow:inset 0 0 0 10px #151b3b,inset 0 0 0 12px #4c5bb066}
-.ko-hud{position:absolute;inset:auto 20px 12px 20px;display:flex;justify-content:space-between;align-items:center;font:700 .72rem "JetBrains Mono",monospace;color:#7dd3fcbb;letter-spacing:.05em;pointer-events:none}
-.ko-hud-grup{display:flex;gap:10px;align-items:center}
+.ko-hud{position:absolute;inset:auto 18px 10px 18px;display:flex;justify-content:space-between;align-items:center;font:700 .72rem "JetBrains Mono",monospace;color:#7dd3fccc;letter-spacing:.04em;pointer-events:none}
+.ko-hud-grup{display:flex;gap:12px;align-items:center;background:#080c22cc;padding:4px 10px;border-radius:8px;border:1px solid #3c488a55}
 .ko-led{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80;animation:ko-nabiz 1s infinite alternate}
 .ko-led.uyari{background:#ef4444;box-shadow:0 0 10px #ef4444}
 .ko-uzay.sars{animation:ko-sars .45s}@keyframes ko-sars{20%{transform:translate(-7px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
 
-.ko-ustbar{position:absolute;inset:14px 16px auto 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
-.ko-baslik{padding:6px 13px;border-radius:99px;background:#090d24cc;border:1px solid #5c6bc055;font:700 .8rem "JetBrains Mono",monospace;color:#c7d2fe;backdrop-filter:blur(4px)}
-.ko-kapat{width:36px;height:36px;border:1px solid #ffffff26;border-radius:12px;background:#090d24cc;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .15s}
+.ko-ustbar{position:absolute;inset:12px 14px auto 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.ko-baslik{padding:6px 13px;border-radius:99px;background:#090d24dd;border:1px solid #5c6bc066;font:700 .78rem "JetBrains Mono",monospace;color:#c7d2fe;backdrop-filter:blur(4px)}
+.ko-kapat{width:34px;height:34px;border:1px solid #ffffff26;border-radius:10px;background:#090d24dd;color:#fff;font-size:20px;cursor:pointer;display:grid;place-items:center;transition:background .15s}
 .ko-kapat:hover{background:#b5483d}
 
-/* Alt Komuta Konsolu */
-.ko-konsol{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:18px 20px calc(18px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#1d2554,#0d112b 80%)}
+.ko-konsol{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px 18px calc(16px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 50% 0,#1d2554,#0c1029 80%)}
 .ko-diyalog{display:grid;gap:10px}
-.ko-kim{align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:8px;font:700 .75rem "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;background:#39448a;color:#fff}
+.ko-kim{align-self:flex-start;justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:8px;font:700 .74rem "JetBrains Mono",monospace;letter-spacing:.04em;text-transform:uppercase;background:#39448a;color:#fff}
 .ko-kim::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 .ko-kim.K{background:#784212;color:#ffd27d;border:1px solid #f39c1255}
 .ko-kim.N{background:#0e4d5c;color:#7ef9ff;border:1px solid #00e5ff55}
 .ko-kim.A{background:#283163;color:#c7d2fe;border:1px solid #818cf844}
-.ko-soz{margin:0;padding:14px 16px;border-radius:16px;background:#13193b;border:1px solid #3c488a66;font-size:1.02rem;line-height:1.62;min-height:4.6em;color:#f1f5f9;box-shadow:inset 0 2px 8px #0004;cursor:pointer}
+.ko-soz{margin:0;padding:14px 16px;border-radius:16px;background:#13193b;border:1px solid #3c488a66;font-size:1rem;line-height:1.6;min-height:4.4em;color:#f1f5f9;box-shadow:inset 0 2px 8px #0004;cursor:pointer}
 
-.ko-btn,.ko-sec{border:0;border-radius:14px;padding:13px 16px;font:800 .95rem system-ui;cursor:pointer;background:linear-gradient(180deg,#ffd86b,#f5b922);color:#2b1d00;box-shadow:0 4px 0 #9e7108;transition:transform .12s,filter .15s}
+.ko-btn,.ko-sec{border:0;border-radius:14px;padding:12px 16px;font:800 .94rem system-ui;cursor:pointer;background:linear-gradient(180deg,#ffd86b,#f5b922);color:#2b1d00;box-shadow:0 4px 0 #9e7108;transition:transform .12s,filter .15s}
 .ko-btn:active,.ko-sec:active{transform:translateY(3px);box-shadow:none}
-.ko-btn.ince{background:#ffffff14;color:#cbd5e1;border:1px solid #ffffff22;box-shadow:none;padding:9px 12px;font-size:.85rem}
-.ko-secim{display:grid;gap:10px}
+.ko-btn.ince{background:#ffffff14;color:#cbd5e1;border:1px solid #ffffff22;box-shadow:none;padding:9px 12px;font-size:.82rem}
+.ko-secim{display:grid;gap:9px}
 .ko-sec{background:linear-gradient(180deg,#26306b,#1b224f);color:#eef2ff;border:1px solid #5c6bc066;box-shadow:0 4px 0 #0e1330;text-align:left;line-height:1.4}
-.ko-sec:hover{filter:brightness(1.12)}
+.ko-sec:hover{filter:brightness(1.14)}
 
 /* Görev Kutusu Ortak */
-.ko-gorev-kutu{display:grid;gap:12px;padding:14px;border-radius:18px;background:#080b1f;border:1px solid #39448a}
-.ko-gorev-baslik{margin:0;font-size:.9rem;color:#93c5fd;font-weight:700}
+.ko-gorev-kutu{display:grid;gap:10px;padding:13px;border-radius:18px;background:#070a1c;border:1px solid #3c488a}
+.ko-gorev-baslik{margin:0;font-size:.88rem;color:#93c5fd;font-weight:700;line-height:1.4}
+.ko-ipucu-liste{display:grid;gap:4px;padding:9px 11px;border-radius:12px;background:#111738;border-left:3px solid #ffd257;font:500 .8rem "JetBrains Mono",monospace;color:#e2e8f0;line-height:1.45}
 
-/* Mini Oyun 1: Gerçek Kablo Bağlantı Panosu */
-.ko-pano{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;min-height:195px}
+/* Bulmaca 1: Kriptolu Devre Mantığı */
+.ko-pano{position:relative;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;min-height:185px}
 .ko-pano svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ko-sutun{position:relative;z-index:1;display:grid;gap:12px}
-.ko-uc{width:54px;height:40px;border:2px solid #ffffff33;border-radius:12px;background:#121738;display:grid;place-items:center;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s}
-.ko-uc i{width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
-.ko-uc.sec{border-color:#fff;transform:scale(1.1);box-shadow:0 0 16px currentColor}
-.ko-uc.tamam{background:color-mix(in srgb,currentColor 25%,#121738);border-color:currentColor;cursor:default}
+.ko-sutun{position:relative;z-index:1;display:grid;gap:9px}
+.ko-uc{min-width:74px;height:36px;padding:0 10px;border:2px solid #4f5d9e88;border-radius:10px;background:#121738;color:#e2e8f0;font:700 .84rem "JetBrains Mono",monospace;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s}
+.ko-uc.sec{border-color:#ffd257;background:#2a2410;color:#ffd257;transform:scale(1.06)}
+.ko-uc.tamam{background:#113825;border-color:#4ade80;color:#4ade80;cursor:default}
 
-/* Mini Oyun 2: Hafıza Matrisi */
-.ko-isik{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ko-dugme{height:64px;border:2px solid #ffffff22;border-radius:16px;background:var(--r);opacity:.28;cursor:pointer;transition:opacity .12s,transform .12s,box-shadow .12s}
-.ko-dugme.yan{opacity:1;transform:scale(1.03);border-color:#fff;box-shadow:0 0 28px var(--r)}
+/* Bulmaca 2: Tersine 6'lı Hafıza Matrisi */
+.ko-isik{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ko-dugme{height:54px;border:2px solid #ffffff22;border-radius:14px;background:var(--r);opacity:.26;color:#fff;font:800 1rem "JetBrains Mono",monospace;cursor:pointer;transition:all .12s}
+.ko-dugme.yan{opacity:1;transform:scale(1.04);border-color:#fff;box-shadow:0 0 26px var(--r)}
 
-/* Mini Oyun 3: Frekans Osiloskopu */
-.ko-dalga{display:flex;gap:5px;height:84px;padding:10px;border-radius:14px;background:#040814;border:1px solid #1e3a5f;align-items:center}
-.ko-dalga i{flex:1;height:100%;border-radius:4px;background:linear-gradient(180deg,#5eead4,#0d9488);transform:scaleY(.08);transition:transform .08s}
-.ko-ayar{width:100%;height:36px;accent-color:#ffd257;cursor:pointer}
+/* Bulmaca 3: Çift Harmonik Frekans Denklemi */
+.ko-cift-ayar{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ko-ayar-grup{display:grid;gap:4px;font:700 .78rem "JetBrains Mono",monospace;color:#cbd5e1}
+.ko-ayar{width:100%;height:32px;accent-color:#38bdf8;cursor:pointer}
 
-/* Mini Oyun 4: Lazer Radarı */
-.ko-radar{position:relative;height:195px;border-radius:18px;overflow:hidden;border:2px solid #22c55e55;background:repeating-radial-gradient(circle,#0000 0 28px,#22c55e28 29px 30px),radial-gradient(circle,#072116,#030f0a)}
-.ko-radar::after{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 75%,#22c55e33 100%);animation:ko-don 3s linear infinite;pointer-events:none}@keyframes ko-don{to{transform:rotate(360deg)}}
-.ko-kaya{position:absolute;width:52px;height:48px;border:2px solid #fca5a555;border-radius:42% 58% 50% 50%;background:radial-gradient(circle at 32% 28%,#e2c29f,#6b4c35 72%);box-shadow:0 4px 12px #000a;cursor:pointer;animation:ko-gel 2.3s linear}@keyframes ko-gel{from{scale:.35;opacity:.5}to{scale:1.2;opacity:1}}
+/* Bulmaca 4: Mastermind Şifre Kırıcı */
+.ko-mm-gecmis{display:grid;gap:5px;max-height:115px;overflow-y:auto;padding:2px}
+.ko-mm-satir{display:flex;justify-content:space-between;align-items:center;padding:5px 12px;border-radius:9px;background:#13193b;font:700 .88rem "JetBrains Mono",monospace}
+.ko-mm-giris{display:flex;gap:8px;justify-content:center}
+.ko-mm-hane{width:44px;height:44px;border:2px solid #4f5d9e;border-radius:11px;background:#13193b;color:#ffd257;font:800 1.25rem "JetBrains Mono",monospace;text-align:center;cursor:pointer}
+.ko-mm-hane.aktif{border-color:#ffd257;box-shadow:0 0 12px #ffd25744}
+.ko-rakam-tuslar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ko-rakam{padding:9px 4px;border:1px solid #4f5d9e66;border-radius:9px;background:#1b2352;color:#fff;font:700 .92rem "JetBrains Mono",monospace;cursor:pointer}
+.ko-rakam:hover{background:#2d3a82}
 
-/* Mini Oyun 5: Şifre Kırıcı (Matris) */
-.ko-matris{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ko-kod{padding:14px 6px;border:1px solid #4f5d9e66;border-radius:12px;background:#13193b;color:#a5b4fc;font:700 .95rem "JetBrains Mono",monospace;cursor:pointer;transition:all .15s}
-.ko-kod:hover{background:#222c66;color:#fff}
-.ko-kod.dogru{background:#15803d;border-color:#4ade80;color:#fff}
-.ko-kod.yanlis{background:#991b1b;border-color:#f87171;color:#fff}
+/* Bulmaca 5: 4x4 Reaktör Matrisi (Lights Out) */
+.ko-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:260px;margin:auto;width:100%}
+.ko-hucre{aspect-ratio:1;border:2px solid #3c488a;border-radius:11px;background:#111633;color:#64748b;font:800 .85rem "JetBrains Mono",monospace;cursor:pointer;transition:all .14s}
+.ko-hucre.acik{background:radial-gradient(circle,#4ade80,#15803d);border-color:#bbf7d0;color:#fff;box-shadow:0 0 14px #22c55e66}
 
-/* Mini Oyun 6: Çekirdek Reaktör Dengeleme */
-.ko-reaktor-bar{position:relative;height:36px;border-radius:12px;background:#121836;border:2px solid #3c488a;overflow:hidden}
-.ko-reaktor-hedef{position:absolute;top:0;bottom:0;background:#22c55e44;border-left:2px solid #4ade80;border-right:2px solid #4ade80}
-.ko-reaktor-ibre{position:absolute;top:0;bottom:0;width:6px;background:#ffd257;box-shadow:0 0 12px #ffd257;border-radius:4px}
-.ko-sarj{display:flex;gap:8px;justify-content:center}
-.ko-sarj i{width:28px;height:10px;border-radius:99px;background:#1e264d;border:1px solid #4f5d9e}
-.ko-sarj i.dolu{background:#4ade80;box-shadow:0 0 10px #4ade80;border-color:#fff}
-
-/* Mini Oyun 7: Yörünge Kalibrasyonu */
-.ko-rota-alan{display:flex;align-items:center;justify-content:space-around;gap:14px;padding:10px}
-.ko-pusula{position:relative;width:120px;height:120px;border-radius:50%;border:2px solid #38bdf866;background:radial-gradient(circle,#0c1e38,#050a1a)}
+/* Bulmaca 6: Sınırlı Hamleli Vektör Hesabı */
+.ko-rota-alan{display:flex;align-items:center;justify-content:space-around;gap:12px;padding:4px}
+.ko-pusula{position:relative;width:110px;height:110px;border-radius:50%;border:2px solid #38bdf866;background:radial-gradient(circle,#0c1e38,#050a1a)}
 .ko-pusula-hedef{position:absolute;inset:0;transform:rotate(var(--h));pointer-events:none}
 .ko-pusula-hedef::after{content:"";position:absolute;top:-5px;left:50%;margin-left:-8px;width:16px;height:10px;border-radius:4px;background:#4ade80;box-shadow:0 0 12px #4ade80}
-.ko-pusula-ok{position:absolute;inset:14px;transform:rotate(var(--a));transition:transform .08s}
+.ko-pusula-ok{position:absolute;inset:12px;transform:rotate(var(--a));transition:transform .2s}
 .ko-pusula-ok::before{content:"";position:absolute;top:0;left:50%;margin-left:-2px;width:4px;height:50%;background:#ffd257;border-radius:4px}
 .ko-pusula-ok::after{content:"";position:absolute;top:50%;left:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#38bdf8}
-.ko-rota-tuslar{display:grid;gap:8px}
+.ko-rota-tuslar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+
+/* Bulmaca 7: Asal Sayı & Filtreli Radar İmhası */
+.ko-radar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ko-hedef-tas{padding:12px 6px;border:2px solid #f59e0b66;border-radius:12px;background:radial-gradient(circle at 30% 30%,#45271a,#1c110c);color:#fde68a;font:800 1.05rem "JetBrains Mono",monospace;cursor:pointer;transition:all .15s}
+.ko-hedef-tas:hover{border-color:#ffd257;transform:scale(1.04)}
+.ko-hedef-tas.vurulmus{opacity:.22;border-color:#22c55e;color:#4ade80;pointer-events:none}
+
+/* Bulmaca 8: Yapay Zekâ Mantık Sorgusu */
+.ko-sorgu-siklar{display:grid;gap:8px}
+.ko-sorgu-btn{padding:11px 14px;border:1px solid #5c6bc077;border-radius:12px;background:#161d45;color:#e2e8f0;font:700 .88rem system-ui;text-align:left;cursor:pointer;transition:all .15s}
+.ko-sorgu-btn:hover{background:#24306e;border-color:#ffd257}
+
+/* Görev Başarısız / Patlama Ekranı */
+.ko-gameover{display:grid;gap:14px;text-align:center;padding:24px 16px;border-radius:20px;background:radial-gradient(circle,#3b1219,#14070b);border:2px solid #ef4444}
+.ko-gameover h3{margin:0;color:#fca5a5;font-size:1.3rem}
 
 @media(max-width:520px){
   .ko{padding:0}
   .ko-kabin{height:100dvh;border-radius:0;border:0}
-  .ko-uzay{flex:0 0 36%}
+  .ko-uzay{flex:0 0 33%}
 }
 @media(prefers-reduced-motion:reduce){.ko *{animation:none!important}}
