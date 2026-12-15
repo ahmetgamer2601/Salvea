@@ -1,8 +1,8 @@
 // Kulüpler: kurulum, üyelik onayı, toplantı/etkinlik kaydı, takvim, rapor. Tüm kullanıcı metni textContent ile basılır.
 import { db } from "../firebase.js";
 import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, addDoc, collection, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { sahne, tanitim, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js";
-import { oyunPaneli } from "../kulup-oyun.js?v=3";
+import { sahne, tanitim, yarisOyna, puanla, hafta as yarisHaftasi } from "../kulup-ek.js?v=4";
+import { oyunPaneli } from "../kulup-oyun2.js";
 import { KULUP, gun, haftalar, kalan } from "../kulup-veri.js";
 export const html = `<div class="kl" id="kl"></div>`;
 export const max = "720px";
