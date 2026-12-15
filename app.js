@@ -8,6 +8,7 @@ import { yoldasBaslat } from "./pet-yoldas.js";
 import { onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const $g = id => document.getElementById(id);
+const splashKapat = () => { const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
 const ROTA = {
   home: { key: "home", mod: me => me.role === "teacher" ? import("./views/teacher.js") : import("./views/student.js") },
@@ -73,8 +74,8 @@ async function hataSayfasi(tur, ayrinti) {
   try {
     const mod = await import("./views/hata.js"), root = document.createElement("div"); root.className = "view v-hata"; root.innerHTML = mod.html;
     view.replaceChildren(root); shell.style.maxWidth = mod.max || ""; document.title = "Salvea · " + (tur === "404" ? "Sayfa bulunamadı" : "Bir sorun oluştu");
-    await mod.default({ ...baglam(root, new URLSearchParams(), t), tur, ayrinti }); $g("splash")?.remove();
-  } catch (e) { hata({ message: ayrinti || tur }); $g("splash")?.remove(); }
+    await mod.default({ ...baglam(root, new URLSearchParams(), t), tur, ayrinti }); splashKapat();
+  } catch (e) { hata({ message: ayrinti || tur }); splashKapat(); }
 }
 
 async function render() {
@@ -98,7 +99,7 @@ async function render() {
   if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
   if (t === tok) bar.hidden = true;
   uyariDene();
-  $g("splash")?.remove();
+  splashKapat();
 }
 
 // Bildirimler kapalıysa (3 günde bir) ince bir hatırlatma çubuğu göster
