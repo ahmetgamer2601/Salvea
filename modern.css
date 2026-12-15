@@ -1,0 +1,32 @@
+/* Salvea modern katman: hareket, dokunma ve ekran uyumu. Renk içermez, açık ve koyu temayı bozmaz. */
+:root{--ease:cubic-bezier(.22,1,.36,1);--yay:cubic-bezier(.34,1.56,.64,1)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;scroll-padding-top:12px}
+body{overflow-x:clip;overscroll-behavior-y:contain;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a,button,summary,select,label,[role=button]{touch-action:manipulation}
+img,svg,video,canvas{max-width:100%}
+.shell{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+/* Sayfa girişi: bloklar sırayla, yumuşak yükselir (sohbet ve soru akışı hariç: onlar kendi düzenini yönetir) */
+.view{animation:none;overflow-wrap:anywhere}
+.view:not(.v-sohbet):not(.v-soru)>*{animation:m-gir .55s var(--ease) backwards}
+.view:not(.v-sohbet):not(.v-soru)>:nth-child(2){animation-delay:.05s}.view:not(.v-sohbet):not(.v-soru)>:nth-child(3){animation-delay:.1s}
+.view:not(.v-sohbet):not(.v-soru)>:nth-child(4){animation-delay:.15s}.view:not(.v-sohbet):not(.v-soru)>:nth-child(5){animation-delay:.2s}
+.view:not(.v-sohbet):not(.v-soru)>:nth-child(6){animation-delay:.25s}.view:not(.v-sohbet):not(.v-soru)>:nth-child(n+7){animation-delay:.3s}
+@keyframes m-gir{from{opacity:0;transform:translateY(16px) scale(.985)}}
+/* Dokunma geri bildirimi */
+.btn:active,.dk:active,button:not(:disabled):active{scale:.97}
+.dk[aria-current] svg{animation:m-pop .5s var(--yay)}
+@keyframes m-pop{from{transform:translateY(4px) scale(.7)}}
+.sheet{animation:m-sheet .34s var(--yay)}.scrim{animation:fade .25s var(--ease)}
+@keyframes m-sheet{from{opacity:0;transform:translateY(20px) scale(.97)}}
+/* Açılış ekranı: yumuşak kapanır */
+.splash{transition:opacity .4s var(--ease)}.splash.bit{opacity:0;pointer-events:none}
+.splash .tile{animation:m-nefes 1.6s ease-in-out infinite}@keyframes m-nefes{50%{transform:scale(1.07)}}
+/* Telefon: dar kenar boşluğu, iPhone'da yazı kutusuna dokununca yakınlaşmayı önleyen 16px */
+@media(max-width:700px){
+  .shell{padding-top:16px;padding-bottom:56px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+  input,select,textarea{font-size:max(16px,1em)}
+  .sheet{max-width:none}
+}
+/* Geniş ekran: boşluk biraz artar */
+@media(min-width:1280px){.shell{padding-top:36px}}
+@media(prefers-reduced-motion:reduce){.view>*,.dk svg,.sheet,.scrim,.splash .tile{animation:none!important}.splash{transition:none}}
