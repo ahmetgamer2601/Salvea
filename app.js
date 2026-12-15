@@ -129,6 +129,15 @@ document.addEventListener("click", e => {
 window.addEventListener("hashchange", render);
 // Telefondaki bildirime dokunulunca uygulama zaten açıksa ilgili sayfaya geç
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => { const g = e.data && e.data.git; if (g && g.startsWith("#/")) { if (location.hash === g) render(); else location.hash = g; } });
+// Hız 1: zayıf cihazda yalnız cam bulanıklığı kapanır (animasyonlar kalır); sekme gizliyken animasyonlar durur
+{ const d = document.documentElement, k = navigator.connection || {}, zayif = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || k.saveData;
+  d.classList.toggle("hafif", !!zayif); document.addEventListener("visibilitychange", () => d.classList.toggle("gizli", document.hidden)); }
+// Hız 2: sayfa dosyaları önceden indirilir (boşta sırayla; menüye dokunur dokunmaz o sayfa da), geçişler anında açılır
+const onyuklenen = new Set(), bosta = f => (window.requestIdleCallback || (g => setTimeout(g, 1200)))(f);
+const onyukle = k => { if (!ROTA[k] || onyuklenen.has(k) || k === ayir().rota) return; onyuklenen.add(k); try { Promise.resolve(ROTA[k].mod(me)).catch(() => onyuklenen.delete(k)); } catch (_) { onyuklenen.delete(k); } };
+for (const t of ["pointerdown", "touchstart", "mouseover"]) document.addEventListener(t, e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a) onyukle(a.getAttribute("href").replace(/^#\/?/, "").split("?")[0]); }, { passive: true, capture: true });
+const yavas = (navigator.connection || {}), cokYavas = yavas.saveData || /(^|-)2g$/.test(yavas.effectiveType || "");
+if (!cokYavas) setTimeout(() => { let i = 0; const sira = ["akis", "gorev", "sohbet", "kisi", "soru", "program", "salvion", "kulup", "bahce", "ayarlar"], adim = () => { if (i < sira.length) { onyukle(sira[i++]); bosta(adim); } }; bosta(adim); }, 2500);
 mountNav(me, (ROTA[ayir().rota] || ROTA[varsayilan]).key);
 render();
 try { yoldasBaslat(me); } catch (_) {}   // sınıf hayvanı sayfalar arasında seni takip eder (ayarlardan kapatılır)
