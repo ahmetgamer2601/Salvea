@@ -1,19 +1,20 @@
 // 32. Koltuk: birinci şahıs kokpit oyunu. Satır dili: A anlatıcı, K gemi yapay zekâsı, N Nova, ? seçim (seçenek>cevap), * görev.
 import { DURAK } from "./kulup-ek.js?v=4";
+import { bip, MUZIK, BULMACA } from "./kulup-bulmaca.js?v=1";
 // her bölümde 3 görev; A anlatıcı, K gemi aklı PUSULA, N Deren, ? seçim, * görev
 const BOLUM = [
 `A:Ufuk-7 okul gemisi. Sabah yoklaması. Gemide 31 öğrenci var, ekranda ise 32 koltuk yanıyor.
-K:Günaydın kaptan. Küçük bir sorun var: 32. koltuk ısınıyor. Orada kimse oturmuyor.
-*sifre:KOLTUK
+K:Günaydın kaptan. 32. koltuk ısınıyor ve altındaki kutu kilitli. Orada kimse oturmuyor.
+*kilit
 A:Koltuğun altından yıpranmış bir yaka kartı çıktı. Fotoğrafı kazınmış, adı silinmiş.
 K:Kayıtlarıma baktım. Böyle biri hiç olmamış. Sorun şu: kayıtlarımda tam 412 günlük bir boşluk var.
 ?Koltuğun sahibini arayalım>PUSULA duraksadı. “Aramaya başlarsan bulacakların hoşuna gitmeyebilir.”|Önce mürettebata soralım>Herkese sordun. Otuz kişi “bilmiyorum” dedi. Biri gözlerini kaçırdı.
 K:Koltuğun güç hattı geminin altına gidiyor. Hattı onarırsan nereye bağlı olduğunu görürüz.
-*devre
+*hat
 A:Ekranda bir harita belirdi. Hat, planlarda olmayan bir odada bitiyor.
 A:Tam o sırada hoparlörden fısıltı gibi bir ses geldi.
 N:Yoklamada... benim adım neden okunmadı?
-*kalkan
+*fisilti
 K:Gemi sarsıldı. Kaptan, o ses bir kayıt değil. Canlı.`,
 `K:Güvenlik kameralarını açıyorum. Kamera 4 bozuk. Daha doğrusu biri onu bozmuş.
 *dalga
@@ -98,8 +99,6 @@ const YUZ = {
   K: svg("0 0 200 220", `<defs><radialGradient id="kd" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#c9cde0"/><stop offset="1" stop-color="#6b7092"/></radialGradient><radialGradient id="ke"><stop offset="0" stop-color="#fff6c8"/><stop offset=".45" stop-color="#ffb02e"/><stop offset="1" stop-color="#a8480a"/></radialGradient></defs><ellipse class="ko-halka" cx="100" cy="112" rx="92" ry="24" fill="none" stroke="#ffb02e" stroke-width="3" stroke-dasharray="30 14"/><path d="M100 46V22" stroke="#aab" stroke-width="5"/><circle cx="100" cy="18" r="9" fill="#ffb02e"/><circle cx="100" cy="112" r="66" fill="url(#kd)"/><path d="M36 100q64-24 128 0M40 140q60 22 120 0" stroke="#565c80" stroke-width="3" fill="none"/><circle cx="100" cy="112" r="34" fill="#171b36" stroke="#8a90b4" stroke-width="7"/><circle class="ko-goz" cx="100" cy="112" r="21" fill="url(#ke)"/><circle cx="91" cy="103" r="6" fill="#fff" opacity=".85"/><g fill="#565c80"><rect x="22" y="100" width="16" height="30" rx="8"/><rect x="162" y="100" width="16" height="30" rx="8"/></g>`)
 };
 const MANZARA = [`<path d="M0 100V78q50-12 100 0t100-4v26z" fill="#0b1030"/><path d="M40 78l8-30 8 30M48 48a9 5 0 01-10-6" stroke="#8aa" stroke-width="2" fill="none"/>`, `<path d="M0 100V76q60-18 120-2t80-6v32z" fill="#4a4a55"/><path d="M146 76l6-48h12l6 48z" fill="#2b2b38"/><circle cx="158" cy="24" r="7" fill="#ffd257"/>`, `<path d="M0 100V70l40 10 35-22 40 24 45-18 40 14v22z" fill="#6b2416"/><path d="M70 82l45-38M106 36a14 10 40 0119 16" stroke="#d9a58a" stroke-width="3" fill="none"/>`, `<g fill="#6d5846"><path d="M10 80l20-14 24 8-6 18-28 2z"/><path d="M150 60l18-12 22 10-10 18z"/><circle cx="100" cy="88" r="9"/></g>`, `<g stroke="#f2c88a" stroke-width="5" fill="none" opacity=".35"><path d="M0 62q50-18 100 0t100 0M0 80q50 18 100 0t100 0M0 95q50-14 100 0t100 0"/></g>`, `<ellipse cx="100" cy="88" rx="150" ry="20" fill="none" stroke="#f6dfa0" stroke-width="9" opacity=".5"/><g fill="#dff"><path d="M30 70l6-12 6 12-6 12zM160 82l5-10 5 10-5 10z"/></g>`, `<path d="M0 100q100-44 200 0z" fill="#3a3560"/><path d="M84 78V58l16-13 16 13v20z" fill="#232043"/><rect x="94" y="62" width="12" height="11" fill="#ffd257"/>`];
-let ses = null;
-const bip = (h, s = .12, g0 = .06) => { try { ses = ses || new (window.AudioContext || window.webkitAudioContext)(); ses.resume(); const o = ses.createOscillator(), g = ses.createGain(), t = ses.currentTime; o.frequency.value = h; g.gain.setValueAtTime(g0, t); g.gain.exponentialRampToValueAtTime(.001, t + s); o.connect(g).connect(ses.destination); o.start(); o.stop(t + s); } catch (_) {} };
 const GOREV = {
   sifre(a, bitti, kelime) { const h = [...kelime]; let karisik; do { karisik = [...h].sort(() => Math.random() - .5); } while (karisik.join("") === kelime); let n = 0; const yuva = el("div", "ko-yuva"), tas = el("div", "ko-harfler"); h.forEach(() => yuva.append(el("b")));
     karisik.forEach(x => { const b = btn(x, () => { if (x !== h[n]) { bip(120, .3); b.classList.add("hata"); return setTimeout(() => b.classList.remove("hata"), 350); } yuva.children[n].textContent = x; yuva.children[n].classList.add("dolu"); b.disabled = true; bip(440 + n * 70); if (++n === h.length) setTimeout(bitti, 700); }, "ko-harf"); tas.append(b); });
@@ -140,19 +139,23 @@ const GOREV = {
       setTimeout(yeni, 850 - n * 25); };
     say(); a.append(yaz, k); setTimeout(yeni, 600); }
 };
+Object.assign(GOREV, BULMACA);
 function oynat(kok, i, bitince) {
-  const p = el("div", "ko"), c = el("div", "ko-cihaz"), uzay = el("div", "ko-uzay"), gez = el("i", "ko-gezegen"), kisi = el("div", "ko-kisi"), man = el("div", "ko-manzara"), konsol = el("div", "ko-konsol"), cubuk = el("i", "ko-ilerleme"), satir = tam(i), gorevSay = satir.filter(x => x[0] === "*").length, ara = "kl_32ara_" + i; let n = 0, zm = 0; try { n = Math.min(satir.length - 1, +localStorage.getItem(ara) || 0); } catch (_) {}
+  if (!document.getElementById("k32-css")) { const l = el("link"); l.id = "k32-css"; l.rel = "stylesheet"; l.href = "kulup-32.css?v=1"; document.head.append(l); }
+  const p = el("div", "k32"), c = el("div", "ko-cihaz"), uzay = el("div", "ko-uzay"), gez = el("i", "ko-gezegen"), kisi = el("div", "ko-kisi"), man = el("div", "ko-manzara"), konsol = el("div", "ko-konsol"), cubuk = el("i", "ko-ilerleme"), satir = tam(i), gorevSay = satir.filter(x => x[0] === "*").length, ara = "kl_32ara_" + i; let n = 0, zm = 0; try { n = Math.min(satir.length - 1, +localStorage.getItem(ara) || 0); } catch (_) {}
   gez.style.setProperty("--a", DURAK[i][2]); gez.style.setProperty("--b", DURAK[i][3]); man.innerHTML = svg("0 0 200 100", MANZARA[i]);
-  uzay.append(el("i", "ko-yildiz"), el("i", "ko-yildiz iki"), gez, man, kisi, btn("×", () => { clearInterval(zm); p.remove(); }, "ko-kapat"), el("b", "ko-baslik", `Bölüm ${i + 1} · ${AD[i]}`), cubuk);
+  const sesDugme = btn("♪", () => sesDugme.classList.toggle("kapali", MUZIK.sessiz()), "ko-ses" + (MUZIK.kapali ? " kapali" : "")); sesDugme.setAttribute("aria-label", "Sesi aç veya kapat");
+  const kapat = () => { clearInterval(zm); MUZIK.dur(); p.remove(); removeEventListener("hashchange", kapat); };
+  uzay.append(el("i", "ko-yildiz"), el("i", "ko-yildiz iki"), gez, man, kisi, btn("×", () => kapat(), "ko-kapat"), sesDugme, el("b", "ko-baslik", `Bölüm ${i + 1} · ${AD[i]}`), cubuk);
   uzay.onpointermove = e => { const r = uzay.getBoundingClientRect(); uzay.style.setProperty("--x", ((e.clientX - r.left) / r.width - .5).toFixed(2)); uzay.style.setProperty("--y", ((e.clientY - r.top) / r.height - .5).toFixed(2)); };
   const perde = el("div", "ko-perde"); perde.append(el("small", "", `BÖLÜM ${i + 1}`), el("h2", "", AD[i]), el("p", "", n ? "Kaldığın yerden devam ediyorsun." : "32. Koltuk"));
-  c.append(uzay, konsol, perde); p.append(c); kok.append(p); setTimeout(() => perde.remove(), 2600);
+  c.append(uzay, konsol, perde); p.append(c); document.body.append(p); addEventListener("hashchange", kapat); MUZIK.basla(); setTimeout(() => perde.remove(), 2600);
   const goster = k => { kisi.innerHTML = YUZ[k] || ""; kisi.className = "ko-kisi " + (YUZ[k] ? "var " + k : ""); };
   const yaz = (kim, metin, sonra) => { clearInterval(zm); goster(kim); const t = el("p", "ko-soz " + kim); konsol.replaceChildren(el("small", "ko-kim " + kim, { A: "Seyir defteri", K: "PUSULA", N: "Deren" }[kim]), t); let h = 0;
     const tam = () => { clearInterval(zm); h = metin.length; t.textContent = metin; if (!konsol.querySelector(".ko-btn")) konsol.append(btn("Devam ▸", sonra)); };
     zm = setInterval(() => { t.textContent = metin.slice(0, ++h); if (h % 3 === 0 && kim !== "A") bip(kim === "N" ? 640 : 380, .03, .03); if (h >= metin.length) tam(); }, 24); t.onclick = tam; };
   const ileri = () => {
-    if (!p.isConnected) return; cubuk.style.width = n / satir.length * 100 + "%"; if (n >= satir.length) { try { localStorage.removeItem(ara); } catch (_) {} p.remove(); return bitince(); } try { localStorage.setItem(ara, n); } catch (_) {} const s = satir[n++];
+    if (!p.isConnected) return; cubuk.style.width = n / satir.length * 100 + "%"; if (n >= satir.length) { try { localStorage.removeItem(ara); } catch (_) {} kapat(); return bitince(); } try { localStorage.setItem(ara, n); } catch (_) {} const s = satir[n++]; p.classList.toggle("gorevde", s[0] === "*"); konsol.scrollTop = 0;
     if (s[0] === "?") { goster(""); const L = el("div", "ko-secim"); s.slice(1).split("|").forEach(x => { const [sec, cevap] = x.split(">"); L.append(btn(sec, () => yaz("A", cevap, ileri), "ko-sec")); }); return konsol.replaceChildren(el("small", "ko-kim K", "Kararın"), L); }
     if (s[0] === "*") { goster(""); konsol.replaceChildren(el("small", "ko-kim K", `Görev ${satir.slice(0, n).filter(x => x[0] === "*").length}/${gorevSay}`)); const [ad, arg] = s.slice(1).split(":"); uzay.classList.add("sars"); setTimeout(() => uzay.classList.remove("sars"), 500); return GOREV[ad](konsol, () => { if (!p.isConnected) return; [523, 659, 784].forEach((h, x) => setTimeout(() => bip(h, .3), x * 110)); const t = el("div", "ko-zafer", "✓ Görev tamam"); c.append(t); setTimeout(() => { t.remove(); if (p.isConnected) ileri(); }, 1300); }, arg); }
     yaz(s[0], s.slice(2), ileri);
