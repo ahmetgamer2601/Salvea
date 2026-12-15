@@ -3,13 +3,13 @@ import { doc, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com
 import { SORU_BANKASI } from "./soru-bankasi.js";
 import { gun } from "./kulup-veri.js";
 // Hikâye: Kayıp Sinyal. [gereken yakıt, yer, gezegen renkleri, bölüm metni]
-export const DURAK = [[0, "Dünya", "#7fe0a0", "#1b6fb8", "Bir marketin eski radyosundan cılız bir ses duyuldu: “Orada biri var mı?” Kimse cevap vermemiş. Siz vermeye karar verdiniz."],
-[80, "Ay", "#f4f1e4", "#8d8a84", "Ay’daki paslı fenerde bir not buldunuz. Sinyalin sahibinin adı Nova. Uzun zamandır tek başına."],
-[180, "Mars", "#ffb08a", "#a8361f", "Kızıl fırtına anteni devirmek üzere. Herkes bir ucundan tutunca anten ayakta kaldı ve ses netleşti."],
-[290, "Asteroit Kuşağı", "#d9c3a5", "#5e4a3a", "Her mürettebat üyesi kayaların arasında farklı bir geçit görüyor. Yol, ancak herkes dinlenince bulundu."],
-[410, "Jüpiter", "#ffe2b0", "#b5733c", "Dev fırtınada vazgeçmek üzereydiniz. Nova’dan mesaj geldi: “Kimsenin geleceğini sanmıyordum.” Geri dönmediniz."],
-[540, "Satürn", "#fbe9b0", "#c29a45", "Halkaların ardında küçücük, loş bir gezegen görünüyor. Tek penceresinde bir ışık yanıp sönüyor."],
-[680, "Nova’nın Gezegeni", "#f7c6ff", "#6c3df4", "Kapıyı Nova açtı. “Artık mürettebatta bir kişi daha var,” dediniz. Gezegen ışıl ışıl oldu. Görev tamam."]];
+export const DURAK = [[0, "Fazladan Koltuk", "#7fe0a0", "#1b6fb8", "31 öğrencili gemide 32 koltuk yanıyor. Biri unutulmuş. Kim olduğunu bulmak size kaldı."],
+[80, "Kamera 4", "#f4f1e4", "#8d8a84", "Kameralar onarıldı. Masanın ucunda tek başına oturan bir kız var."],
+[180, "Alt Güverte", "#ffb08a", "#a8361f", "Planlarda olmayan bir odadan ses geliyor. Adı: Deren."],
+[290, "Silinen İmza", "#d9c3a5", "#5e4a3a", "Adını engelleyen emrin altında kaptanlık imzası çıktı."],
+[410, "412 Gün", "#ffe2b0", "#b5733c", "Silinen günler geri geliyor. Herkesin bir payı var."],
+[540, "Deren’in Defteri", "#fbe9b0", "#c29a45", "Yarın limana yanaşılacak. Listede olmayan inemeyecek."],
+[680, "32. Koltuk", "#f7c6ff", "#6c3df4", "Yoklama yeniden okunuyor. Bu kez eksik yok."]];
 export const hafta = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return gun(d); };
 export function puanla(kayitlar, skorlar, id) {
   const H = {}; skorlar.filter(s => s.kulup === id && s.puan > 0).forEach(s => { (H[s.hafta] ||= []).push(s.puan); });
@@ -30,7 +30,7 @@ export function sahne(renk, puan) {
 }
 export function tanitim(kok) {
   try { if (localStorage.getItem("kl_tanitim")) return; localStorage.setItem("kl_tanitim", "1"); } catch (_) {}
-  const S = [["Kayıp Sinyal", DURAK[0][4]], ["Roket nasıl ilerler?", "Her toplantı 10, her etkinlik 20, her hizmet saati 2 yakıt verir. Haftalık görevde kulübün ortalaması da yakıta eklenir. Yolculuk yaklaşık 5-7 hafta sürer."], ["Senin görevin", "Her hafta 10 soruluk görevi çöz. Sorular zorlayıcı; bir kısmı kulübünle ilgili. Ne kadar iyi çözersen roket o kadar hızlanır."]];
+  const S = [["32. Koltuk", DURAK[0][4]], ["Roket nasıl ilerler?", "Her toplantı 10, her etkinlik 20, her hizmet saati 2 yakıt verir. Haftalık görevde kulübün ortalaması da yakıta eklenir. Yolculuk yaklaşık 5-7 hafta sürer."], ["Senin görevin", "Her hafta 10 soruluk görevi çöz. Sorular zorlayıcı; bir kısmı kulübünle ilgili. Ne kadar iyi çözersen roket o kadar hızlanır."]];
   let n = 0; const p = el("div", "kl-perde"), k = el("div", "kl-sihir"), ciz = () => { const b = el("button", "kl-btn", n < 2 ? "Devam" : "Göreve hazırım"); b.onclick = () => { if (++n > 2) p.remove(); else ciz(); }; k.replaceChildren(el("small", "", `${n + 1}/3`), el("h2", "", S[n][0]), el("p", "", S[n][1]), b); }; ciz(); p.append(k); kok.append(p);
 }
 // kulübe özel sorular: doğru cevap ilk sırada
