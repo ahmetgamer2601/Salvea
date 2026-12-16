@@ -20,6 +20,7 @@ const ROTA = {
   soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
   kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
   bahce: { key: "bahce", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
+  mahalle: { key: "bahce", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
