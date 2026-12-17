@@ -98,7 +98,7 @@ async function render() {
   window.__route = rota; setActive(r.key); window.scrollTo(0, 0);
   try { await mod.default(baglam(root, query, t)); }
   catch (e) { console.error(e); if (t === tok) S.show("Sayfa tam yüklenemedi: " + (e.code || e.message)); }
-  if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {}); if (rota === "home" && t === tok) import("./ana-hizli.js").then(m => m.hizli({ me, root })).catch(() => {});
+  if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
   if (t === tok) bar.hidden = true;
   uyariDene();
   splashKapat();
@@ -141,5 +141,6 @@ for (const t of ["pointerdown", "touchstart", "mouseover"]) document.addEventLis
 const yavas = (navigator.connection || {}), cokYavas = yavas.saveData || /(^|-)2g$/.test(yavas.effectiveType || "");
 if (!cokYavas) setTimeout(() => { let i = 0; const sira = ["akis", "gorev", "sohbet", "kisi", "soru", "program", "salvion", "kulup", "oyunlar", "ayarlar"], adim = () => { if (i < sira.length) { onyukle(sira[i++]); bosta(adim); } }; bosta(adim); }, 2500);
 mountNav(me, (ROTA[ayir().rota] || ROTA[varsayilan]).key);
+import("./dokunus.js").then(m => m.baslat()).catch(() => {});
 render();
 try { yoldasBaslat(me); } catch (_) {}   // sınıf hayvanı sayfalar arasında seni takip eder (ayarlardan kapatılır)
