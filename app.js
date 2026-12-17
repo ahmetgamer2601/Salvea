@@ -98,7 +98,7 @@ async function render() {
   window.__route = rota; setActive(r.key); window.scrollTo(0, 0);
   try { await mod.default(baglam(root, query, t)); }
   catch (e) { console.error(e); if (t === tok) S.show("Sayfa tam yüklenemedi: " + (e.code || e.message)); }
-  if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
+  if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {}); if (rota === "home" && t === tok) import("./ana-hizli.js").then(m => m.hizli({ me, root })).catch(() => {});
   if (t === tok) bar.hidden = true;
   uyariDene();
   splashKapat();
