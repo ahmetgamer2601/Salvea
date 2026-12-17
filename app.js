@@ -19,8 +19,9 @@ const ROTA = {
   kultur: { key: "kultur", baslik: "Bilgi kartları", mod: () => import("./views/kultur.js") },
   soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
   kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
-  bahce: { key: "bahce", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
-  mahalle: { key: "bahce", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js") },
+  oyunlar: { key: "oyunlar", baslik: "Ortak Oyunlar", mod: () => import("./views/oyunlar.js") },
+  bahce: { key: "oyunlar", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
+  mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
@@ -138,7 +139,7 @@ const onyuklenen = new Set(), bosta = f => (window.requestIdleCallback || (g => 
 const onyukle = k => { if (!ROTA[k] || onyuklenen.has(k) || k === ayir().rota) return; onyuklenen.add(k); try { Promise.resolve(ROTA[k].mod(me)).catch(() => onyuklenen.delete(k)); } catch (_) { onyuklenen.delete(k); } };
 for (const t of ["pointerdown", "touchstart", "mouseover"]) document.addEventListener(t, e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a) onyukle(a.getAttribute("href").replace(/^#\/?/, "").split("?")[0]); }, { passive: true, capture: true });
 const yavas = (navigator.connection || {}), cokYavas = yavas.saveData || /(^|-)2g$/.test(yavas.effectiveType || "");
-if (!cokYavas) setTimeout(() => { let i = 0; const sira = ["akis", "gorev", "sohbet", "kisi", "soru", "program", "salvion", "kulup", "bahce", "ayarlar"], adim = () => { if (i < sira.length) { onyukle(sira[i++]); bosta(adim); } }; bosta(adim); }, 2500);
+if (!cokYavas) setTimeout(() => { let i = 0; const sira = ["akis", "gorev", "sohbet", "kisi", "soru", "program", "salvion", "kulup", "oyunlar", "ayarlar"], adim = () => { if (i < sira.length) { onyukle(sira[i++]); bosta(adim); } }; bosta(adim); }, 2500);
 mountNav(me, (ROTA[ayir().rota] || ROTA[varsayilan]).key);
 render();
 try { yoldasBaslat(me); } catch (_) {}   // sınıf hayvanı sayfalar arasında seni takip eder (ayarlardan kapatılır)
