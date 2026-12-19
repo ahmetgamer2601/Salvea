@@ -816,25 +816,25 @@ S.market = golge(kon(mk(136, 108, c => {
 }), [52, 36, 22]), 68, 104, 58);
 
 const msKap = () => { const l = k.cn | 0; return { tur: 12 + 4 * l, yig: 30 + 10 * l }; };
-const MCANTA = [["Büyük Çanta", 600, "Çanta 12 → 16 bölme, her üründen 30 → 40 taşırsın"], ["Gezgin Çantası", 1800, "Çanta 16 → 20 bölme, her üründen 40 → 50 taşırsın"], ["Usta Sırt Çantası", 4500, "Çanta 20 → 24 bölme, her üründen 50 → 60 taşırsın"]];
-const msFy = id => id.startsWith("usta") ? 750 : id.startsWith("canta") ? MCANTA[+id.slice(5)][1] : msB[id] * 5;
+const MCANTA = [["Büyük Çanta", 1500, "Çanta 12 → 16 bölme, her üründen 30 → 40 taşırsın"], ["Gezgin Çantası", 4500, "Çanta 16 → 20 bölme, her üründen 40 → 50 taşırsın"], ["Usta Sırt Çantası", 10000, "Çanta 20 → 24 bölme, her üründen 50 → 60 taşırsın"]];
+const msFy = id => id.startsWith("usta") ? 2500 : id.startsWith("canta") ? MCANTA[+id.slice(5)][1] : msB[id] * 12;
 const msLg = (c, y0, y1, a, b) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
 const msIcOlustur = (W, H) => {
   const FL = 78, cx0 = W - 122, wC = W - 8 - cx0, KY = 144, Pc = [], bg = mk(W, H), c = bg.getContext("2d"), pc = (cv, x, by) => Pc.push({ cv, x, by, w: cv.width }); c.imageSmoothingEnabled = false;
-  const kasaP = (w, h, ids) => kon(mk(w, h, g => { R(g, "#a9743f", 0, 14, w, h - 14); R(g, "#6e4526", 0, 14, w, 2); R(g, "#6e4526", 0, h - 2, w, 2); R(g, "#6e4526", 0, 14, 2, h - 14); R(g, "#6e4526", w - 2, 14, 2, h - 14); for (let y = 22; y < h - 4; y += 7) R(g, "#8a5a35", 3, y, w - 6, 1); R(g, "#c98e52", 2, 16, w - 4, 1); ids.forEach((id, i) => g.drawImage(msI(id), 3 + i * 12, 3)); }));
+  const kasaP = (w, h, ids) => kon(mk(w, h, g => { R(g, "#a9743f", 0, 14, w, h - 14); R(g, "#6e4526", 0, 14, w, 2); R(g, "#6e4526", 0, h - 2, w, 2); R(g, "#6e4526", 0, 14, 2, h - 14); R(g, "#6e4526", w - 2, 14, 2, h - 14); for (let y = 22; y < h - 4; y += 7) R(g, "#8a5a35", 3, y, w - 6, 1); R(g, "#c98e52", 2, 16, w - 4, 1); const st = ids.length > 1 ? Math.min(12, Math.floor((w - 18) / (ids.length - 1))) : 0, sx = Math.round((w - (14 + (ids.length - 1) * st)) / 2); ids.forEach((id, i) => g.drawImage(msI(id), sx + i * st, 3)); }));
   const sakP = (col, id) => kon(mk(28, 28, g => { R(g, col, 3, 8, 22, 18); R(g, "#00000022", 3, 22, 22, 4); R(g, "#ffffff30", 5, 9, 6, 2); R(g, col, 6, 4, 16, 5); R(g, "#8a7a4a", 11, 2, 6, 4); g.drawImage(msI(id), 7, 10); }));
   const varP = () => kon(mk(22, 36, g => { R(g, "#8a5a35", 2, 6, 18, 28); R(g, "#6e4526", 7, 6, 1, 28); R(g, "#6e4526", 14, 6, 1, 28); R(g, "#a9743f", 3, 6, 3, 28); R(g, "#3a3a44", 2, 11, 18, 2); R(g, "#3a3a44", 2, 27, 18, 2); R(g, "#c98e52", 2, 4, 18, 4); R(g, "#6e4526", 2, 4, 18, 1); }));
   const masaP = () => kon(mk(66, 54, g => { for (let i = 0; i < 11; i++) for (let j = 0; j < 2; j++) R(g, (i + j) % 2 ? "#f4f0e4" : "#d9534f", 2 + i * 6, 18 + j * 4, 6, 4); R(g, "#b8423f", 2, 26, 62, 1); for (let i = 0; i < 11; i++) R(g, i % 2 ? "#e8e2d2" : "#c9453f", 2 + i * 6, 27, 6, 11); R(g, "#6e4526", 5, 38, 4, 16); R(g, "#6e4526", 57, 38, 4, 16); R(g, "#a9743f", 6, 11, 24, 9); R(g, "#6e4526", 6, 11, 24, 1); g.drawImage(msI("simit"), 8, 3); g.drawImage(msI("ekmek"), 17, 4); g.drawImage(msI("armut"), 38, 5); g.drawImage(msI("elma"), 46, 5); g.drawImage(msI("uzum"), 52, 6); }));
   const bitkiP = () => kon(mk(26, 42, g => { R(g, "#a8692e", 7, 30, 12, 12); R(g, "#8a5430", 5, 28, 16, 3); R(g, "#c9803a", 8, 31, 2, 10); disk(g, 13, 20, 8, "#2f8f4a"); disk(g, 7, 24, 5, "#3aa85a"); disk(g, 19, 24, 5, "#3aa85a"); disk(g, 13, 12, 5, "#4fb86a"); R(g, "#e0584f", 12, 9, 2, 2); R(g, "#ffd257", 6, 21, 2, 2); R(g, "#e0584f", 19, 20, 2, 2); }));
-  const sehP = () => kon(mk(30, 44, g => { R(g, "#6e4526", 5, 22, 2, 22); R(g, "#6e4526", 23, 22, 2, 22); R(g, "#6e4526", 14, 28, 2, 16); R(g, "#2f4a3a", 3, 4, 24, 20); R(g, "#f4f0e4", 3, 4, 24, 1); R(g, "#f4f0e4", 3, 23, 24, 1); R(g, "#f4f0e4", 3, 4, 1, 20); R(g, "#f4f0e4", 26, 4, 1, 20); g.fillStyle = "#f4f0e4"; g.font = "bold 7px monospace"; g.textAlign = "center"; g.fillText("TAZE", 15, 15); R(g, "#e0584f", 11, 17, 3, 3); R(g, "#ffd257", 16, 17, 3, 3); }));
+  const sehP = () => kon(mk(30, 44, g => { R(g, "#6e4526", 5, 22, 2, 22); R(g, "#6e4526", 23, 22, 2, 22); R(g, "#6e4526", 14, 28, 2, 16); R(g, "#233a2c", 2, 3, 26, 22); R(g, "#f4f0e4", 2, 3, 26, 1); R(g, "#f4f0e4", 2, 24, 26, 1); R(g, "#f4f0e4", 2, 3, 1, 22); R(g, "#f4f0e4", 27, 3, 1, 22); const glf = { T: ["###", ".#.", ".#.", ".#.", ".#."], A: [".#.", "#.#", "###", "#.#", "#.#"], Z: ["###", "..#", ".#.", "#..", "###"], E: ["###", "#..", "###", "#..", "###"] }; [..."TAZE"].forEach((ch, ci) => glf[ch].forEach((rw, ry) => [...rw].forEach((px, rx) => px === "#" && R(g, "#ffffff", 7 + ci * 4 + rx, 7 + ry, 1, 1)))); R(g, "#e0584f", 9, 16, 4, 4); R(g, "#58b86a", 10, 15, 2, 1); R(g, "#ffd257", 17, 16, 4, 4); R(g, "#58b86a", 18, 15, 2, 1); }));
   const tezP = () => kon(mk(wC + 6, 72, g => { const w = wC + 6;
     R(g, "#8a5a35", 3, 41, wC, 27); R(g, "#6e4526", 3, 41, wC, 2); R(g, "#4a3020", 3, 66, wC, 2); for (let x = 7; x < wC - 6; x += 17) { R(g, "#6e4526", x, 46, 14, 17); R(g, "#9c6a3c", x + 1, 47, 12, 15); R(g, "#b27b45", x + 1, 47, 12, 1); }
     R(g, "#c99a62", 0, 34, w, 8); R(g, "#e0b883", 0, 34, w, 1); R(g, "#a77c4c", 0, 41, w, 1);
     R(g, "#3a4a58", w - 44, 22, 22, 12); R(g, "#566a7c", w - 44, 22, 22, 2); R(g, "#2a3744", w - 42, 8, 18, 14); R(g, "#9fd0e6", w - 40, 10, 14, 9); R(g, "#e8b83e", w - 40, 26, 4, 2); R(g, "#d9534f", w - 33, 26, 4, 2); R(g, "#f4f0e4", w - 18, 28, 12, 6); R(g, "#d9d2c0", w - 18, 33, 12, 1);
     R(g, "#a9743f", 6, 24, 22, 10); R(g, "#6e4526", 6, 24, 22, 1); [8, 14, 20].forEach(x => g.drawImage(msI("elma"), x, 11)); disk(g, 44, 29, 4, "#f4f0e4"); R(g, "#d9534f", 43, 25, 2, 2); }));
-  const kA = kasaP(46, 38, ["elma", "armut", "elma", "armut"]), kB = kasaP(40, 36, ["domates", "havuc", "domates"]), kC = kasaP(40, 36, ["sazan", "alabalik", "sazan"]);
-  const tx = Math.max(150, Math.min(cx0 - 116, (W * .4) | 0)), sk = tx + 150 < cx0 - 46;
-  pc(kA, 16, 156); pc(kB, 66, 150); pc(kC, 28, 170); pc(varP(), 112, 148); pc(masaP(), tx, 152);
+ const kA = kasaP(52, 38, ["elma", "armut", "elma", "armut"]), kB = kasaP(44, 36, ["domates", "havuc", "domates"]), kC = kasaP(44, 36, ["sazan", "alabalik", "sazan"]);
+const tx = Math.max(154, Math.min(cx0 - 116, (W * .4) | 0)), sk = tx + 150 < cx0 - 46;
+pc(kA, 14, 156); pc(kB, 72, 150); pc(kC, 26, 170); pc(varP(), 122, 148); pc(masaP(), tx, 152);
   if (sk) { pc(sakP("#d9c9a0", "bugday"), tx + 84, 152); pc(sakP("#c9b88a", "havuc"), tx + 114, 148); }
   pc(bitkiP(), cx0 - 40, 148); pc(bitkiP(), (W >> 1) - 96, H - 16); pc(sehP(), (W >> 1) + 62, H - 18); pc(tezP(), cx0 - 3, KY);
   // duvar
@@ -852,15 +852,15 @@ const msIcOlustur = (W, H) => {
     const g = c.createLinearGradient(0, FL, 0, FL + 120); g.addColorStop(0, "rgba(255,244,190,.28)"); g.addColorStop(1, "rgba(255,244,190,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(x, FL); c.lineTo(x + w, FL); c.lineTo(x + w + 64, FL + 120); c.lineTo(x + 28, FL + 120); c.fill(); };
   pen(22, 14, 40, 38); pen(cx0 + 8, 14, 40, 38);
   // raf
-  const xs = 80, xe = cx0 - 16, A = ["sazan", "alabalik", "domates", "elma", "simit", "ekmek", "sut", "yumurta", "uzum", "havuc"], B = ["olta", "balta", "capa", "sepet", "merdane", "degnek", "yun", "odun", "kutuk", "armut"];
-  const n = Math.min(A.length, B.length, Math.max(2, ((xe - xs - 10) / 30) | 0));
-  R(c, "#b98a55", xs, 4, xe - xs, 68); R(c, "#00000018", xs, 4, xe - xs, 6); R(c, "#4a3020", xs - 3, 2, 3, 72); R(c, "#4a3020", xe, 2, 3, 72);
-  [[A, 36], [B, 68]].forEach(([L, y]) => { for (let i = 0; i < n; i++) { const xi = xs + 6 + i * 30; c.drawImage(msI(L[i]), xi, y - 28, 28, 28); R(c, "#f4f0e4", xi + 7, y + 3, 14, 3); R(c, "#d9534f", xi + 8, y + 4, 2, 1); } R(c, "#4a3020", xs - 3, y, xe - xs + 6, 4); R(c, "#8a5a35", xs - 3, y, xe - xs + 6, 2); R(c, "#00000030", xs, y + 4, xe - xs, 3); });
+const xs = 80, xe = cx0 - 16, A = ["sazan", "alabalik", "domates", "elma", "simit", "ekmek", "sut", "yumurta", "uzum", "havuc"], B = ["olta", "balta", "capa", "sepet", "merdane", "degnek", "yun", "odun", "kutuk", "armut"];
+const n = Math.min(A.length, B.length, Math.max(2, ((xe - xs - 8) / 20) | 0)), step = (xe - xs - 8) / n;
+R(c, "#b98a55", xs, 26, xe - xs, 48); R(c, "#00000018", xs, 26, xe - xs, 5); R(c, "#4a3020", xs - 3, 25, 3, 50); R(c, "#4a3020", xe, 25, 3, 50);
+[[A, 45], [B, 68]].forEach(([L, y]) => { R(c, "#4a3020", xs - 3, y, xe - xs + 6, 4); R(c, "#8a5a35", xs - 3, y, xe - xs + 6, 2); R(c, "#00000030", xs, y + 4, xe - xs, 3); for (let i = 0; i < n; i++) { const xi = Math.round(xs + 4 + i * step + (step - 14) / 2); c.drawImage(msI(L[i]), xi, y - 14); R(c, "#f4f0e4", xi + 2, y + 1, 10, 3); R(c, "#d9534f", xi + 3, y + 2, 2, 1); } });
   disk(c, cx0 + 92, 28, 8, "#4a3020"); disk(c, cx0 + 92, 28, 7, "#f4f0e4"); R(c, "#1d3a2f", cx0 + 92, 22, 1, 7); R(c, "#1d3a2f", cx0 + 92, 28, 4, 1);
   // bayraklar
   const bay = ["#d9534f", "#ffd257", "#4a7fd6", "#58a05a", "#d96aa8"]; [[0, W / 3], [W / 3, 2 * W / 3], [2 * W / 3, W]].forEach(([a, b]) => { for (let x = a | 0; x < b; x += 2) { const t = (x - a) / (b - a), y = 11 + ((1 - Math.pow(2 * t - 1, 2)) * 9 | 0); R(c, "#3e2815", x, y, 2, 1); if ((x - a) % 14 < 2 && x > a + 4) { const q = bay[((x / 14) | 0) % 5]; R(c, q, x - 3, y + 1, 7, 2); R(c, q, x - 2, y + 3, 5, 2); R(c, q, x - 1, y + 5, 3, 2); R(c, "#00000020", x - 3, y + 1, 7, 1); } } });
   R(c, "#5a3a22", 0, 0, W, 9); R(c, "#7a5230", 0, 0, W, 2); R(c, "#3e2815", 0, 8, W, 1); for (let x = 14; x < W; x += 58) { R(c, "#3e2815", x, 0, 6, 12); R(c, "#6e4526", x, 0, 2, 12); }
-  const lamps = [(W * .22) | 0, (W * .5) | 0, (W * .78) | 0]; for (const lx of lamps) { R(c, "#3a3a44", lx, 9, 1, 22); R(c, "#2f6b4a", lx - 7, 31, 15, 3); R(c, "#3f8a62", lx - 10, 34, 21, 3); R(c, "#2a5a3e", lx - 12, 37, 25, 2); R(c, "#ffe9a0", lx - 5, 39, 11, 3); R(c, "#fff6cf", lx - 2, 40, 5, 2); }
+  const lamps = [(W * .22) | 0, (W * .5) | 0, (W * .78) | 0]; for (const lx of lamps) { R(c, "#3a3a44", lx, 9, 1, 9); R(c, "#2f6b4a", lx - 7, 18, 15, 3); R(c, "#3f8a62", lx - 10, 21, 21, 3); R(c, "#2a5a3e", lx - 12, 24, 25, 2); R(c, "#ffe9a0", lx - 5, 26, 11, 2); R(c, "#fff6cf", lx - 2, 27, 5, 1); }
   // zemin dekor: gölgeler
   for (const q of Pc) { c.fillStyle = "rgba(40,20,5,.24)"; c.beginPath(); c.ellipse(q.x + q.w / 2, q.by - 1, q.w * .56, 4, 0, 0, 7); c.fill(); }
   // halı
@@ -868,7 +868,7 @@ const msIcOlustur = (W, H) => {
   // ön duvar ve kapı
   const dx = (W >> 1) - 18; R(c, "#4a3524", 0, H - 10, W, 10); R(c, "#6e4526", 0, H - 10, W, 2); R(c, "#eaf6d0", dx, H - 10, 36, 10); R(c, "#6e4526", dx - 3, H - 10, 3, 10); R(c, "#6e4526", dx + 36, H - 10, 3, 10); R(c, "#7d2e2e", dx - 2, H - 18, 40, 8); R(c, "#c9453f", dx, H - 17, 36, 6);
   const v = c.createRadialGradient(W / 2, H * .55, H * .35, W / 2, H * .55, W * .62); v.addColorStop(0, "rgba(20,8,0,0)"); v.addColorStop(1, "rgba(20,8,0,.42)"); c.fillStyle = v; c.fillRect(0, 0, W, H);
-  const gl = mk(W, H), g2 = gl.getContext("2d"); for (const lx of lamps) { const g = g2.createRadialGradient(lx, 42, 4, lx, 54, 96); g.addColorStop(0, "rgba(255,224,140,.34)"); g.addColorStop(1, "rgba(255,224,140,0)"); g2.fillStyle = g; g2.fillRect(lx - 100, 0, 200, 150); }
+  const gl = mk(W, H), g2 = gl.getContext("2d"); for (const lx of lamps) { const g = g2.createRadialGradient(lx, 28, 4, lx, 44, 96); g.addColorStop(0, "rgba(255,224,140,.34)"); g.addColorStop(1, "rgba(255,224,140,0)"); g2.fillStyle = g; g2.fillRect(lx - 100, 0, 200, 150); }
   const fp = Pc.map(q => [q.x + 2, q.by - 12, q.x + q.w - 2, q.by + 1]); fp.push([cx0 - 2, 94, W, KY + 2]);
   return { bg, gl, Pc, fp, cx0, FL, lamps, wx: 22 };
 };
