@@ -216,7 +216,7 @@ const msOda = String((ctx.me && ctx.me.okulId) || "genel").trim().toLowerCase().
 console.log("MH oda:", msOda);
 function msBulutKaydet(fl) { try { if (!msFb) return; clearTimeout(msBT); const yaz = () => { try { msFb.set(msFb.ref(msFb.db, "mahalleKayit/" + kimlik), { d: JSON.stringify(k), t: msFb.serverTimestamp() }).catch(() => {}); } catch (_) {} }; if (fl) yaz(); else msBT = setTimeout(yaz, 4000); } catch (_) {} }
   const adim = (ctx.me && (ctx.me.takmaAd || ctx.me.ad) || "Komşu").slice(0, 14);
-  const dokunmatik = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0; if (dokunmatik) kok.classList.add("tch");
+  const dokunmatik = matchMedia("(pointer:coarse)").matches || navigator.maxTouchPoints > 0 || "ontouchstart" in window || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent); if (dokunmatik) kok.classList.add("tch");
   kok.innerHTML = `<canvas class="mh-cv"></canvas><div class="mh-ust" id="mh-u" hidden><button class="mh-c" id="mh-mn" aria-label="Menü">II</button><button class="mh-c" id="mh-hp" aria-label="Harita">M</button><span class="mh-c" id="mh-g"></span><span class="mh-bos"></span><span class="mh-c" id="mh-s"></span></div>
   <div class="mh-pad" id="mh-pad"><b data-x="-1" data-y="-1">◤</b><b data-x="0" data-y="-1">▲</b><b data-x="1" data-y="-1">◥</b><b data-x="-1" data-y="0">◀</b><b class="c"></b><b data-x="1" data-y="0">▶</b><b data-x="-1" data-y="1">◣</b><b data-x="0" data-y="1">▼</b><b data-x="1" data-y="1">◢</b></div><button class="mh-e" id="mh-e"></button>
   <div class="mh-ekr n1" id="mh-yk"><div class="mh-logo">S</div><h1>Salvea Mahallesi</h1><div class="mh-bar"><i id="mh-pr"></i></div><p id="mh-ip">Mahalle hazırlanıyor…</p></div>`;
