@@ -396,8 +396,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; clearTimeout(msB
     { n: "Ormancı Çınar", x: 10 * T, y: (B0 + 54) * T, o: { sac: "#5a3a22", stil: 2, gom: "#58703a", kiy: 3, ten: "#f1c9a0", sak: 1, sap: 1, pant: "#4a4036", cins: 1 }, s: ["Çam ormanı çok derindir, ama yol işaretlerini izlersen kaybolmazsın.", "Nehrin kenarında kayalar arasında ördekler yüzer, bir bak."] });
   // Derya: sahil boyunca dolaşan fotoğrafçı NPC.
   const derya = { n: "Derya", x: 105 * T + 8, y: (B0 + 92) * T + 12,
-    o: yeniO("#f0e4cf", 3, "#55aaa6", 2, 0, "#f1c9a0", "#e7dbc9", 0, 0),
-    s: ["Merhaba! Ben Derya. Sahilde dolaşmayı ve güzel anları fotoğraflamayı çok severim.", "Seninle bir sahil fotoğrafı çekelim mi? Biraz yaklaş, burası çok güzel görünüyor."] };
+    o: yeniO("#e4c18a", 3, "#66b8b3", 1, 3, "#f8d9b8", "#56799a", 0, 0),
+    s: ["Selam! Ben Derya. Fotoğraf çekmeyi ve sahilde yeni yerler keşfetmeyi çok seviyorum.", "Birlikte fotoğraf çekelim mi? Şurada ışık harika, hadi gülümse!"] };
   derya.hx = derya.x; derya.hy = derya.y; derya.g = 3.2; derya.t = 1; derya.m = 0; derya.vx = 0; derya.vy = 0;
   pazarci.push(derya);
   for (let x = 37 + OX; x <= 44 + OX; x++) for (let y = 22 + OY; y <= 28 + OY; y++) if ((x === 37 + OX || x === 44 + OX || y === 22 + OY || y === 28 + OY) && !(y === 28 + OY && (x === 40 + OX || x === 41 + OX))) { cit.push({ x: x * T, y: y * T + 15, h: y === 22 + OY || y === 28 + OY, k: x === 37 + OX || x === 44 + OX }); engel[y][x] = 1; }
@@ -634,8 +634,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; clearTimeout(msB
   };
   const deryaKonus = () => {
     const sat = deryaSohbet++ % 2 === 0
-      ? ["Merhaba! Ben Derya. Sahilde dolaşmayı ve güzel anları fotoğraflamayı çok severim.", "Seninle bir sahil fotoğrafı çekelim mi? Tamam, biraz yaklaş… Üç, iki, bir… Gülümse!"]
-      : ["Yeniden merhaba! Bugün denizin rengi harika, fotoğraf çekmek için tam zamanı.", "Hazırsan bir kare daha alıyorum. Oldu bu iş! Üç, iki, bir… Çektim!"];
+      ? ["Selam! Ben Derya. Fotoğraf çekmeyi ve sahilde yeni yerler keşfetmeyi çok seviyorum.", "Birlikte fotoğraf çekelim mi? Şurada ışık harika… Üç, iki, bir, gülümse!"]
+      : ["Yine karşılaştık! Bugün denizin rengi harika, tam fotoğraflık.", "Hazırsan bir kare daha alıyorum. Tamamdır, bu da albüme!"];
     diyalog("Derya", sat, deryaFoto);
   };
   const PIN = [["Hoş geldin " + adim + "! Ben Nine Pınar, mahallenin en eski sakiniyim.", "Pazara uğra, fırından sıcak simit al. Göl kıyısında balıkçılar, ahırda inekler var.", "Biraz yürürsen ormanın içinde bir kamp ateşi de bulursun."], ["Kahvehanede tavla sesi hiç eksik olmaz. Çaylar bol şekerli, dikkat et!", "Çınarın gölgesi yazın en serin yerdir, orada oturmayı sevenler çoktur."], ["Okulun bahçesinde çocuklar salıncakta sallanır. Akşam olunca sessizlik çöker, ama güzel bir sessizlik.", "Yel değirmeni doğuda. Rüzgâr çıkınca kanatları nasıl döner, görmelisin."], ["Gölün kıyısında sandallar var. Balıkçı Kâzım sabahtan beri orada, olta bırakıp düşüncelere dalar.", "Çiçek tarlasının kelebekleri bu mevsim bir başka. Güneyde, yolun ilerisinde."]];
