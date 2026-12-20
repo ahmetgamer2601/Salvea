@@ -193,7 +193,7 @@ const tick = () => new Promise(r => setTimeout(r, 16)), bekle = ms => new Promis
 const pick = a => a[(Math.random() * a.length) | 0];
 const logoCiz = cv => { const g = cv.getContext("2d"); for (let i = 0; i < 5; i++) R(g, "#d9534f", 7 - i, 2 + i, 2 + i * 2, 1); R(g, "#963a34", 2, 7, 12, 1); R(g, "#ead5a6", 3, 8, 10, 6); R(g, "#6e4526", 7, 10, 3, 4); R(g, "#a9dff2", 4, 9, 2, 2); R(g, "#a9dff2", 11, 9, 2, 2); R(g, "#8d877e", 2, 14, 12, 1); R(g, "#6c3df4", 13, 3, 2, 3); R(g, "#ffe08a", 14, 1, 1, 1); R(g, "#ffe08a", 13, 2, 3, 1); R(g, "#2a1d14", 7, 8, 3, 1); };
 const CSS2 = `.mh-ci{width:22px;height:22px;image-rendering:pixelated;display:block}.mh-c#mh-pa{gap:6px;color:#8a5a00}button.mh-c#mh-bg{width:42px}
-.ms-pn{background:#fbf9f2;color:#1d3a2f;padding:14px 16px;display:flex;flex-direction:column;gap:8px;width:min(430px,96%);clip-path:var(--k8);box-shadow:inset 0 0 0 4px #1d3a2f;text-align:left}
+.ms-canta-ekran{z-index:40!important;pointer-events:auto!important}.ms-canta-ekran .ms-pn,.ms-canta-ekran .ms-bt,.ms-canta-ekran button,.ms-canta-ekran .ms-sl{pointer-events:auto;touch-action:manipulation}.ms-pn{background:#fbf9f2;color:#1d3a2f;padding:14px 16px;display:flex;flex-direction:column;gap:8px;width:min(430px,96%);clip-path:var(--k8);box-shadow:inset 0 0 0 4px #1d3a2f;text-align:left}
 .ms-bas{display:flex;justify-content:space-between;align-items:center;gap:8px}.ms-bas h2{margin:0;font-size:22px}.ms-bas small{font-size:11px;font-weight:700;letter-spacing:.06em;color:#4f9473;text-transform:uppercase}
 .ms-pr{display:flex;align-items:center;gap:6px;background:#1d3a2f;color:#ffe08a;padding:4px 12px;font-size:18px;font-weight:700;clip-path:var(--k)}
 .ms-izg{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;max-height:42vh;overflow-y:auto;padding-right:2px}
@@ -608,8 +608,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
   const yatCiz = (t, ox, oy) => { const n = yat.n, ham = n.t === "hamak"; if (yat.t0 === null) yat.t0 = t; const X = Math.round(n.x + ox), Y = Math.round(n.y + oy), u = Math.round(Math.sin(t * (ham ? 1.4 : .9)) * (ham ? 1.5 : .6)), cy = (ham ? Y - 13 : Y - 12) + u; c.drawImage(yatKare(ben()), X - 16, cy - 13); if (t - yat.t0 > 5) { const zz = ((t * 5) | 0) % 20; c.globalAlpha = 1 - zz / 20; c.fillStyle = "#f4f0e4"; c.font = "bold 8px monospace"; c.textAlign = "left"; c.fillText("z", X - 18 - zz * .3, cy - 14 - zz * .8); c.globalAlpha = 1; } };
   const uyu = async () => { geciste = true; const e = ekran(`<h1 style="margin:0;color:#ffe08a;text-shadow:3px 3px 0 #4a22bd">Z z z…</h1><p>Sıcak bir yatak, tatlı bir uyku…</p>`); e.classList.add("px1"); e.style.opacity = 0; e.style.transition = "opacity .8s"; void e.offsetWidth; e.style.opacity = 1; await bekle(1600); zaman = .3; p.x = 20 * T; p.y = 24 * T + 8; await bekle(900); e.style.opacity = 0; await bekle(800); e.remove(); geciste = false; bil("Günaydın! İyi dinlendin."); };
   const odaAc = () => { geciste = true; k.oda = k.oda || {}; const ODA = 6, YIG = 30, e = ekran(`<div class="ms-pn"><div class="ms-bas"><div><h2>Konukevi Odası</h2><small>Ücretsiz dolap · ${ODA} bölme</small></div></div><div class="ms-ac">Çanta eşyasına dokun: dolaba bırakır. Dolaptakine dokun: çantaya alır.</div><small>Çantan</small><div class="ms-izg" id="oc"></div><small>Dolap</small><div class="ms-izg" id="od"></div><div class="ms-bt"><button class="mh-bt a" id="ok2">Kapat</button></div></div>`); e.style.background = "#0f211acc";
-    const yen = () => { for (const [s2, kay] of [["#oc", k.env], ["#od", k.oda]]) { const g = e.querySelector(s2); g.innerHTML = ""; for (const id of Object.keys(kay)) { const d = msIk(id, kay[id], !msE[id][1]); d.onclick = () => tasi(id, kay === k.env); g.append(d); } } };
-    const tasi = (id, gir) => { if (gir) { if (!msE[id][1]) return bil("Aletler çantanda kalmalı"); if (!k.oda[id] && Object.keys(k.oda).length >= ODA) return bil("Dolap dolu"); const n = Math.min(k.env[id], YIG - (k.oda[id] || 0)); if (n <= 0) return bil("Bu bölme dolu"); k.oda[id] = (k.oda[id] || 0) + n; if (!(k.env[id] -= n)) delete k.env[id]; } else { const kp = msKap(); if (!k.env[id] && Object.keys(k.env).length >= kp.tur) return bil("Çantanda yer yok"); const n = Math.min(k.oda[id], kp.yig - (k.env[id] || 0)); if (n <= 0) return bil("Çantana sığmaz"); k.env[id] = (k.env[id] || 0) + n; if (!(k.oda[id] -= n)) delete k.oda[id]; } kaydet(); nota(560, .05, .03, "square", .004, false); yen(); };
+    const yen = () => { for (const [s2, kay] of [["#oc", k.env], ["#od", k.oda]]) { const g = e.querySelector(s2); g.innerHTML = ""; for (const id of Object.keys(kay)) { const d = msIk(id, kay[id], !(msE[id] && msE[id][1])); d.onclick = () => tasi(id, kay === k.env); g.append(d); } } };
+    const tasi = (id, gir) => { if (gir) { if (!msE[id] || !msE[id][1]) return bil("Bu eşya taşınamaz; eski sürümden kalmış olabilir."); if (!k.oda[id] && Object.keys(k.oda).length >= ODA) return bil("Dolap dolu"); const n = Math.min(k.env[id], YIG - (k.oda[id] || 0)); if (n <= 0) return bil("Bu bölme dolu"); k.oda[id] = (k.oda[id] || 0) + n; if (!(k.env[id] -= n)) delete k.env[id]; } else { const kp = msKap(); if (!k.env[id] && Object.keys(k.env).length >= kp.tur) return bil("Çantanda yer yok"); const n = Math.min(k.oda[id], kp.yig - (k.env[id] || 0)); if (n <= 0) return bil("Çantana sığmaz"); k.env[id] = (k.env[id] || 0) + n; if (!(k.oda[id] -= n)) delete k.oda[id]; } kaydet(); nota(560, .05, .03, "square", .004, false); yen(); };
     e.querySelector("#ok2").onclick = () => { e.remove(); geciste = false; }; yen(); };
   const konakla = () => { geciste = true; const e = ekran(`<h1 style="margin:0;color:#ffe08a;text-shadow:3px 3px 0 #4a22bd">KONUKEVİ</h1><p>Yatağa uzanıp sabaha kadar dinlenmek ister misin?</p><div style="display:flex;gap:8px"><button class="mh-bt a" id="uy">Dinlen</button><button class="mh-bt" id="od2">Oda dolabı</button><button class="mh-bt" id="uv">Vazgeç</button></div>`); e.classList.add("px1"); e.querySelector("#uv").onclick = () => { e.remove(); geciste = false; }; e.querySelector("#od2").onclick = () => { e.remove(); geciste = false; odaAc(); }; e.querySelector("#uy").onclick = () => { e.remove(); geciste = false; uyu(); }; };
   const hud = () => { const a = yer(); $("mh-g").textContent = "◆ " + a.n; if (sonYer && sonYer !== a && basladi && !dlg) bil(a.n); sonYer = a; const d = kar(); $("mh-s").textContent = zaman < .22 || zaman > .8 ? "☾ Gece" : d > .3 ? (zaman < .5 ? "☀ Şafak" : "☀ Akşam") : "☀ Gündüz"; };
@@ -769,7 +769,17 @@ Object.assign(msD, {
   misir: g => { R(g, "#ffd257", 4, 0, 4, 9); R(g, "#ffe38a", 4, 0, 1, 9); for (let y = 1; y < 9; y += 2) R(g, "#d9a441", 4, y, 4, 1); R(g, "#7ab648", 3, 6, 6, 5); R(g, "#4f9c4a", 3, 8, 6, 3); R(g, "#a9743f", 5, 11, 2, 1); }
 });
 const msIC = {}, msSP = {};
-const msI = id => msIC[id] || (msIC[id] = kon(mk(14, 14, g => { g.translate(1, 1); msD[id](g); }), [52, 36, 22]));
+const msI = id => msIC[id] || (msIC[id] = kon(mk(14, 14, g => {
+  g.translate(1, 1);
+  const ciz = msD[id];
+  if (typeof ciz === "function") ciz(g);
+  else {
+    // Önceki sürümden kalmış tanımsız eşyalar için güvenli ikon.
+    R(g, "#7b8794", 2, 2, 9, 9); R(g, "#e8edf2", 3, 3, 7, 7);
+    R(g, "#536170", 5, 4, 3, 1); R(g, "#536170", 7, 5, 1, 2);
+    R(g, "#536170", 5, 8, 3, 1);
+  }
+}), [52, 36, 22]));
 const msSpr = j => msSP[j.id] || (msSP[j.id] = golge(kon(mk(26, 36, c => { R(c, "#6e4526", 12, 20, 2, 14); R(c, "#8a5a35", 12, 20, 1, 14); R(c, "#6e4526", 1, 1, 24, 20); R(c, "#a9743f", 2, 2, 22, 18); R(c, j.r, 2, 2, 22, 3); R(c, "#c98e52", 2, 5, 22, 1); R(c, "#ffffff30", 2, 6, 22, 1); c.drawImage(msI(j.alet), 6, 5); }), [38, 24, 44]), 13, 34, 8, 2));
 const msJb = () => msJ.find(j => j.id === k.job);
 if (!k.env) k.env = {}; k.para = k.para | 0;
@@ -1295,13 +1305,95 @@ const msSat = (v, al) => { const l = al.filter(id => k.env[id]); if (!l.length) 
   e.querySelector("#sn").onclick = () => { e.remove(); geciste = false; };
   e.querySelector("#sy").onclick = () => { l.forEach(id => delete k.env[id]); k.para += tp; kaydet(); msHud(); e.remove(); geciste = false; bil("+" + tp + " altın"); [784, 988, 1175, 1568].forEach((f, i) => nota(f, .12, .04, "square", .004, false, ac && ac.currentTime + i * .06)); }; };
 let msAcik = null;
-const msKapa = () => { if (!msAcik) return; msAcik.remove(); msAcik = null; tus.u = tus.d = tus.l = tus.r = 0; joy.x = joy.y = 0; p.sp = 0; dur = false; ui(); };
-const msAc = () => { if (msAcik) return msKapa(); if (!basladi || dur || geciste || dlg) return; tus.u = tus.d = tus.l = tus.r = 0; joy.x = joy.y = 0; p.sp = 0; dur = true; ui(); sesHazir(); const j = msJb();
-  const e = msAcik = ekran(`<div class="ms-pn"><div class="ms-bas"><div><h2>Çanta</h2><small></small></div><div class="ms-pr"><canvas class="mh-ci" width="14" height="14"></canvas><b>${k.para}</b></div></div><div class="ms-izg"></div><div class="ms-ac"></div><div class="ms-bt"><button class="mh-bt" id="ye" hidden>Ye</button><button class="mh-bt" id="mj">Mesleği değiştir</button><button class="mh-bt a" id="kp">Kapat</button></div></div>`); e.style.background = "#0f211acc";
-  e.querySelector("small").textContent = (j ? j.ad : "Mesleksiz") + (k.kilic ? " · Canavar Avcısı" : ""); e.querySelector("canvas").getContext("2d").drawImage(msI("coin"), 0, 0); const iz = e.querySelector(".ms-izg"), ad = e.querySelector(".ms-ac"), ids = Object.keys(k.env), sl = [];
+const msCantaTusSifirla = () => {
+  tus.u = tus.d = tus.l = tus.r = 0;
+  joy.x = joy.y = 0;
+  p.sp = 0;
+};
+const msKapa = () => {
+  if (!msAcik) { msCantaTusSifirla(); return; }
+  const eski = msAcik;
+  msAcik = null;
+  try { eski.remove(); } catch (_) {}
+  msCantaTusSifirla();
+  dur = false;
+  ui();
+};
+const msAc = () => {
+  if (msAcik) return msKapa();
+  if (!basladi || dur || geciste || dlg) return;
+  msCantaTusSifirla();
+  dur = true;
+  ui();
+  sesHazir();
+  const j = msJb();
+  const e = msAcik = ekran(`<div class="ms-pn"><div class="ms-bas"><div><h2>Çanta</h2><small></small></div><div class="ms-pr"><canvas class="mh-ci" width="14" height="14"></canvas><b>${k.para}</b></div></div><div class="ms-izg"></div><div class="ms-ac"></div><div class="ms-bt"><button class="mh-bt" id="ye" type="button" hidden>Ye</button><button class="mh-bt" id="mj" type="button">Mesleği değiştir</button><button class="mh-bt a" id="kp" type="button">Kapat</button></div></div>`);
+  e.classList.add("ms-canta-ekran");
+  e.style.background = "#0f211acc";
+  e.style.zIndex = "40";
+  e.style.pointerEvents = "auto";
+
+  // Kapatma olayı envanter çizilmeden önce bağlanır: eşya verisi bozuk olsa bile pencere kapanır.
+  const kp = e.querySelector("#kp");
+  if (kp) kp.addEventListener("click", ev => { ev.preventDefault(); ev.stopPropagation(); msKapa(); });
+  e.addEventListener("click", ev => { if (ev.target === e) msKapa(); });
+  // Diğer işlem düğmeleri de envanter içeriği çizilmeden önce bağlanır.
+  e.querySelector("#ye").addEventListener("click", () => {
+    const id = e.querySelector("#ye").dataset.id;
+    if (!id || !k.env[id] || !msYem[id] || !msE[id]) return;
+    if (k.tok >= 98) return bil("Karnın tok!");
+    k.tok = Math.min(100, k.tok + msYem[id]);
+    if (!--k.env[id]) delete k.env[id];
+    kaydet(); msTok(); bil(msE[id][0] + " yedin (+" + msYem[id] + ")");
+    msKapa(); msAc();
+  });
+  e.querySelector("#mj").addEventListener("click", async ev => {
+    ev.preventDefault();
+    msKapa(); dur = true; ui();
+    try { await msSec(); }
+    catch (err) { console.error("MH meslek seçme hatası", err); }
+    dur = false; ui();
+    bil("Mesleğin: " + (msJb() ? msJb().ad : "-"));
+  });
+
+  e.querySelector("small").textContent = (j ? j.ad : "Mesleksiz") + (k.kilic ? " · Canavar Avcısı" : "");
+  e.querySelector("canvas").getContext("2d").drawImage(msI("coin"), 0, 0);
+  const iz = e.querySelector(".ms-izg"), ad = e.querySelector(".ms-ac");
+  const ids = Object.keys(k.env || {}).filter(id => Number.isFinite(Number(k.env[id])) && Number(k.env[id]) > 0).slice(0, 12);
+  const sl = [];
   ad.textContent = j ? j.ac + " Çalışma yerleri: " + j.yr + "." : "";
-  for (let i = 0; i < 12; i++) { const id = ids[i], d = id ? msIk(id, k.env[id], !msE[id][1]) : Object.assign(document.createElement("div"), { className: "ms-sl" }); if (id) d.onclick = () => { sl.forEach(x => x.classList.remove("s")); d.classList.add("s"); ad.textContent = msE[id][0] + " ×" + k.env[id] + (msE[id][1] ? " — tanesi " + msE[id][1] + " altın" : " — mesleğinin aleti"); nota(560, .05, .03, "square", .004, false); const yb = e.querySelector("#ye"); yb.dataset.id = id; yb.hidden = !msYem[id]; if (msYem[id]) yb.textContent = "Ye (+" + msYem[id] + ")"; }; iz.append(d); sl.push(d); }
-  e.querySelector("#kp").onclick = msKapa; e.querySelector("#ye").onclick = () => { const id = e.querySelector("#ye").dataset.id; if (!id || !k.env[id] || !msYem[id]) return; if (k.tok >= 98) return bil("Karnın tok!"); k.tok = Math.min(100, k.tok + msYem[id]); if (!--k.env[id]) delete k.env[id]; kaydet(); msTok(); bil(msE[id][0] + " yedin (+" + msYem[id] + ")"); msKapa(); msAc(); }; e.querySelector("#mj").onclick = async () => { msKapa(); dur = true; ui(); await msSec(); dur = false; ui(); bil("Mesleğin: " + (msJb() ? msJb().ad : "-")); }; };
+  for (let i = 0; i < 12; i++) {
+    const id = ids[i];
+    let d;
+    if (id) {
+      try { d = msIk(id, k.env[id], !(msE[id] && msE[id][1])); }
+      catch (err) {
+        console.warn("MH çanta eşya ikonu çizilemedi:", id, err);
+        d = Object.assign(document.createElement("div"), { className: "ms-sl" });
+        const sp = document.createElement("span"); sp.textContent = "?"; sp.title = "Tanınmayan eşya"; d.append(sp);
+      }
+      d.setAttribute("role", "button");
+      d.tabIndex = 0;
+      const sec = () => {
+        sl.forEach(x => x.classList.remove("s")); d.classList.add("s");
+        const meta = msE[id];
+        const yb = e.querySelector("#ye");
+        if (!meta) {
+          ad.textContent = "Bu eşya eski bir kayıt sürümünden kalmış ve bu sürümde tanınmıyor (" + id + "). Eşya kaydın silinmedi.";
+          yb.hidden = true; delete yb.dataset.id;
+          return;
+        }
+        ad.textContent = meta[0] + " ×" + k.env[id] + (meta[1] ? " — tanesi " + meta[1] + " altın" : " — mesleğinin aleti");
+        nota(560, .05, .03, "square", .004, false);
+        yb.dataset.id = id; yb.hidden = !msYem[id];
+        if (msYem[id]) yb.textContent = "Ye (+" + msYem[id] + ")";
+      };
+      d.addEventListener("click", sec);
+      d.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); sec(); } });
+    } else d = Object.assign(document.createElement("div"), { className: "ms-sl" });
+    iz.append(d); sl.push(d);
+  }
+};
 const msUc = id => { if (!k.job || id === k.job) return 0; if (!(k.tried && k.tried[id])) return 0; return (k.hak | 0) < 2 ? 0 : 400; };
 const msSec = () => new Promise(bit => { let sc = msJ.some(x => x.id === k.job) ? k.job : msJ[0].id; const e = ekran(`<h1>MESLEK SEÇ</h1><div class="ms-jg"></div><div class="ms-ji"></div><button class="mh-bt a" id="jok">Bu mesleği seç</button>${k.job ? '<button class="mh-bt" id="jvz">Vazgeç</button>' : ""}`); e.classList.add("px1"); const g = e.querySelector(".ms-jg"), ji = e.querySelector(".ms-ji"), bs = [];
   const yen = () => { bs.forEach(([b, j]) => b.classList.toggle("s", j.id === sc)); const j = msJ.find(x => x.id === sc); ji.textContent = j.ac + " Başlangıç eşyan: " + msE[j.alet][0] + ". Çalışma yerleri: " + j.yr + "."; { const u = msUc(sc), jb = e.querySelector("#jok"); if (jb) jb.textContent = u ? "Seç (" + u + " altın)" : "Bu mesleği seç"; if (k.job) ji.textContent += " Ücretsiz değişim hakkı: " + Math.max(0, 2 - (k.hak | 0)) + "."; } };
