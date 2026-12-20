@@ -394,6 +394,12 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; clearTimeout(msB
     { n: "Kaptan Sadık", x: 64 * T + 8, y: (B0 + 92) * T + 8, o: { sac: "#e4e4ee", stil: 0, gom: "#3f6fb5", kiy: 1, ten: "#d9a77a", sak: 3, sap: 0, pant: "#2b3a54", cins: 1 }, s: ["Limana hoş geldin! Sabahları tekneler açılır, akşamları ağlar toplanır.", "Dalgaların sesini bir kez sevdin mi, bir daha kara sana dar gelir."] },
     { n: "Balıkçı Poyraz", x: 117 * T + 8, y: (B0 + 53) * T, o: { sac: "#2b1d14", stil: 4, gom: "#d9534f", kiy: 1, ten: "#c98f5f", sap: 2, cins: 1 }, s: ["Şu uzun iskeleden en iyi levrekler çıkar. Yeter ki sabırlı ol.", "Deniz feneri geceleri yolumuzu gösterir, kuzeyde, kumsalın yanında."] },
     { n: "Ormancı Çınar", x: 10 * T, y: (B0 + 54) * T, o: { sac: "#5a3a22", stil: 2, gom: "#58703a", kiy: 3, ten: "#f1c9a0", sak: 1, sap: 1, pant: "#4a4036", cins: 1 }, s: ["Çam ormanı çok derindir, ama yol işaretlerini izlersen kaybolmazsın.", "Nehrin kenarında kayalar arasında ördekler yüzer, bir bak."] });
+  // Derya: sahil boyunca dolaşan fotoğrafçı NPC.
+  const derya = { n: "Derya", x: 105 * T + 8, y: (B0 + 92) * T + 12,
+    o: yeniO("#f0e4cf", 3, "#55aaa6", 2, 0, "#f1c9a0", "#e7dbc9", 0, 0),
+    s: ["Merhaba! Ben Derya. Sahilde dolaşmayı ve güzel anları fotoğraflamayı çok severim.", "Seninle bir sahil fotoğrafı çekelim mi? Biraz yaklaş, burası çok güzel görünüyor."] };
+  derya.hx = derya.x; derya.hy = derya.y; derya.g = 3.2; derya.t = 1; derya.m = 0; derya.vx = 0; derya.vy = 0;
+  pazarci.push(derya);
   for (let x = 37 + OX; x <= 44 + OX; x++) for (let y = 22 + OY; y <= 28 + OY; y++) if ((x === 37 + OX || x === 44 + OX || y === 22 + OY || y === 28 + OY) && !(y === 28 + OY && (x === 40 + OX || x === 41 + OX))) { cit.push({ x: x * T, y: y * T + 15, h: y === 22 + OY || y === 28 + OY, k: x === 37 + OX || x === 44 + OX }); engel[y][x] = 1; }
   const p = { x: 20 * T + (Math.random() - .5) * 70, y: 24 * T + 8, yon: 0, f: 0, ft: 0 }, pinar = { x: U(21.5), y: V(22.4) }, kedi = { x: 23 * T, y: 24 * T + 8, vx: 0, vy: 0, t: 0 }, uzak = [];
   let benO = null; const ben = () => benO || (benO = { sac: "#5a3a22", stil: 1, gom: "#6c3df4", kiy: 0, sap: 0, ten: "#f1c9a0", pant: "#44558f", ...(k.p || {}) });
@@ -606,6 +612,32 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; clearTimeout(msB
   const hud = () => { const a = yer(); $("mh-g").textContent = "◆ " + a.n; if (sonYer && sonYer !== a && basladi && !dlg) bil(a.n); sonYer = a; const d = kar(); $("mh-s").textContent = zaman < .22 || zaman > .8 ? "☾ Gece" : d > .3 ? (zaman < .5 ? "☀ Şafak" : "☀ Akşam") : "☀ Gündüz"; };
   const diyalog = (ad, sat, bit) => { dlg = { ad, sat, i: 0, h: 0, bit }; kok.querySelector(".mh-d")?.remove(); const d = document.createElement("div"); d.className = "mh-d"; d.innerHTML = `<b></b><div></div><i>▼</i>`; d.firstChild.textContent = ad; d.onclick = eylem; kok.append(d); ui(); };
   const kapat = () => { kok.querySelector(".mh-d")?.remove(); const b = dlg && dlg.bit; dlg = null; ui(); if (b) b(); };
+  let deryaSohbet = 0;
+  const deryaFoto = () => {
+    geciste = true;
+    const e = document.createElement("div"); e.className = "mh-ekr"; e.style.zIndex = "30";
+    e.innerHTML = `<div class="mh-men" style="width:min(700px,96vw);max-height:94vh;overflow:auto;align-items:center;text-align:center">
+      <h2 style="margin:0">Derya'nın fotoğrafı</h2>
+      <p>Güzel bir anı yakaladık! Fotoğrafı PNG olarak kaydedebilirsin.</p>
+      <canvas id="mh-derya-shot" style="display:block;width:min(620px,78vw);max-height:52vh;height:auto;object-fit:contain;image-rendering:pixelated;border:4px solid #1d3a2f;background:#0f211a"></canvas>
+      <button class="mh-bt a" id="mh-derya-save">Fotoğrafı indir</button>
+      <button class="mh-bt" id="mh-derya-close">Kapat</button>
+    </div>`;
+    const shot = e.querySelector("#mh-derya-shot"); shot.width = cv.width; shot.height = cv.height;
+    const sc = shot.getContext("2d"); sc.imageSmoothingEnabled = false; sc.drawImage(cv, 0, 0);
+    e.querySelector("#mh-derya-save").onclick = () => {
+      const a = document.createElement("a"); a.href = shot.toDataURL("image/png"); a.download = "Salvea-Derya-Fotografi.png"; a.click();
+      bil("Fotoğraf indiriliyor!");
+    };
+    e.querySelector("#mh-derya-close").onclick = () => { e.remove(); geciste = false; };
+    kok.append(e); nota(1500, .07, .035, "square", .003, false); nota(950, .1, .025, "square", .003, false, ac && ac.currentTime + .08);
+  };
+  const deryaKonus = () => {
+    const sat = deryaSohbet++ % 2 === 0
+      ? ["Merhaba! Ben Derya. Sahilde dolaşmayı ve güzel anları fotoğraflamayı çok severim.", "Seninle bir sahil fotoğrafı çekelim mi? Tamam, biraz yaklaş… Üç, iki, bir… Gülümse!"]
+      : ["Yeniden merhaba! Bugün denizin rengi harika, fotoğraf çekmek için tam zamanı.", "Hazırsan bir kare daha alıyorum. Oldu bu iş! Üç, iki, bir… Çektim!"];
+    diyalog("Derya", sat, deryaFoto);
+  };
   const PIN = [["Hoş geldin " + adim + "! Ben Nine Pınar, mahallenin en eski sakiniyim.", "Pazara uğra, fırından sıcak simit al. Göl kıyısında balıkçılar, ahırda inekler var.", "Biraz yürürsen ormanın içinde bir kamp ateşi de bulursun."], ["Kahvehanede tavla sesi hiç eksik olmaz. Çaylar bol şekerli, dikkat et!", "Çınarın gölgesi yazın en serin yerdir, orada oturmayı sevenler çoktur."], ["Okulun bahçesinde çocuklar salıncakta sallanır. Akşam olunca sessizlik çöker, ama güzel bir sessizlik.", "Yel değirmeni doğuda. Rüzgâr çıkınca kanatları nasıl döner, görmelisin."], ["Gölün kıyısında sandallar var. Balıkçı Kâzım sabahtan beri orada, olta bırakıp düşüncelere dalar.", "Çiçek tarlasının kelebekleri bu mevsim bir başka. Güneyde, yolun ilerisinde."]];
   const PINN = [["Akşam olunca Meydan Feneri'nin altı bir başka güzel olur.", "Gece buralar sakin. Kandiller, pencereler… hepsi sıcak sıcak yanar."], ["Cırcır böceklerini duyuyor musun? Her gece aynı şarkıyı söylerler, ama hiç sıkmaz.", "Bekçi Osman turundadır, ona da selam ver."]]; let pin = 0;
   const EVS = { "Kırmızı Ev": ["İçeriden bir ses: “Kapı kapalı ama gönlüm açık! Pazarda görüşürüz komşu.”"], "Mavi Ev": ["“Balkondan seni gördüm! Çay demledim, birazdan çıkarım.”"], "Yeşil Ev": ["“Bahçeden domates topluyorum, sonra uğra!”"], "Mor Ev": ["“Şu an resim yapıyorum, akşam konuşuruz olur mu?”"], "Hasır Çatılı Kulübe": ["“Çaydanlık fokurduyor, hemen geliyorum…” Sonra sesler kesildi."], "Fırın": ["Fırından sıcak ekmek kokusu geliyor. “Sabah ekmeği bitti, akşama yenisi çıkacak!”"], "Ahır": ["İçeriden samanların hışırtısı ve uzun bir inek böğürmesi geliyor."], "Taş Ev": ["“Kalın duvarlarımız yazın serin, kışın sıcak tutar. Bir ara gel!”"], "Köy Okulu": ["Kapıda bir not asılı: “Yarın bahar şenliği için resim getirin!”"], "Cami": ["Kapının yanında küçük bir not: “Misafirler için avluda çay ve su var.”"], "Kahvehane": ["“Hoş geldin! Çay taze demlendi, masalardan birine otur.”"] };
@@ -614,7 +646,7 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; clearTimeout(msB
     if (otur) return kalk(); if (yat) return kalkY();
     if (!yakin) return; const y = yakin;
     if (y.t === "npc") { const gece = getD() > .5 && Math.random() < .7; diyalog("Nine Pınar", gece ? pick(PINN) : k.ilkPin ? PIN[1 + (pin++ % 3)] : PIN[0]); if (!k.ilkPin) { k.ilkPin = 1; kaydet(); } }
-    else if (y.t === "pazarci") msPz(y.i); else if (y.t === "is") msIs(y.s); else if (y.t === "market") msMarket(); else if (y.t === "svorman") svGir();
+    else if (y.t === "pazarci") { if (pazarci[y.i] && pazarci[y.i].n === "Derya") deryaKonus(); else msPz(y.i); } else if (y.t === "is") msIs(y.s); else if (y.t === "market") msMarket(); else if (y.t === "svorman") svGir();
     else if (y.t === "tabela") diyalog("Tabela", ["Salvea Mahallesi", "→ Pazar Yeri, Çiftlik   ← Göl İskelesi, Fırın   ↑ Cami, Kahvehane, Okul   ↓ Orman ve Kamp Alanı"]);
     else if (y.t === "sezlong") { const n = y.n; if (n.occ) return; n.occ = 1; yat = { n, px: p.x, py: p.y, t0: null }; p.x = n.x; p.y = n.y - 2; p.sp = 0; nota(300, .08, .03, "square", .005, false); } else if (y.t === "bank") { const n = y.n, s2 = y.s; if (n.occ[s2]) return; n.occ[s2] = 1; otur = { n, s: s2, x: n.x + (s2 ? 7 : -7) }; p.x = otur.x; p.y = n.y - 1; p.yon = 0; p.sp = 0; nota(300, .08, .03, "square", .005, false); } else if (y.t === "yurt") konakla(); else if (y.t === "yolt") diyalog("Tabela", y.j === 2 ? ["Konukevi Duyuru Panosu", "Yeni gelenler önce buraya uğrar. İçeride dinlenip sabaha kadar uyuyabilirsin.", "Gezmek için: doğu yolu karanlık ormandan geçip Yeni Diyar'a çıkar."] : y.j ? ["Yeni Diyar Meydanı", "↑ Dağlar ve arsalar   → Deniz, Liman, Deniz Feneri   ← Çam ormanı, Nehir   ↓ Güney sahili"] : ["Yeni Diyar →", "Bu yol karanlık ormandan geçer. Işığı takip et, sonunda büyük bir meydana çıkarsın."]);
     else if (y.t === "arsa") diyalog("Arsa No " + (y.a.i + 1), y.a.ev ? (y.a.ev.mine ? ["Bu senin evin!", "Stilini değiştirebilir ya da kaldırabilirsin."] : ["Burada " + y.a.ev.n + " yaşıyor.", "Kapıyı çalarak selam verebilirsin."]) : ["Boş arsa! Burada kendi evini kurabilirsin.", "Bir stil seç, ev anında kurulsun."], !y.a.ev || y.a.ev.mine ? () => insaMenu(y.a) : null);
