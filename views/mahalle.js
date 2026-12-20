@@ -159,7 +159,7 @@ const kare = (o, yon, f) => { const key = JSON.stringify(o) + yon + f; if (kareO
       if (st === 5) { for (const x of [7, 10, 13]) R(c, sac, x, 0 - b, 3, 2); R(c, slt, 11, 0 - b, 1, 1); R(c, sac, 6, 3 - b, 1, 2); R(c, sac, 17, 3 - b, 1, 2); }
       if (st === 6) { R(c, sac, 7, 5 - b, 6, 2); R(c, sdk, 11, 2 - b, 1, 3); R(c, slt, 12, 2 - b, 4, 1); R(c, sac, 14, 5 - b, 3, 1); }
       if (sk) { if (sk === 1) { R(c, sdk, 9, 10 - b, 7, 1); R(c, sdk, 9, 11 - b, 1, 1); R(c, sdk, 15, 11 - b, 1, 1); } else { R(c, sdk, 7, 8 - b, 1, 4); R(c, sdk, 16, 8 - b, 1, 4); R(c, sdk, 8, 10 - b, 9, 1); R(c, sdk, 8, 11 - b, 9, sk === 2 ? 2 : 5); R(c, sdk, 9, 12 - b, 7, sk === 2 ? 1 : 4); R(c, slt, 9, 11 - b, 2, 1); R(c, "#a8483f", 11, 11 - b, 3, 1); } }
-      if (o.gozluk) { const fk = "#5a3b1e"; for (const x0 of [8, 13]) { R(c, fk, x0, 7 - b, 4, 1); R(c, fk, x0, 10 - b, 4, 1); R(c, fk, x0, 7 - b, 1, 4); R(c, fk, x0 + 3, 7 - b, 1, 4); } R(c, fk, 12, 8 - b, 1, 1); }
+      if (o.gozluk) { const fk = typeof o.gozluk === "string" ? o.gozluk : "#5a3b1e"; for (const x0 of [8, 13]) { R(c, "rgba(170,225,255,.22)", x0 + 1, 8 - b, 2, 2); R(c, fk, x0, 7 - b, 4, 1); R(c, fk, x0, 10 - b, 4, 1); R(c, fk, x0, 7 - b, 1, 4); R(c, fk, x0 + 3, 7 - b, 1, 4); R(c, "#ffffff33", x0 + 1, 7 - b, 2, 1); } R(c, fk, 12, 8 - b, 1, 1); R(c, fk, 7, 8 - b, 1, 1); }
     } else {
       if (st === 7) { R(c, sac, 7, 2 - b, 10, 6); R(c, sdk, 7, 7 - b, 10, 1); R(c, slt, 9, 3 - b, 4, 1); } else { R(c, sac, 6, 2 - b, 12, 11); R(c, sdk, 6, 10 - b, 12, 3); R(c, slt, 8, 3 - b, 4, 1); } if (st === 5) { for (const x of [7, 10, 13]) R(c, sac, x, 0 - b, 3, 2); } if (st === 6) R(c, slt, 11, 3 - b, 5, 1);
       if (st === 1) { R(c, sac, 6, 2 - b, 12, 15); R(c, sdk, 6, 15 - b, 12, 2); } if (st === 2) { disk(c, 12, 1 - b, 2, sac); R(c, slt, 11, 0 - b, 2, 1); }
@@ -180,7 +180,7 @@ const kare = (o, yon, f) => { const key = JSON.stringify(o) + yon + f; if (kareO
     if (st === 1) { R(c, sac, 12, 4 - b, 6, 13); R(c, sdk, 12, 15 - b, 6, 2); } if (st === 2) { disk(c, 14, 1 - b, 2, sac); R(c, slt, 13, 0 - b, 2, 1); }
     if (st === 3) { const sx = f === 1 ? 1 : 0; R(c, sac, 16 + sx, 6 - b, 2, 8); R(c, sdk, 17 + sx, 7 - b, 1, 6); R(c, "#e0584f", 16 + sx, 6 - b, 2, 1); } if (st === 4) { disk(c, 12, 3 - b, 3, sac); disk(c, 15, 4 - b, 3, sac); }
     if (sk === 1) R(c, sdk, 6, 10 - b, 3, 1); else if (sk > 1) { R(c, sdk, 7, 9 - b, 6, 1); R(c, sdk, 6, 10 - b, 6, sk === 2 ? 3 : 6); R(c, sdk, 7, 13 - b, 5, sk === 2 ? 0 : 3); R(c, "#a8483f", 6, 11 - b, 1, 1); }
-    if (o.gozluk) { const fk = "#5a3b1e"; R(c, fk, 7, 7 - b, 4, 1); R(c, fk, 7, 10 - b, 4, 1); R(c, fk, 7, 7 - b, 1, 4); R(c, fk, 10, 7 - b, 1, 4); R(c, fk, 11, 8 - b, 4, 1); }
+    if (o.gozluk) { const fk = typeof o.gozluk === "string" ? o.gozluk : "#5a3b1e"; R(c, "rgba(170,225,255,.22)", 8, 8 - b, 2, 2); R(c, fk, 7, 7 - b, 4, 1); R(c, fk, 7, 10 - b, 4, 1); R(c, fk, 7, 7 - b, 1, 4); R(c, fk, 10, 7 - b, 1, 4); R(c, "#ffffff33", 8, 7 - b, 2, 1); R(c, fk, 11, 8 - b, 4, 1); }
     kol2: { const x = 11 - a, y = 14 - b; if (kiy === 1 || kiy === 3 || kiy === 5) { const sl = (kiy === 3 || kiy === 5) ? "#f1e6c8" : g; R(c, sl, x, y, 3, 6); R(c, dk(sl, .22), x, y + 5, 3, 1); R(c, ten, x, y + 6, 3, 2); } else { R(c, g, x, y, 3, 3); R(c, gdk, x, y + 2, 3, 1); R(c, ten, x, y + 3, 3, 5); } }
     sapka();
   } });
@@ -941,10 +941,10 @@ R(c, "#b98a55", xs, 26, xe - xs, 48); R(c, "#00000018", xs, 26, xe - xs, 5); R(c
   const fp = Pc.map(q => [q.x + 2, q.by - 12, q.x + q.w - 2, q.by + 1]); fp.push([cx0 - 2, 94, W, KY + 2]);
   return { bg, gl, Pc, fp, cx0, FL, lamps, wx: 22 };
 };
-const msMO = { sac: "#8a4a2a", stil: 2, gom: "#3f8f6b", kiy: 3, onluk: 1, ten: "#f1c9a0", sap: 0, cins: 0 };
+const msMO = { sac: "#8f96a0", stil: 6, gom: "#2f6b57", kiy: 4, onluk: 1, gozluk: "#2c2a35", ten: "#f1c9a0", pant: "#3a3a44", sap: 0, sak: 0, cins: 1 };
 const msDukkan = (kapa, say) => {
   const sp = document.createElement("div"); sp.className = "ms-sp";
-  sp.innerHTML = '<div class="ms-pn ms-sb"><div class="ms-bas"><div><h2>Marketçi Selma</h2><small>Aletler, çantalar ve stok ürünler</small></div><div class="ms-pr"><canvas class="mh-ci" width="14" height="14"></canvas><b></b></div></div><div class="ms-tb"><button class="mh-bt" data-t="a">Aletler</button><button class="mh-bt" data-t="c">Çanta</button><button class="mh-bt" data-t="s">Silahlar</button><button class="mh-bt" data-t="u">Ürünler</button></div><div class="ms-gr"></div><div class="ms-ac"></div><div class="ms-bt"><button class="mh-bt a" id="al">Satın al</button><button class="mh-bt" id="gr">Geri</button></div></div>'; kok.append(sp);
+  sp.innerHTML = '<div class="ms-pn ms-sb"><div class="ms-bas"><div><h2>Remzi Abi</h2><small>Aletler, çantalar ve stok ürünler</small></div><div class="ms-pr"><canvas class="mh-ci" width="14" height="14"></canvas><b></b></div></div><div class="ms-tb"><button class="mh-bt" data-t="a">Aletler</button><button class="mh-bt" data-t="c">Çanta</button><button class="mh-bt" data-t="s">Silahlar</button><button class="mh-bt" data-t="u">Ürünler</button></div><div class="ms-gr"></div><div class="ms-ac"></div><div class="ms-bt"><button class="mh-bt a" id="al">Satın al</button><button class="mh-bt" id="gr">Geri</button></div></div>'; kok.append(sp);
   const gr = sp.querySelector(".ms-gr"), ac2 = sp.querySelector(".ms-ac"), alb = sp.querySelector("#al"), tbs = sp.querySelectorAll(".ms-tb button"), cart = {}; let tab = "a";
   sp.querySelector(".ms-pr canvas").getContext("2d").drawImage(msI("coin"), 0, 0);
   const urun = ["sazan", "alabalik", "odun", "kutuk", "domates", "havuc", "bugday", "elma", "armut", "uzum", "simit", "ekmek", "sut", "yun", "yumurta"], top = () => Object.entries(cart).reduce((a, [id, n]) => a + n * msFy(id), 0);
