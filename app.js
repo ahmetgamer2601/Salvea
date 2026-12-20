@@ -21,7 +21,7 @@ const ROTA = {
   kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
   oyunlar: { key: "oyunlar", baslik: "Ortak Oyunlar", mod: () => import("./views/oyunlar.js") },
   bahce: { key: "oyunlar", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
-  mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js?v=27") },
+  mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js?v=29") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
