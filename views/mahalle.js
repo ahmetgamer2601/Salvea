@@ -1833,7 +1833,13 @@ const arDikeyPix = (g, f, geri = false) => {
     arabaKasasi(55);
   }
 };
-const arDikeySpr = () => ARD || (ARD = [0, 1].map(f => [0, 1].map(geri => golge(kon(mk(96, 96, g => arDikeyPix(g, f, !!geri))), 48, 94, 38, 3))));
+const arDikeySpr = () => ARD || (ARD = [0, 1].map(f => [0, 1].map(geri => {
+  // Dikey ön/arka görünüş, yan görünüşün boyutlarıyla aynı dünyasal ölçekte tutulur.
+  // 96→48 tam yarım ölçek: piksel kenarları keskin kalır, iri görünüm ortadan kalkar.
+  const kaynak = mk(96, 96, g => { g.imageSmoothingEnabled = false; arDikeyPix(g, f, !!geri); });
+  const cv = mk(48, 48, g => { g.imageSmoothingEnabled = false; g.drawImage(kaynak, 0, 0, 48, 48); });
+  return golge(kon(cv), 24, 46, 20, 1.5);
+})));
 const arCiz1 = (X, Y, yn, fr, so, po) => { try {
   const yon = (yn | 0) & 3, dikey = yon === 0 || yon === 3;
   if (!dikey) {
@@ -1842,12 +1848,12 @@ const arCiz1 = (X, Y, yn, fr, so, po) => { try {
     if (po) c.drawImage(oturKare(po, 0, yon), x0 + (fl ? 59 : 17) - 12, y0 + 2);
     if (so) c.drawImage(oturKare(so, 0, yon), x0 + (fl ? 43 : 33) - 12, y0 + 2);
   } else {
-    const im = arDikeySpr()[fr & 1][yon === 3 ? 1 : 0], x0 = Math.round(X) - 48, y0 = Math.round(Y) - 96;
+    const im = arDikeySpr()[fr & 1][yon === 3 ? 1 : 0], x0 = Math.round(X) - 24, y0 = Math.round(Y) - 48;
     c.drawImage(im, x0, y0);
-    // İki koltuk yan yana; karakterler yönle birlikte doğru yöne bakar.
-    const sy = y0 + (yon === 0 ? 8 : 62);
-    if (po) c.drawImage(oturKare(po, 0, yon), x0 + 23, sy);
-    if (so) c.drawImage(oturKare(so, 0, yon), x0 + 50, sy);
+    // Sürücü ve yolcu, 48px dikey gövdeyle aynı oranda küçültülür.
+    const sy = y0 + (yon === 0 ? 4 : 31);
+    if (po) c.drawImage(oturKare(po, 0, yon), x0 + 11, sy, 12, 13);
+    if (so) c.drawImage(oturKare(so, 0, yon), x0 + 25, sy, 12, 13);
   }
 } catch (_) {} };
 const arSurucuAktif = id => id === kimlik ? arSur : !!(msUz.get(id) && msUz.get(id).ar === 1);
@@ -1877,7 +1883,7 @@ const arYolcuBul = (surucuId, x, y) => {
   return enYakin;
 };
 const arCizSur = (t, ox, oy, X, Y) => { const pas = arYolcuBul(kimlik, p.x, p.y); arCiz1(X + ox, Y + oy, p.arYn == null ? 2 : p.arYn, (p.sp || 0) > .05 ? ((t * 8) | 0) % 2 : 0, ben(), pas && pas.o); };
-const arUzCiz = (u, t, ox, oy, Q) => { const pas = arYol === u.u ? { o: ben() } : arYolcuBul(u.u, u.x, u.y); arCiz1(Q(u.x) + ox, Q(u.y) + oy, u.yon, performance.now() - (u.mt || 0) < 180 ? ((t * 8) | 0) % 2 : 0, u.o, pas && pas.o); msEt(u.ad, Math.round(u.x + ox), Math.round(u.y + oy) - (u.yon === 0 || u.yon === 3 ? 96 : 40)); };
+const arUzCiz = (u, t, ox, oy, Q) => { const pas = arYol === u.u ? { o: ben() } : arYolcuBul(u.u, u.x, u.y); arCiz1(Q(u.x) + ox, Q(u.y) + oy, u.yon, performance.now() - (u.mt || 0) < 180 ? ((t * 8) | 0) % 2 : 0, u.o, pas && pas.o); msEt(u.ad, Math.round(u.x + ox), Math.round(u.y + oy) - (u.yon === 0 || u.yon === 3 ? 48 : 40)); };
 const arYer = () => { if (arY) return arY; try { const cand = []; for (let ty = 24; ty < 50; ty++) for (let tx = 44; tx < 62; tx++) cand.push([tx, ty, Math.hypot(tx - 58, ty - 38)]); cand.sort((a, b) => a[2] - b[2]); for (const [tx, ty] of cand) { let ok = true; for (let j = -2; j <= 1 && ok; j++) for (let i = -1; i <= 9; i++) { const a = tx + i, b = ty + j; if (a < 0 || b < 0 || a >= MW || b >= MH || engel[b][a] || zemin[b][a] === 9) { ok = false; break; } } if (ok) return arY = { x: tx * T, y: ty * T + 8 }; } } catch (_) {} return arY = { x: 56 * T, y: 38 * T }; };
 const arKonum = () => { const y = arYer(), q = k.arPos; return q ? { x: q[0], y: q[1], yn: Number.isInteger(q[2]) ? (q[2] & 3) : 2 } : { x: y.x + 100, y: y.y + 10, yn: 2 }; };
 const arCiz = (L, ox, oy, t, gor) => { try { const y = arYer(), q = arKonum();
