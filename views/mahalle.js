@@ -1043,9 +1043,9 @@ const msMarket = () => {
   raf = requestAnimationFrame(dongu); };
 // ---------- SAVAŞ: kılıçlar, Canavar Avcısı mesleği, Gölge Orman (kişisel sahne) ----------
 const SVK = [
-  { ad: "Demir Kılıç", fy: 300, dm: 12, ac: "Hasar 12 · Gölge Orman'a giriş izni ve Canavar Avcısı mesleği", c: ["#cfd6de", "#ffffff", "#8a5a35"] },
-  { ad: "Çelik Kılıç", fy: 900, dm: 20, ac: "Hasar 20 · Daha hızlı vuruş, +20 can", c: ["#9fc4e8", "#e6f6ff", "#e8b84a"] },
-  { ad: "Alev Kılıcı", fy: 2200, dm: 34, ac: "Hasar 34 · Efsanevi, alev izli, +40 can", c: ["#ff8a1f", "#ffe08a", "#7a2418"] }
+  { ad: "Demir Kılıç", fy: 700, dm: 12, ac: "Hasar 12 · Gölge Orman'a giriş izni ve Canavar Avcısı mesleği", c: ["#cfd6de", "#ffffff", "#8a5a35"] },
+  { ad: "Çelik Kılıç", fy: 1200, dm: 20, ac: "Hasar 20 · Daha hızlı vuruş, +20 can", c: ["#9fc4e8", "#e6f6ff", "#e8b84a"] },
+  { ad: "Alev Kılıcı", fy: 2500, dm: 34, ac: "Hasar 34 · Efsanevi, alev izli, +40 can", c: ["#ff8a1f", "#ffe08a", "#7a2418"] }
 ];
 SVK.forEach((q, i) => { msD["kilic" + i] = g => { R(g, "#6e4526", 1, 10, 2, 2); R(g, "#8a5a35", 2, 9, 2, 1); for (let j = 0; j < 8; j++) { R(g, q.c[0], 4 + j, 8 - j, 2, 2); R(g, q.c[1], 4 + j, 8 - j, 1, 1); } for (const [x, y] of [[3, 6], [4, 7], [6, 9], [7, 10]]) R(g, q.c[2], x, y, 2, 1); if (i === 2) { R(g, "#ffd257", 10, 0, 1, 1); R(g, "#fff3b0", 11, 3, 1, 1); R(g, "#ffd257", 8, 1, 1, 1); } }; });
 const svRut = n => n >= 300 ? "Efsane Avcı" : n >= 100 ? "Usta Avcı" : n >= 25 ? "Avcı" : "Avcı Çırağı";
