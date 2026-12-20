@@ -1112,7 +1112,7 @@ const svYap = () => {
 let svS = null;
 const svGir = () => {
   if (geciste || svS) return;
-  if (!(k.kilic | 0)) return diyalog("Gizli Patika", ["Dikenli çalılar patikayı tamamen kapatmış.", "Karanlığın içinden hırlama sesleri geliyor…", "Silahsız girmek delilik! Markette Selma'nın tezgâhında kılıçlar var."]);
+  if (!(k.kilic | 0)) return diyalog("Gizli Patika", ["Dikenli çalılar patikayı tamamen kapatmış.", "Karanlığın içinden hırlama sesleri geliyor…", "Silahsız girmek delilik! Markette Remzi Abi'nin tezgâhında kılıçlar var."]);
   geciste = true; joy.x = joy.y = 0; tus.u = tus.d = tus.l = tus.r = 0; p.sp = 0; sesHazir();
   const geri = { x: p.x, y: p.y, yon: p.yon }; svAktif = true;
   try { if (msFb && msOd) { msFb.remove(msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik)).catch(() => {}); msOd = 0; } msSon = ""; } catch (_) {}
