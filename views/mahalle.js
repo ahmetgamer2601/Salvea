@@ -1724,114 +1724,85 @@ const arPix = (g, f) => {
 const arSpr = () => ARS || (ARS = [0, 1].map(f => { const a = golge(kon(mk(76, 42, g => arPix(g, f))), 38, 39, 32, 2); return [a, mk(76, 42, g => { g.translate(76, 0); g.scale(-1, 1); g.drawImage(a, 0, 0); })]; }));
 // Dikey yönde yan görünümü döndürmek yerine at arabasına özel önden/arkadan piksel çizimi.
 const arDikeyPix = (g, f, geri = false) => {
-  const ad = f ? 2 : 0;
+  // Dikey sürüşte aynı atın tam gövdesi görünür: baş, boyun, sırt,
+  // sağrı ve dört bacak. Arabanın ölçüsü ve çizimi aynen korunur.
   const koyu = "#2b1d14", koyu2 = "#3b2118", kahve = "#5a2f1d", govde = "#8a5a35", acik = "#a9743f", parlak = "#c98e52", krem = "#e8c777", altin = "#e0b24a";
-  const teker = (x, y) => {
-    disk(g, x, y, 10, koyu); disk(g, x, y, 8, "#4a2f1c"); disk(g, x, y, 6, "#a9743f");
-    R(g, koyu, x - 1, y - 8, 2, 16); R(g, koyu, x - 8, y - 1, 16, 2);
-    R(g, altin, x - 1, y - 1, 3, 3); R(g, krem, x, y, 1, 1);
-    R(g, "#d49b57", x - 5, y - 5, 2, 1); R(g, "#d49b57", x + 3, y + 4, 2, 1);
-  };
   const arabaKasasi = (y) => {
-    // Tekerler gövdenin gerisinde; ahşap kasa, metal perçin ve mavi minder.
+    const teker = (x, yy) => {
+      disk(g, x, yy, 10, koyu); disk(g, x, yy, 8, "#4a2f1c"); disk(g, x, yy, 6, "#a9743f");
+      R(g, koyu, x - 1, yy - 8, 2, 16); R(g, koyu, x - 8, yy - 1, 16, 2);
+      R(g, altin, x - 1, yy - 1, 3, 3); R(g, krem, x, yy, 1, 1);
+      R(g, "#d49b57", x - 5, yy - 5, 2, 1); R(g, "#d49b57", x + 3, yy + 4, 2, 1);
+    };
+    // Orijinal dar kasa, teker, mavi minder ve ahşap çerçeve.
     teker(12, y + 22); teker(84, y + 22);
     R(g, koyu, 9, y + 3, 78, 37); R(g, "#5a2a1f", 13, y + 5, 70, 33);
     R(g, "#8a3d2f", 16, y + 8, 64, 27); R(g, "#a64b39", 18, y + 9, 60, 4);
     R(g, "#6e2f27", 17, y + 14, 62, 17); R(g, "#c9594a", 17, y + 14, 62, 3);
     R(g, altin, 17, y + 18, 62, 2); R(g, "#7b382d", 19, y + 21, 58, 8);
     R(g, "#e0b24a", 16, y + 31, 64, 2); R(g, koyu, 13, y + 35, 70, 4);
-    // Minder ve sırtlık.
     R(g, "#2a1d14", 23, y + 11, 50, 19); R(g, "#3f6fb5", 25, y + 12, 46, 16);
     R(g, "#6e9bd0", 27, y + 13, 42, 2); R(g, "#2b4c83", 27, y + 26, 42, 2);
     R(g, "#e8c777", 21, y + 10, 54, 2); R(g, "#a9743f", 21, y + 29, 54, 2);
-    // Köşe dikmeleri ve altın başlı perçinler.
     for (const x of [15, 78]) { R(g, "#3d2118", x, y + 4, 4, 31); R(g, "#b77c42", x + 1, y + 5, 1, 27); R(g, altin, x, y + 7, 2, 2); R(g, altin, x, y + 29, 2, 2); }
-    // Kasanın önündeki süs plakası.
     R(g, "#6e2f27", 43, y + 33, 10, 3); R(g, altin, 45, y + 33, 6, 1);
   };
-  if (!geri) {
-    // ÖN: Kasa aynı ölçüde kalır; at dar, hafif ve gövdeyle orantılıdır.
-    arabaKasasi(3);
-    // İnce çeki kolları.
-    R(g, koyu, 37, 37, 3, 21); R(g, acik, 38, 39, 1, 17);
-    R(g, koyu, 56, 37, 3, 21); R(g, acik, 57, 39, 1, 17);
-    // Dört ince bacak; geniş dış siluet oluşturmaz.
-    for (const [x, dx, y0, h] of [[37, ad, 68, 19], [44, -ad, 70, 17], [52, ad, 70, 17], [59, -ad, 68, 19]]) {
-      R(g, koyu2, x + dx, y0, 4, h);
-      R(g, kahve, x + dx + 1, y0 + 2, 2, h - 6);
-      R(g, govde, x + dx + 1, y0 + 4, 1, h - 9);
-      R(g, koyu, x + dx - 1, y0 + h - 4, 6, 4);
-      R(g, "#17110d", x + dx, y0 + h - 2, 4, 2);
+  const atCiz = () => {
+    const adim = f ? 2 : 0;
+    // Ön ve arka bacaklar ayrı; gövdenin dışına taşmadan hafifçe hareket eder.
+    for (const [x, y, h, dx] of [[34, 43, 23, -adim], [40, 49, 23, adim], [56, 49, 23, -adim], [62, 43, 23, adim]]) {
+      R(g, koyu, x + dx - 1, y - 2, 6, h + 4);
+      R(g, kahve, x + dx, y, 3, h - 3);
+      R(g, acik, x + dx + 1, y + 3, 1, h - 9);
+      R(g, koyu2, x + dx - 1, y + h - 5, 6, 5);
+      R(g, "#17110d", x + dx, y + h - 2, 4, 2);
+      R(g, "#6e4526", x + dx + 1, y + h - 5, 2, 1);
     }
-    // Omuz ve gövde: en geniş nokta yalnızca 28px.
-    R(g, koyu, 34, 56, 28, 27);
-    R(g, kahve, 37, 58, 22, 22);
-    R(g, govde, 39, 59, 18, 17);
-    R(g, acik, 42, 60, 12, 10);
-    R(g, parlak, 44, 60, 8, 3);
-    R(g, koyu2, 39, 77, 18, 5);
-    // Boyun ve küçük önden baş görünüşü.
-    R(g, koyu, 39, 40, 18, 27);
-    R(g, kahve, 42, 42, 12, 23);
-    R(g, govde, 44, 44, 8, 17);
-    R(g, acik, 45, 48, 6, 10);
-    R(g, koyu, 36, 32, 7, 15); R(g, koyu, 53, 32, 7, 15);
-    R(g, govde, 38, 35, 3, 9); R(g, govde, 55, 35, 3, 9);
-    R(g, "#d6a06b", 39, 36, 1, 5); R(g, "#d6a06b", 56, 36, 1, 5);
-    // Sade yele, iki küçük göz ve burun.
-    R(g, koyu, 44, 40, 8, 15); R(g, "#4a281b", 46, 43, 4, 12);
-    R(g, "#21150f", 43, 52, 2, 2); R(g, "#21150f", 51, 52, 2, 2);
-    R(g, "#f0c48e", 44, 57, 8, 5); R(g, koyu2, 47, 59, 2, 2);
-    // Dar koşum kayışı.
-    R(g, "#5a2a1f", 36, 55, 2, 9); R(g, "#5a2a1f", 58, 55, 2, 9);
-    R(g, "#b8473e", 38, 61, 20, 2);
-    R(g, altin, 39, 61, 2, 2); R(g, altin, 55, 61, 2, 2);
-  } else {
-    // ARKA: Dar ve sade at silueti. Arabanın genişliğine dokunmadan
-    // yalnızca kuyruk, sırt, iki kulak ve ince bacaklar görünür.
-    // Böylece dikey görünüş, yan görünüşteki at-araba oranını korur.
-    // İnce bacaklar (dört ayrı adım karesi).
-    for (const [x, dx, y0, h] of [[37, -ad, 34, 19], [44, ad, 37, 16], [52, -ad, 37, 16], [59, ad, 34, 19]]) {
-      R(g, koyu2, x + dx, y0, 4, h);
-      R(g, kahve, x + dx + 1, y0 + 2, 2, h - 6);
-      R(g, govde, x + dx + 1, y0 + 4, 1, h - 9);
-      R(g, koyu, x + dx - 1, y0 + h - 4, 6, 4);
-      R(g, "#17110d", x + dx, y0 + h - 2, 4, 2);
+    // Boyun: yukarı doğru daralan basamaklı siluet.
+    for (const [y, x, w] of [[13, 44, 8], [15, 41, 14], [19, 39, 18], [23, 37, 22], [27, 36, 24], [31, 37, 22], [35, 39, 18], [39, 41, 14]]) R(g, koyu, x, y, w, 3);
+    for (const [y, x, w] of [[16, 43, 10], [20, 41, 14], [24, 39, 18], [28, 39, 18], [32, 40, 16], [36, 42, 12]]) R(g, kahve, x, y, w, 3);
+    for (const [y, x, w] of [[22, 43, 10], [26, 41, 14], [30, 41, 14], [34, 43, 10]]) R(g, govde, x, y, w, 2);
+    R(g, acik, 44, 25, 8, 8); R(g, parlak, 45, 25, 5, 3);
+    // Gövde/sağrı oval bir piksel silueti; kutu gibi köşeli değil.
+    for (const [y, x, w] of [[31, 44, 8], [33, 40, 16], [35, 37, 22], [37, 35, 26], [41, 33, 30], [45, 32, 32], [51, 33, 30], [57, 35, 26], [61, 38, 20], [65, 42, 12]]) R(g, koyu, x, y, w, 4);
+    for (const [y, x, w] of [[34, 43, 10], [36, 40, 16], [40, 37, 22], [44, 35, 26], [50, 35, 26], [56, 37, 22], [60, 40, 16], [64, 43, 10]]) R(g, kahve, x, y, w, 3);
+    for (const [y, x, w] of [[38, 41, 14], [42, 38, 20], [48, 37, 22], [54, 38, 20], [58, 41, 14]]) R(g, govde, x, y, w, 3);
+    R(g, acik, 43, 42, 10, 13); R(g, parlak, 44, 42, 7, 3);
+    R(g, "#6f3c25", 37, 58, 22, 5); R(g, koyu2, 41, 63, 14, 4);
+    // Baş ve sivri kulaklar; tek parça alın-burun formu.
+    for (const [y, x, w] of [[1, 45, 6], [3, 42, 12], [5, 40, 16], [9, 38, 20], [13, 39, 18], [17, 41, 14], [21, 44, 8]]) R(g, koyu, x, y, w, 3);
+    R(g, koyu, 38, 0, 5, 12); R(g, koyu, 53, 0, 5, 12);
+    R(g, kahve, 39, 2, 3, 7); R(g, kahve, 54, 2, 3, 7);
+    R(g, "#d6a06b", 40, 3, 1, 4); R(g, "#d6a06b", 55, 3, 1, 4);
+    R(g, kahve, 42, 7, 12, 13); R(g, govde, 44, 9, 8, 9); R(g, acik, 46, 12, 4, 5);
+    // Yele baştan enseye kadar ince bir çizgi; geniş koyu blok yok.
+    R(g, koyu, 46, 8, 4, 29); R(g, "#4a281b", 47, 13, 2, 25); R(g, "#6e3d27", 47, 22, 2, 8);
+    if (!geri) {
+      // Aşağı yönde yüz: iki küçük göz, açık renk burun ve burun delikleri.
+      R(g, "#21150f", 41, 13, 3, 3); R(g, "#21150f", 52, 13, 3, 3);
+      R(g, "#f4e0bd", 42, 14, 1, 1); R(g, "#f4e0bd", 53, 14, 1, 1);
+      R(g, "#c98e75", 43, 19, 10, 5); R(g, "#e8b49a", 45, 20, 6, 3);
+      R(g, koyu2, 45, 22, 2, 1); R(g, koyu2, 50, 22, 2, 1);
+    } else {
+      // Yukarı yönde ense arkası ve kuyruk; yüz çizilmez.
+      R(g, "#4a281b", 46, 11, 4, 19);
+      R(g, koyu, 45, 49, 6, 13); R(g, kahve, 46, 51, 4, 10);
+      R(g, koyu2, 44, 58, 3, 5); R(g, koyu2, 49, 58, 3, 5);
     }
-    // Sağrı: dar, yuvarlak ve az detaylı; dış hat yalnızca 28px geniş.
-    R(g, koyu, 34, 19, 28, 27);
-    R(g, kahve, 37, 20, 22, 24);
-    R(g, govde, 39, 22, 18, 19);
-    R(g, acik, 42, 23, 12, 12);
-    R(g, parlak, 44, 24, 8, 3);
-    R(g, "#6f3c25", 38, 39, 20, 5);
-    R(g, koyu2, 41, 42, 14, 4);
-    // Başın arkası ve kulaklar: dar tutulur, yüz detayı çizilmez.
-    R(g, koyu, 39, 7, 18, 21);
-    R(g, kahve, 42, 9, 12, 18);
-    R(g, govde, 44, 11, 8, 13);
-    R(g, acik, 46, 12, 4, 7);
-    R(g, koyu, 36, 3, 7, 14);
-    R(g, koyu, 53, 3, 7, 14);
-    R(g, govde, 38, 6, 3, 8);
-    R(g, govde, 55, 6, 3, 8);
-    R(g, "#d6a06b", 39, 7, 1, 5);
-    R(g, "#d6a06b", 56, 7, 1, 5);
-    // Yele ve kısa kuyruk; orta hatta kalır, yana taşmaz.
-    R(g, koyu, 45, 11, 6, 20);
-    R(g, "#4a281b", 46, 16, 4, 18);
-    R(g, "#6e3d27", 47, 20, 2, 9);
-    R(g, koyu, 46, 32, 5, 11);
-    R(g, "#2b1d14", 44, 40, 4, 8);
-    R(g, "#2b1d14", 49, 41, 4, 8);
-    // İnce koşum kayışları arabaya bağlanır; geniş göğüs/çeki parçası yok.
-    R(g, "#5a2a1f", 35, 47, 2, 10);
-    R(g, "#5a2a1f", 61, 47, 2, 10);
-    R(g, "#b8473e", 37, 51, 22, 2);
-    R(g, altin, 38, 51, 2, 2);
-    R(g, altin, 56, 51, 2, 2);
-    // Kasa ve tekerleklerin ölçüsü/orijinal konumu aynen korunur.
+    // Koşum kayışları ince; atın gövdesini kesen büyük bir parça yok.
+    R(g, "#5a2a1f", 34, 44, 2, 14); R(g, "#5a2a1f", 60, 44, 2, 14);
+    R(g, "#b8473e", 36, 51, 24, 2); R(g, altin, 38, 51, 2, 2); R(g, altin, 56, 51, 2, 2);
+  };
+  // Ön görünüşte at arabadan aşağıya doğru çıkar; arka görünüşte yukarıda kalır.
+  if (geri) {
+    atCiz();
     arabaKasasi(55);
+    // Çeki bağlantısı sadece kasaya yakın kısa bir parça.
+    R(g, "#3b2118", 45, 53, 6, 7); R(g, "#a9743f", 47, 54, 2, 5);
+  } else {
+    g.save(); g.translate(0, 96); g.scale(1, -1); atCiz(); g.restore();
+    arabaKasasi(3);
+    R(g, "#3b2118", 45, 36, 6, 7); R(g, "#a9743f", 47, 37, 2, 5);
   }
 };
 const arDikeySpr = () => ARD || (ARD = [0, 1].map(f => [0, 1].map(geri => {
