@@ -208,26 +208,9 @@ const CSS2 = `.mh-ci{width:22px;height:22px;image-rendering:pixelated;display:bl
 .ms-ji{max-width:480px;font-size:13px;line-height:1.4;color:#cfe0d4;min-height:54px}
 .mh-pg{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;background:#fbf9f2;color:#1d3a2f;padding:8px 16px;display:flex;flex-direction:column;gap:6px;min-width:210px;clip-path:var(--k);box-shadow:inset 0 0 0 3px #1d3a2f;font-weight:700;font-size:14px;text-align:center}
 .mh-pg div:not(.rt){height:12px;background:#1d3a2f;padding:2px}.mh-pg i{display:block;height:100%;width:0;background:#ffd257}.mh-pg .t i{background:#4aa3d0}.mh-pg.pl .t i{background:#d9534f}.mh-pg>span{font-size:16px}.mh-pg.w>span{color:#2f6fb5}.mh-pg.ok>span{color:#2f8f6b}.mh-pg.pl>span{color:#b8473e}.mh-pg.pl{box-shadow:inset 0 0 0 3px #b8473e}.mh-pg.by>span{color:#9a6a00;animation:mh-b .3s steps(2) infinite}.mh-pg.by{box-shadow:inset 0 0 0 3px #e8a33d}.mh-pg .rt{position:relative;height:22px;width:min(260px,70vw);overflow:hidden}.mh-pg .rt b{position:absolute;top:2px;bottom:2px;background:#4fbf6a}.mh-pg .rt i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffe08a;box-shadow:0 0 0 1px #1d3a2f;height:auto}.mh-pg small{font-size:11px;text-align:left;margin-bottom:-4px}.ms-ul{display:flex;flex-direction:column;gap:6px}.ms-ur{display:grid;grid-template-columns:40px 1fr auto;column-gap:10px;align-items:center;text-align:left;background:#e9e2cc;border:3px solid #1d3a2f40;padding:6px 10px;color:#1d3a2f;font-weight:700;font-size:15px;clip-path:var(--k);min-height:50px}.ms-ur canvas{grid-row:1/3;width:40px;height:40px;image-rendering:pixelated}.ms-ur em{font-style:normal;font-size:12px;color:#2f8f6b}.ms-ur b{grid-row:1/3;grid-column:3;background:#1d3a2f;color:#ffe08a;padding:5px 9px}.ms-ur:active{background:#ffe9a8}.mh canvas.mh-cv{z-index:-1}.ms-ch{position:absolute;left:8px;top:calc(58px + env(safe-area-inset-top,0px));z-index:7;width:min(310px,60%);max-height:58%;display:flex;flex-direction:column;gap:6px;background:#fbf9f2;color:#1d3a2f;padding:8px 10px;clip-path:var(--k8);box-shadow:inset 0 0 0 3px #1d3a2f;transform:translateX(-115%);opacity:0;pointer-events:none;transition:transform .22s steps(5),opacity .2s}.ms-ch.a{transform:none;opacity:1;pointer-events:auto}.ms-chh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ms-chh b{font-size:16px;display:block}.ms-chh small{font-size:10px;color:#4f9473;font-weight:700}.ms-chx{width:30px;height:30px;background:#1d3a2f;color:#ffe08a;border:0;font-size:20px;line-height:1;clip-path:var(--k)}.ms-chl{flex:1;min-height:70px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;background:#e9e2cc;padding:5px 6px}.ms-cm{font-size:12px;line-height:1.3;word-break:break-word;font-weight:600}.ms-cm.b{background:#f6e7b8;padding:1px 4px}.ms-chq{display:none}.ms-chq button{font-size:11px;padding:3px 7px;background:#e6dcff;color:#1d3a2f;border:2px solid #1d3a2f;clip-path:var(--k)}.ms-chn{min-height:14px;font-size:11px;color:#b8473e;font-weight:700}.ms-chi{display:flex;gap:6px}.ms-chi input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border:3px solid #1d3a2f;background:#fff;color:#1d3a2f;-webkit-user-select:text;user-select:text;-webkit-appearance:none}.ms-chi .mh-bt{min-height:38px;padding:0 10px;font-size:13px;color:#f4f0e4;background:#6c3df4;border-color:#1d3a2f}.ms-nk{position:absolute;top:1px;right:1px;width:11px;height:11px;background:#e0413a;border:2px solid #fbf9f2;display:none;animation:ms-p 1s steps(2) infinite}@keyframes ms-p{50%{background:#ff7a70}}button.mh-c#mh-ch{position:relative;width:42px}.mh.kb .ms-ch{top:calc(4px + env(safe-area-inset-top,0px));max-height:calc(100% - 8px);width:min(420px,70%);gap:3px;padding:5px 8px}.mh.kb .ms-chl{min-height:34px}.mh.kb .ms-chh small{display:none}.mh.kb .ms-chn{min-height:0}.mh.kb .ms-ch{top:calc(4px + env(safe-area-inset-top,0px));max-height:calc(100% - 8px);width:min(420px,70%);gap:3px;padding:5px 8px}.mh.kb .ms-chl{min-height:34px}.mh.kb .ms-chh small{display:none}.mh.kb .ms-chn{min-height:0}`;
-const VOLEY_CSS = `.mh .mh-vly{position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:clamp(6px,1.5vw,18px);background:radial-gradient(ellipse at 50% 16%,rgba(39,91,105,.86),rgba(7,20,28,.96) 72%);color:#f7f2e6;font-family:Manrope,system-ui,sans-serif;touch-action:pan-y;}
-.mh .mh-vly-shell{width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;gap:9px;padding:clamp(9px,1.7vw,16px);background:linear-gradient(145deg,#f9f2df,#e5d4ae);color:#173c3d;border:4px solid #173c3d;box-shadow:0 14px 40px #06151c99,inset 0 0 0 2px #fff8;overflow-y:auto;overscroll-behavior:contain;}
-.mh .mh-vly-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
-.mh .mh-vly-title{display:flex;flex-direction:column;gap:2px;min-width:120px}.mh .mh-vly-title b{font-size:clamp(16px,2.2vw,22px);letter-spacing:.06em;font-weight:900;color:#173c3d}.mh .mh-vly-title small{font-size:11px;font-weight:800;letter-spacing:.1em;color:#6b7d6d}
-.mh .mh-vly-score{display:flex;align-items:center;gap:9px;padding:5px 10px;background:#173c3d;color:#fff4d8;border:2px solid #d5a65a;min-width:210px;justify-content:center;box-shadow:inset 0 -3px 0 #091d20}.mh .mh-vly-team{display:flex;align-items:center;gap:7px}.mh .mh-vly-team small{font-size:9px;font-weight:900;letter-spacing:.06em;max-width:74px}.mh .mh-vly-team b{font:900 25px/1 Manrope,system-ui,sans-serif;color:#ffdc83;min-width:19px;text-align:center;font-variant-numeric:tabular-nums}.mh .mh-vly-score>i{font-style:normal;font-weight:900;color:#d5a65a}
-.mh .mh-vly-status{display:flex;justify-content:center;align-items:center;min-height:27px;padding:4px 10px;text-align:center;font-size:12px;font-weight:900;letter-spacing:.04em;color:#244b41;background:#d1e4c1;border:1px solid #7b9f79}
-.mh .mh-vly-stage{width:100%;display:flex;align-items:center;justify-content:center;position:relative;min-height:0;background:#b7dbe0;border:3px solid #173c3d;overflow:hidden;box-shadow:inset 0 0 0 2px #fff9}
-.mh .mh-vly-cv{display:block;width:100%;height:auto;max-height:54vh;aspect-ratio:960/620;object-fit:contain;background:#ddbd83;touch-action:none}
-.mh .mh-vly-footer{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.mh .mh-vly-help{font-size:11px;line-height:1.35;font-weight:800;color:#456257;flex:1;min-width:160px}
-.mh .mh-vly-controls{display:flex;align-items:center;justify-content:space-between;gap:10px}.mh .mh-vly-pad{display:none;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px;touch-action:none;user-select:none}.mh .mh-vly-pad button,.mh .mh-vly-hit,.mh .mh-vly-close,.mh .mh-vly-replay{border:2px solid #173c3d;background:#fff8e8;color:#173c3d;font:900 15px Manrope,system-ui,sans-serif;min-width:38px;min-height:38px;box-shadow:inset 0 -3px 0 #173c3d24;touch-action:none;user-select:none}.mh .mh-vly-pad button:active,.mh .mh-vly-hit:active,.mh .mh-vly-close:active,.mh .mh-vly-replay:active{transform:translateY(2px);filter:brightness(1.06)}
-.mh .mh-vly-pad [data-vdir=u]{grid-column:2;grid-row:1}.mh .mh-vly-pad [data-vdir=l]{grid-column:1;grid-row:2}.mh .mh-vly-pad [data-vdir=d]{grid-column:2;grid-row:2}.mh .mh-vly-pad [data-vdir=r]{grid-column:3;grid-row:2}
-.mh .mh-vly-hit{min-width:116px;min-height:48px;padding:0 18px;background:linear-gradient(#ffdc83,#efa93e);color:#493116;border:3px solid #7b5426;font-size:14px;letter-spacing:.06em;box-shadow:inset 0 2px 0 #fff8,inset 0 -4px 0 #b9792b}
-.mh .mh-vly-close,.mh .mh-vly-replay{padding:0 13px;min-height:38px;font-size:12px}.mh .mh-vly-replay{background:#1f7565;color:#fff8e8;border-color:#14493f}.mh .mh-vly-replay[hidden]{display:none!important}
-@media(pointer:coarse){.mh .mh-vly-pad{display:grid}.mh .mh-vly-controls{gap:8px}.mh .mh-vly-help{font-size:10px}}
-@media(max-width:600px){.mh .mh-vly{padding:5px}.mh .mh-vly-shell{gap:6px;padding:7px;border-width:3px}.mh .mh-vly-cv{max-height:43vh}.mh .mh-vly-score{min-width:166px;padding:4px 7px;gap:6px}.mh .mh-vly-team small{font-size:8px;max-width:57px}.mh .mh-vly-team b{font-size:21px}.mh .mh-vly-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}.mh .mh-vly-pad button{min-width:40px;min-height:40px}.mh .mh-vly-hit{min-width:94px;min-height:44px;padding:0 10px}.mh .mh-vly-close,.mh .mh-vly-replay{min-height:34px;padding:0 9px}}
-@media(prefers-reduced-motion:reduce){.mh .mh-vly *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}`;
 export default async function mount(ctx) {
-  // Harita oluşturulurken sahil dosyası oluşturulur; durumu ilk dünya kurulumundan önce tanımla.
-  let voleybolSaha = null, voleybolAktif = false, voleybolKapatFn = null;
-  const kok = ctx.root.querySelector("#mh"), st = document.createElement("style"); st.textContent = CSS + CSS2 + VOLEY_CSS; document.head.append(st);
+  let beachVolley = null;
+  const kok = ctx.root.querySelector("#mh"), st = document.createElement("style"); st.textContent = CSS + CSS2; document.head.append(st);
   const fl = document.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap"; document.head.append(fl);
   const kimlik = (ctx.me && (ctx.me.uid || ctx.me.id)) || (() => { try { let v = localStorage.getItem("mh_anon"); if (!v) { v = "g" + Math.random().toString(36).slice(2, 10); localStorage.setItem("mh_anon", v); } return v; } catch (_) { return "g" + Math.random().toString(36).slice(2, 10); } })(), KEY = "mh_k_" + kimlik; let k = {}; try { k = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
   const kaydet = () => { try { if (msGirdi && p && p.x) k.pos = [Math.round(p.x), Math.round(p.y)]; } catch (_) {} k.ts = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(k)); } catch (_) {} msBulutKaydet(); };
@@ -355,7 +338,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     if (q = bul(66, 5, 4)) { const [bx, by] = q; nesne.push({ t: "bar", x: (bx + 2) * T + 8, y: (B0 + by + 2) * T }); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) engel[B0 + by + j][bx + i] = 1; prop("bank", bx + 1, B0 + by + 3); prop("bank", bx + 3, B0 + by + 3);
       pazarci.push({ n: "Büfeci Cemil", x: (bx + 2) * T + 8, y: (B0 + by + 1) * T + 4, o: { sac: "#2b1d14", stil: 5, gom: "#f4f0e4", kiy: 1, ten: "#d9a77a", sap: 1, pant: "#2b3a54", cins: 1, sak: 1 }, s: ["Sahil Büfesi'ne hoş geldin! İçecekler buz gibi, deniz manzarası bedava.", "Şezlonga uzanıp güneşlen, hamakta sallan, kaptanın gelişini bekle."] }); }
     for (const b0 of [56, 84]) if (q = bul(b0, 4, 1)) { nesne.push({ t: "hamak", x: (q[0] + 2) * T, y: (B0 + q[1]) * T + 15 }); engel[B0 + q[1]][q[0]] = engel[B0 + q[1]][q[0] + 3] = 1; }
-    if (q = bul(92, 4, 2)) { const vx = (q[0] + 2) * T, vy = (B0 + q[1]) * T + 15; voleybolSaha = { x: vx, y: vy, left: vx - 70, right: vx + 70, top: vy - 86, bottom: vy + 86 }; nesne.push({ t: "fileV", x: vx, y: vy, voleybol: 1 }); engel[B0 + q[1]][q[0]] = engel[B0 + q[1]][q[0] + 3] = 1; }
     for (const [b0, t] of [[38, "sorf"], [47, "kale"], [78, "kale"], [104, "sorf"]]) if (q = bul(b0, 1, 1)) { nesne.push({ t, x: q[0] * T + 8, y: (B0 + q[1]) * T + 14 }); engel[B0 + q[1]][q[0]] = 1; } }
   const SEZ = nesne.filter(n => n.t === "sezlong" || n.t === "hamak"); SEZ.forEach(n => { n.occ = 0; });
   const gozler = Array.from({ length: 16 }, (_, i) => ({ x: (106 + hash(i, 3, 1) * 17) * T, y: (hash(i, 5, 2) < .5 ? 28 + hash(i, 7, 3) * 6 : 43 + hash(i, 9, 4) * 6) * T, ph: i * 1.7 }));
@@ -524,6 +506,141 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       disk(c, 40, 59, 11, "#6f6a62"); R(c, "#6f6a62", 29, 59, 22, 21); disk(c, 40, 59, 9, "#8a5a35"); kap(32, 16); disk(c, 40, 58, 7, "#8a5a35"); R(c, "#a8a198", 28, 80, 24, 4); disk(c, 40, 30, 4, "#4a3320"); disk(c, 40, 30, 2, "#a9dff2"); } });
     return golge(kon(cv), 41, 85 + H - 90, 38, 4); }
   PZSUS();
+  // ---------- Dünya içi sahil voleybolu (ayrı ekran yok) ----------
+  // Boş güneybatı kumsalına 18x8 karelik alan ayrılır; karakter ve dünya döngüsü aynen sürer.
+  const volleyCourt = {
+    left: 30 * T, right: 48 * T,
+    top: (B0 + 90) * T, bottom: (B0 + 98) * T
+  };
+  volleyCourt.width = volleyCourt.right - volleyCourt.left;
+  volleyCourt.height = volleyCourt.bottom - volleyCourt.top;
+  volleyCourt.cx = (volleyCourt.left + volleyCourt.right) / 2;
+  volleyCourt.netY = (volleyCourt.top + volleyCourt.bottom) / 2;
+  // Alanı düz, engelsiz kum yap. Eski rastgele sahil dekorları bu küçük bölgede temizlenir.
+  for (let yy = B0 + 90; yy < B0 + 98; yy++) for (let xx = 30; xx < 48; xx++) {
+    zemin[yy][xx] = 10;
+    engel[yy][xx] = 0;
+  }
+  const vbInside = (x, y, pad = 0) => x >= volleyCourt.left - pad && x <= volleyCourt.right + pad && y >= volleyCourt.top - pad && y <= volleyCourt.bottom + pad;
+  for (let i = nesne.length - 1; i >= 0; i--) if (vbInside(nesne[i].x, nesne[i].y, 20)) nesne.splice(i, 1);
+  for (let i = dekor.length - 1; i >= 0; i--) if (vbInside(dekor[i].x, dekor[i].y, 8)) dekor.splice(i, 1);
+  for (let i = tut.length - 1; i >= 0; i--) if (vbInside(tut[i].x, tut[i].y, 8)) tut.splice(i, 1);
+  for (let i = cit.length - 1; i >= 0; i--) if (vbInside(cit[i].x, cit[i].y, 8)) cit.splice(i, 1);
+  const vbClamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const vbTeamColor = { home: "#2f8f6b", away: "#d9534f" };
+  const vbBot = (team, x, y, i) => {
+    const looks = team === "home"
+      ? [["#5a3a22", 1, "#2f8f6b", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 3, "#e8a33d", 1, "#d9a77a", "#3a3a44"]]
+      : [["#5a3a22", 4, "#d9534f", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 0, "#3f6fb5", 1, "#d9a77a", "#2b3a54"], ["#a8692e", 2, "#7d4aa8", 2, "#d9a77a", "#3a3a44"]];
+    const q = looks[i % looks.length];
+    return { team, x, y, bx: x, by: y, o: yeniO(q[0], q[1], q[2], 0, 0, q[4], q[5], i % 2, 0), yon: team === "home" ? 0 : 3, f: 0, ft: 0, moving: 0, swing: 0, jump: 0, cool: 0 };
+  };
+  const vbNetY = volleyCourt.netY, vbCx = volleyCourt.cx;
+  beachVolley = {
+    court: volleyCourt,
+    score: { home: 0, away: 0 },
+    message: "SAHİL VOLEYBOLU · Topa yaklaş ve E / VUR ile oyuna başla",
+    messageT: 7,
+    ball: { x: vbCx - 18, y: vbNetY - 28, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, cool: 0, resetT: 0, inPlay: false, serveTeam: "home", lastTeam: "home" },
+    bots: [
+      vbBot("home", vbCx - 72, vbNetY - 34, 0),
+      vbBot("home", vbCx + 72, vbNetY - 34, 1),
+      vbBot("away", vbCx - 72, vbNetY + 34, 0),
+      vbBot("away", vbCx + 72, vbNetY + 34, 1),
+      vbBot("away", vbCx, vbNetY + 48, 2)
+    ]
+  };
+  const vbMessage = (m, sec = 1.6) => { beachVolley.message = m; beachVolley.messageT = sec; };
+  const vbPoint = side => {
+    const v = beachVolley, b = v.ball;
+    v.score[side]++;
+    vbMessage(side === "home" ? "SAYI SENİN TAKIMININ!" : "SAYI RAKİBİN!", 2.2);
+    nota(side === "home" ? 780 : 330, .16, .045, "triangle", .008, false);
+    b.x = v.court.cx + (side === "home" ? -18 : 18);
+    b.y = v.court.netY + (side === "home" ? -31 : 31);
+    b.z = 0; b.vx = b.vy = b.vz = 0; b.cool = 0; b.inPlay = false; b.serveTeam = side; b.lastTeam = side; b.resetT = 1.15;
+    for (const bot of v.bots) { bot.x = bot.bx; bot.y = bot.by; bot.moving = 0; bot.swing = bot.jump = 0; }
+  };
+  const vbLaunch = (team, actor) => {
+    const v = beachVolley, b = v.ball, c0 = v.court, dir = team === "home" ? 1 : -1;
+    const aim = vbClamp(c0.cx + (Math.random() - .5) * 112 + (actor && actor.x ? (actor.x - b.x) * .18 : 0), c0.left + 23, c0.right - 23);
+    b.vx = vbClamp((aim - b.x) * .72, -48, 48);
+    b.vy = dir * (67 + Math.random() * 7);
+    b.vz = 204 + Math.random() * 16;
+    b.z = Math.max(5, b.z); b.spin += 1.3; b.cool = .3; b.inPlay = true; b.serveTeam = null; b.lastTeam = team;
+    if (actor) { if (actor === p) { p.vbSwing = .28; p.vbJump = .22; } else { actor.swing = .28; actor.jump = .22; } actor.yon = dir > 0 ? 0 : 3; }
+    vbMessage(team === "home" ? "SALVEA · TOP KARŞI SAHADA!" : "RAKİP VURDU!", 1.15);
+    nota(team === "home" ? 610 : 480, .08, .035, "square", .004, false);
+  };
+  const vbHitPlayer = () => {
+    const v = beachVolley, b = v.ball, c0 = v.court;
+    if (b.resetT > 0 || b.cool > 0 || Math.hypot(p.x - b.x, p.y - b.y) > 48 || b.z > 78) return false;
+    if (!b.inPlay && b.serveTeam !== (p.y < c0.netY ? "home" : "away")) return false;
+    const team = p.y < c0.netY ? "home" : "away";
+    vbLaunch(team, p);
+    return true;
+  };
+  const vbHitBot = bot => {
+    const b = beachVolley.ball;
+    if (b.cool > 0 || (!b.inPlay && b.serveTeam !== bot.team)) return;
+    vbLaunch(bot.team, bot);
+  };
+  const vbUpdate = dt => {
+    const v = beachVolley, b = v.ball, c0 = v.court;
+    v.messageT = Math.max(0, v.messageT - dt);
+    if (p.vbSwing > 0) p.vbSwing = Math.max(0, p.vbSwing - dt);
+    if (p.vbJump > 0) p.vbJump = Math.max(0, p.vbJump - dt);
+    for (const bot of v.bots) { bot.cool = Math.max(0, bot.cool - dt); bot.swing = Math.max(0, bot.swing - dt); bot.jump = Math.max(0, bot.jump - dt); }
+    b.resetT = Math.max(0, b.resetT - dt);
+    if (b.resetT > 0) return;
+    if (!b.inPlay) {
+      if (b.serveTeam === "away") {
+        const server = v.bots.find(q => q.team === "away" && q.x === q.bx) || v.bots.find(q => q.team === "away");
+        if (server) vbHitBot(server);
+      }
+      return;
+    }
+    b.cool = Math.max(0, b.cool - dt);
+    const oldY = b.y;
+    b.vz -= 350 * dt;
+    b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+    b.spin += dt * 7.5;
+    b.vx *= Math.pow(.994, dt * 60);
+    // File yalnızca alçak gelen topu geri sektirir; yüksek top temiz biçimde üstünden geçer.
+    if ((oldY - c0.netY) * (b.y - c0.netY) <= 0 && oldY !== b.y && b.z < 40) {
+      b.y = c0.netY + (b.vy > 0 ? -3 : 3); b.vy *= -.48; b.vz = Math.max(34, b.vz * .3); b.cool = .18;
+      vbMessage("TOP FİLEYE TAKILDI!", 1.2);
+    }
+    if (b.x < c0.left - 6 || b.x > c0.right + 6 || b.y < c0.top - 8 || b.y > c0.bottom + 8) {
+      vbPoint(b.y < c0.netY ? "away" : "home"); return;
+    }
+    if (b.z <= 0 && b.vz < 0) { b.z = 0; vbPoint(b.y < c0.netY ? "away" : "home"); return; }
+
+    const ballSide = b.y < c0.netY ? "home" : "away";
+    const homePlayerNear = ballSide === "home" && p.y < c0.netY && Math.hypot(p.x - b.x, p.y - b.y) < 43;
+    const defenders = v.bots.filter(q => q.team === ballSide);
+    let nearest = null, nearestD = 1e9;
+    for (const bot of defenders) {
+      let tx = bot.bx, ty = bot.by;
+      if (b.inPlay && (!homePlayerNear || ballSide !== "home")) {
+        const d = Math.hypot(bot.x - b.x, bot.y - b.y);
+        if (d < nearestD) { nearestD = d; nearest = bot; }
+      }
+      if (nearest === bot) {
+        tx = vbClamp(b.x + b.vx * .12, c0.left + 24, c0.right - 24);
+        ty = ballSide === "home" ? vbClamp(b.y + b.vy * .12, c0.top + 20, c0.netY - 18) : vbClamp(b.y + b.vy * .12, c0.netY + 18, c0.bottom - 18);
+      }
+      const dx = tx - bot.x, dy = ty - bot.y, dist = Math.hypot(dx, dy);
+      if (dist > 2) {
+        const step = Math.min(dist, 68 * dt); bot.x += dx / dist * step; bot.y += dy / dist * step;
+        bot.moving = 1; bot.yon = Math.abs(dx) > Math.abs(dy) * 1.25 ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
+        bot.ft += dt * 8; bot.f = [0, 1, 0, 3][(bot.ft | 0) % 4];
+      } else { bot.moving = 0; bot.f = 0; }
+    }
+    if (nearest && !homePlayerNear && b.cool <= 0 && b.z < 48 && Math.hypot(nearest.x - b.x, nearest.y - b.y) < 25 && nearest.cool <= 0) {
+      nearest.cool = .32; vbHitBot(nearest);
+    }
+  };
   // ---------- Pazar, hayvanlar ve süsler ----------
   const flipC = cv => mk(cv.width, cv.height, g => { g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); });
   const yeniYap = () => {
@@ -686,16 +803,17 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
   const PIN = [["Hoş geldin " + adim + "! Ben Nine Pınar, mahallenin en eski sakiniyim.", "Pazara uğra, fırından sıcak simit al. Göl kıyısında balıkçılar, ahırda inekler var.", "Biraz yürürsen ormanın içinde bir kamp ateşi de bulursun."], ["Kahvehanede tavla sesi hiç eksik olmaz. Çaylar bol şekerli, dikkat et!", "Çınarın gölgesi yazın en serin yerdir, orada oturmayı sevenler çoktur."], ["Okulun bahçesinde çocuklar salıncakta sallanır. Akşam olunca sessizlik çöker, ama güzel bir sessizlik.", "Yel değirmeni doğuda. Rüzgâr çıkınca kanatları nasıl döner, görmelisin."], ["Gölün kıyısında sandallar var. Balıkçı Kâzım sabahtan beri orada, olta bırakıp düşüncelere dalar.", "Çiçek tarlasının kelebekleri bu mevsim bir başka. Güneyde, yolun ilerisinde."]];
   const PINN = [["Akşam olunca Meydan Feneri'nin altı bir başka güzel olur.", "Gece buralar sakin. Kandiller, pencereler… hepsi sıcak sıcak yanar."], ["Cırcır böceklerini duyuyor musun? Her gece aynı şarkıyı söylerler, ama hiç sıkmaz.", "Bekçi Osman turundadır, ona da selam ver."]]; let pin = 0;
   const EVS = { "Kırmızı Ev": ["İçeriden bir ses: “Kapı kapalı ama gönlüm açık! Pazarda görüşürüz komşu.”"], "Mavi Ev": ["“Balkondan seni gördüm! Çay demledim, birazdan çıkarım.”"], "Yeşil Ev": ["“Bahçeden domates topluyorum, sonra uğra!”"], "Mor Ev": ["“Şu an resim yapıyorum, akşam konuşuruz olur mu?”"], "Hasır Çatılı Kulübe": ["“Çaydanlık fokurduyor, hemen geliyorum…” Sonra sesler kesildi."], "Fırın": ["Fırından sıcak ekmek kokusu geliyor. “Sabah ekmeği bitti, akşama yenisi çıkacak!”"], "Ahır": ["İçeriden samanların hışırtısı ve uzun bir inek böğürmesi geliyor."], "Taş Ev": ["“Kalın duvarlarımız yazın serin, kışın sıcak tutar. Bir ara gel!”"], "Köy Okulu": ["Kapıda bir not asılı: “Yarın bahar şenliği için resim getirin!”"], "Cami": ["Kapının yanında küçük bir not: “Misafirler için avluda çay ve su var.”"], "Kahvehane": ["“Hoş geldin! Çay taze demlendi, masalardan birine otur.”"] };
-  const ETIKET = { npc: "Konuş", kapi: "Çal", tabela: "Oku", pazarci: "Konuş", yolt: "Oku", yurt: "Gir", bank: "Otur", sezlong: "Uzan", arsa: "İncele", crt: "Tezgâh", crpano: "Talepler", arabaci: "Arabacı", araba: "Arabaya bin", arin: "İn · Park et", arbin: "Yolcu ol", voleybol: "Oyna" };
+  const ETIKET = { npc: "Konuş", kapi: "Çal", tabela: "Oku", pazarci: "Konuş", yolt: "Oku", yurt: "Gir", bank: "Otur", sezlong: "Uzan", arsa: "İncele", crt: "Tezgâh", crpano: "Talepler", arabaci: "Arabacı", araba: "Arabaya bin", arin: "İn · Park et", arbin: "Yolcu ol" };
   function eylem() { if (msTap()) return; sesHazir(); if (dur || geciste) return; if (dlg) { const s = dlg.sat[dlg.i]; if (dlg.h < s.length) { dlg.h = s.length; return; } if (++dlg.i >= dlg.sat.length) return kapat(); dlg.h = 0; nota(660, .15, .03, "square", .01, false); return; }
     if (otur) return kalk(); if (yat) return kalkY();
+    if (vbHitPlayer()) return;
     if (!yakin) return; const y = yakin;
     if (y.t === "npc") { const gece = getD() > .5 && Math.random() < .7; diyalog("Nine Pınar", gece ? pick(PINN) : k.ilkPin ? PIN[1 + (pin++ % 3)] : PIN[0]); if (!k.ilkPin) { k.ilkPin = 1; kaydet(); } }
     else if (y.t === "pazarci") { if (pazarci[y.i] && pazarci[y.i].n === "Derya") deryaKonus(); else msPz(y.i); } else if (y.t === "is") msIs(y.s); else if (y.t === "market") msMarket(); else if (y.t === "svorman") svGir();
     else if (y.t === "arabaci") arDukkan(); else if (y.t === "araba") arBin(); else if (y.t === "arin") arIn(); else if (y.t === "arbin") arYolBin(y.u); else if (y.t === "tabela") diyalog("Tabela", ["Salvea Mahallesi", "→ Pazar Yeri, Çiftlik   ← Göl İskelesi, Fırın   ↑ Cami, Kahvehane, Okul   ↓ Orman ve Kamp Alanı"]);
     else if (y.t === "sezlong") { const n = y.n; if (n.occ) return; n.occ = 1; yat = { n, px: p.x, py: p.y, t0: null }; p.x = n.x; p.y = n.y - 2; p.sp = 0; nota(300, .08, .03, "square", .005, false); } else if (y.t === "bank") { const n = y.n, s2 = y.s; if (n.occ[s2]) return; n.occ[s2] = 1; otur = { n, s: s2, x: n.x + (s2 ? 7 : -7) }; p.x = otur.x; p.y = n.y - 1; p.yon = 0; p.sp = 0; nota(300, .08, .03, "square", .005, false); } else if (y.t === "yurt") konakla(); else if (y.t === "yolt") diyalog("Tabela", y.j === 2 ? ["Konukevi Duyuru Panosu", "Yeni gelenler önce buraya uğrar. İçeride dinlenip sabaha kadar uyuyabilirsin.", "Gezmek için: doğu yolu karanlık ormandan geçip Yeni Diyar'a çıkar."] : y.j ? ["Yeni Diyar Meydanı", "↑ Dağlar ve arsalar   → Deniz, Liman, Deniz Feneri   ← Çam ormanı, Nehir   ↓ Güney sahili"] : ["Yeni Diyar →", "Bu yol karanlık ormandan geçer. Işığı takip et, sonunda büyük bir meydana çıkarsın."]);
     else if (y.t === "arsa") diyalog("Arsa No " + (y.a.i + 1), y.a.ev ? (y.a.ev.mine ? ["Bu senin evin!", "Stilini değiştirebilir ya da kaldırabilirsin."] : ["Burada " + y.a.ev.n + " yaşıyor.", "Kapıyı çalarak selam verebilirsin."]) : ["Boş arsa! Burada kendi evini kurabilirsin.", "Bir stil seç, ev anında kurulsun."], !y.a.ev || y.a.ev.mine ? () => insaMenu(y.a) : null);
-    else if (y.t === "crt") crTezgah(y.s); else if (y.t === "crpano") crPano(); else if (y.t === "kapi") diyalog(y.n, EVS[y.n] || ["Kapıyı çaldın ama kimse açmadı."]); else if (y.t === "voleybol") voleybolBaslat(); }
+    else if (y.t === "crt") crTezgah(y.s); else if (y.t === "crpano") crPano(); else if (y.t === "kapi") diyalog(y.n, EVS[y.n] || ["Kapıyı çaldın ama kimse açmadı."]); }
   const tusAd = e => ({ ArrowUp: "u", w: "u", W: "u", z: "u", ArrowDown: "d", s: "d", S: "d", ArrowLeft: "l", a: "l", A: "l", q: "l", ArrowRight: "r", d: "r", D: "r" })[e.key];
   kd.k = e => { const t = tusAd(e); if (t) { tus[t] = 1; e.preventDefault(); } else if (["e", "E", " ", "Enter"].includes(e.key) && basladi) { e.preventDefault(); if (!e.repeat) eylem(); } else if (e.key === "Escape" && basladi) menu(!dur); };
   kd.u = e => { const t = tusAd(e); if (t) tus[t] = 0; };
@@ -718,14 +836,15 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       p.ft += dt * 7.5 * (.5 + .5 * p.sp); p.f = [0, 1, 0, 3][(p.ft | 0) % 4]; if ((ayakT -= dt) < 0) { ayakT = arSur ? .17 : .3; const tz = zemin[(p.y / T) | 0][(p.x / T) | 0]; nota(tz === 0 ? 95 : 150, .05, .02, "square", .005, false); } } else { p.f = 0; p.ft = 0; p.sp = 0; }
     for (const v of pazarci) { if (!v.g) continue; if (dlg && Math.hypot(p.x - v.x, p.y - v.y) < 44) { v.m = 0; continue; } if ((v.t = (v.t || 0) - dt) <= 0) { v.t = 1.5 + Math.random() * 3.5; if (Math.random() < .65) { const a = Math.random() * 6.283; v.vx = Math.cos(a) * 17; v.vy = Math.sin(a) * 17; v.m = 1; } else v.m = 0; }
       if (v.m) { const nx = v.x + v.vx * dt, ny = v.y + v.vy * dt; if (Math.hypot(nx - v.hx, ny - v.hy) < v.g * T && bos(nx, ny) && Math.hypot(nx - p.x, ny - p.y) > 14) { v.x = nx; v.y = ny; v.ft = (v.ft || 0) + dt * 6; v.f = [0, 1, 0, 3][(v.ft | 0) % 4]; v.yon = Math.abs(v.vx) > Math.abs(v.vy) ? (v.vx < 0 ? 1 : 2) : (v.vy < 0 ? 3 : 0); } else { v.m = 0; v.t = .4; } } }
+    vbUpdate(dt);
     kedi.t -= dt; if (kedi.t < 0) { kedi.t = 1 + Math.random() * 3; const a = Math.random() * 6.28, m = Math.random() < .55; kedi.vx = m ? Math.cos(a) * 14 : 0; kedi.vy = m ? Math.sin(a) * 14 : 0; } const kx = kedi.x + kedi.vx * dt, ky = kedi.y + kedi.vy * dt; if (bos(kx, ky) && Math.hypot(kx - p.x, ky - p.y) > 10) { kedi.x = kx; kedi.y = ky; } else kedi.vx = kedi.vy = 0;
     for (const a of hayvan) { a.t -= dt; if (a.t < 0) { a.t = 1 + Math.random() * 3; const mv = Math.random() < .5, an = Math.random() * 6.28, sp = a.k === "tavuk" ? 11 : 8; a.vx = mv ? Math.cos(an) * sp : 0; a.vy = mv ? Math.sin(an) * sp : 0; if (a.vx) a.yon = a.vx < 0 ? 1 : 2; } const hx = a.x + a.vx * dt, hy = a.y + a.vy * dt, bb = a.box; if (hx > bb[0] && hx < bb[2] && hy > bb[1] && hy < bb[3] && bos(hx, hy) && Math.hypot(hx - p.x, hy - p.y) > 9) { a.x = hx; a.y = hy; } else { a.vx = a.vy = 0; } }
     if (Math.abs(p.x - 64 * T) < 420 && p.y > 80 * T) for (let q = 0; q < 2; q++) parcacik.push({ x: 64 * T + (Math.random() - .5) * 5, y: (B0 + 55) * T - 58, vx: (Math.random() - .5) * 34, vy: -34 - Math.random() * 16, o: .7, r: 1, m: 1 });
     if (Math.random() < .4) parcacik.push({ x: 70 * T + (Math.random() - .5) * 4, y: 33 * T + 8, vx: (Math.random() - .5) * 26, vy: -26 - Math.random() * 14, o: .6, r: 1, m: 1 });
     if (Math.random() < .3) parcacik.push({ x: 28 * T + 8 + (Math.random() - .5) * 6, y: 55 * T + 2, vx: (Math.random() - .5) * 12, vy: -22 - Math.random() * 20, o: .7 });
     yakin = null; let m = 1e9; const dene = (t, x, y, rr, o) => { const dd = Math.hypot(p.x - x, p.y - y); if (dd < rr && dd < m) { m = dd; yakin = { t, x, y, ...o }; } };
-    if (!dlg && !otur && !yat && (arSur || arYol)) arDene(dene); else if (!dlg && !otur && !yat) { arDene(dene); dene("npc", pinar.x, pinar.y, 26); pazarci.forEach((v, i) => dene("pazarci", v.x, v.y - 6, 22, { i })); dene("tabela", U(21) + 8, V(21) + 12, 20); dene("yolt", 99 * T + 8, 37 * T + 14, 22, { j: 0 }); dene("yolt", 14 * T + 8, 26 * T + 14, 22, { j: 2 }); dene("yurt", 20 * T, 22 * T + 8, 30); dene("yolt", 67 * T + 8, (B0 + 49) * T + 14, 22, { j: 1 }); for (const a of ARSA) dene("arsa", a.sx, a.sy, 22, { a }); for (const n of BANK) for (let s2 = 0; s2 < 2; s2++) if (!n.occ[s2] && Math.abs(n.x - p.x) < 40) dene("bank", n.x + (s2 ? 7 : -7), n.y + 6, 20, { n, s: s2 }); for (const n of SEZ) if (!n.occ && Math.abs(n.x - p.x) < 50) dene("sezlong", n.x, n.y + 8, 24, { n }); if (voleybolSaha) dene("voleybol", voleybolSaha.x, voleybolSaha.y, 54); for (const e of evler) dene("kapi", (e.dx) * T + 8, (e.y + 3) * T + 2, 24, { n: e.n }); msDene(dene); }
-    const eb = $("mh-e"); eb.classList.toggle("on", !!yakin || !!otur || !!yat); eb.textContent = otur || yat ? "Kalk" : yakin && !dlg ? ETIKET[yakin.t] : dlg ? "İleri" : "···";
+    if (!dlg && !otur && !yat && (arSur || arYol)) arDene(dene); else if (!dlg && !otur && !yat) { arDene(dene); dene("npc", pinar.x, pinar.y, 26); pazarci.forEach((v, i) => dene("pazarci", v.x, v.y - 6, 22, { i })); dene("tabela", U(21) + 8, V(21) + 12, 20); dene("yolt", 99 * T + 8, 37 * T + 14, 22, { j: 0 }); dene("yolt", 14 * T + 8, 26 * T + 14, 22, { j: 2 }); dene("yurt", 20 * T, 22 * T + 8, 30); dene("yolt", 67 * T + 8, (B0 + 49) * T + 14, 22, { j: 1 }); for (const a of ARSA) dene("arsa", a.sx, a.sy, 22, { a }); for (const n of BANK) for (let s2 = 0; s2 < 2; s2++) if (!n.occ[s2] && Math.abs(n.x - p.x) < 40) dene("bank", n.x + (s2 ? 7 : -7), n.y + 6, 20, { n, s: s2 }); for (const n of SEZ) if (!n.occ && Math.abs(n.x - p.x) < 50) dene("sezlong", n.x, n.y + 8, 24, { n }); for (const e of evler) dene("kapi", (e.dx) * T + 8, (e.y + 3) * T + 2, 24, { n: e.n }); msDene(dene); }
+    const eb = $("mh-e"), vbNear = !!(!dlg && beachVolley.ball.resetT <= 0 && Math.hypot(p.x - beachVolley.ball.x, p.y - beachVolley.ball.y) < 48 && beachVolley.ball.z < 78); eb.classList.toggle("on", !!yakin || !!otur || !!yat || vbNear); eb.textContent = otur || yat ? "Kalk" : vbNear ? "Vur" : yakin && !dlg ? ETIKET[yakin.t] : dlg ? "İleri" : "···";
     parcacik = parcacik.filter(q => (q.o -= dt * (q.r ? .6 : .35)) > 0); parcacik.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; if (q.r) q.vy += 30 * dt; });
     if (Math.random() < .05) for (const e of evler) if (!e.nodum && Math.random() < .5) parcacik.push({ x: e.x * T + 59, y: (e.y + 3) * T - 78, vx: 3 + Math.random() * 3, vy: -8 - Math.random() * 4, o: .7, s: 1 });
     if (!geciste && basladi) { const tx = p.x / T, ty = p.y / T; if (ty < VH && tx >= 124) gecis("B"); else if (ty >= 80 && tx <= 1.6) gecis("K"); }
@@ -736,16 +855,17 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     R(c, "#10182b", 0, 0, W, H); const x0 = Math.max(0, (kx / T) | 0), x1 = Math.min(MW - 1, ((kx + W) / T) | 0), y0 = Math.max(0, (ky / T) | 0), y1 = Math.min(MH - 1, ((ky + H) / T) | 0);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (zemin[y][x] === 9) { const px = x * T + ox, py = y * T + oy, o = Math.sin(t * 1.4 + x * .9 + y * .6), o2 = Math.sin(t * .9 + x * .5 - y * 1.1); R(c, "#2f7fb0", px, py, T, T); R(c, "#2a6fa0", px, py + 8, T, 8); R(c, "#5fb4dc", px + 2 + Math.round(o * 3), py + 3, 6, 1); R(c, "#5fb4dc", px + 8 - Math.round(o2 * 3), py + 11, 5, 1); R(c, "#245f8c", px + 1, py + 14, 4, 1); const fm = 1 + Math.round(Math.sin(t * 2 + x + y) + 1), zs = (a, b) => zemin[y + b] && zemin[y + b][x + a] === 10; if (zs(0, -1)) R(c, "#eaf7fb", px, py, T, fm); if (zs(0, 1)) R(c, "#eaf7fb", px, py + T - fm, T, fm); if (zs(-1, 0)) R(c, "#eaf7fb", px, py, fm, T); if (zs(1, 0)) R(c, "#eaf7fb", px + T - fm, py, fm, T); } else if (zemin[y][x] === 2) { const px = x * T + ox, py = y * T + oy, o = Math.sin(t * 1.6 + x * 1.3 + y * .7); R(c, "#4aa3d0", px, py, T, T); R(c, "#3b8dbd", px, py + 9, T, 7); R(c, "#8fd6ee", px + 3 + Math.round(o * 2), py + 4, 7, 1); R(c, "#8fd6ee", px + 8 - Math.round(o * 2), py + 11, 5, 1); R(c, "#2f78a8", px + 2, py + 14 + (o > .5 ? 0 : -1), 5, 1); if (y > 40 && y < VH && hash(x, y, 3) < .1) { const bb = Math.round(Math.sin(t * 1.2 + x) * 1); R(c, "#3f8a3a", px + 2 + bb, py + 6, 10, 6); R(c, "#58a846", px + 3 + bb, py + 6, 7, 1); R(c, "#4aa3d0", px + 10 + bb, py + 8, 2, 1); if (hash(x, y, 4) < .5) { R(c, "#ff9fc0", px + 6 + bb, py + 4, 4, 3); R(c, "#ffffff", px + 7 + bb, py + 5, 2, 1); R(c, "#ffd257", px + 8 + bb, py + 5, 1, 1); } } }
     c.drawImage(zeminCv, ox, oy);
-    if (voleybolSaha) {
-      const vx = voleybolSaha.x + ox, vy = voleybolSaha.y + oy;
-      if (vx > -180 && vx < W + 180 && vy > -210 && vy < H + 210) {
-        c.save(); c.globalAlpha = .9;
-        c.fillStyle = "rgba(255,247,224,.10)"; c.fillRect(vx - 70, vy - 86, 140, 172);
-        c.strokeStyle = "rgba(255,255,255,.88)"; c.lineWidth = 1.5;
-        c.strokeRect(vx - 68, vy - 84, 136, 168);
-        c.beginPath(); c.moveTo(vx - 68, vy - 48); c.lineTo(vx + 68, vy - 48); c.moveTo(vx - 68, vy + 48); c.lineTo(vx + 68, vy + 48); c.stroke();
-        c.strokeStyle = "rgba(255,224,138,.85)"; c.lineWidth = 1; c.beginPath(); c.moveTo(vx - 68, vy); c.lineTo(vx + 68, vy); c.stroke();
-        c.globalAlpha = 1; c.restore();
+    { const vc = beachVolley.court, vx = vc.left + ox, vy = vc.top + oy;
+      if (vx < W + 30 && vx + vc.width > -30 && vy < H + 30 && vy + vc.height > -30) {
+        c.save(); c.globalAlpha = .92; c.strokeStyle = "rgba(255,249,225,.94)"; c.lineWidth = 1.5;
+        c.strokeRect(vx + 3, vy + 3, vc.width - 6, vc.height - 6);
+        c.beginPath(); c.moveTo(vx + 3, vy + vc.height * .25); c.lineTo(vx + vc.width - 3, vy + vc.height * .25); c.moveTo(vx + 3, vy + vc.height * .75); c.lineTo(vx + vc.width - 3, vy + vc.height * .75); c.stroke();
+        c.strokeStyle = "rgba(255,224,138,.92)"; c.lineWidth = 1; c.beginPath(); c.moveTo(vx + 3, vy + vc.height * .5); c.lineTo(vx + vc.width - 3, vy + vc.height * .5); c.stroke();
+        // Ahşap skor tabelası da sahnenin parçasıdır; ekran/HUD açılmaz.
+        R(c, "#6e4526", vx + vc.width / 2 - 46, vy - 20, 92, 15); R(c, "#a9743f", vx + vc.width / 2 - 44, vy - 19, 88, 11);
+        c.fillStyle = "#fff4d8"; c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center";
+        c.fillText("SALVEA  " + beachVolley.score.home + "  :  " + beachVolley.score.away + "  PLAJ", vx + vc.width / 2, vy - 10);
+        c.restore();
       }
     }
     for (const q of tut) if (q.x > kx - 9 && q.x < kx + W && q.y > ky - 4 && q.y < ky + H + 8) c.drawImage(S.tut[((q.x * 3 + q.y) | 0) % 2], Q(q.x + ox + Math.sin(t * 1.8 + q.x * .3) * .8), Q(q.y + oy));
@@ -760,8 +880,43 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     for (const a of hayvan) if (gor(a.x, a.y, 30)) L.push([a.y, () => { const im = S.hv[a.k][a.yon === 1 ? 1 : 0][(a.vx || a.vy) ? ((t * 5) | 0) % 2 : a.k === "tavuk" ? ((t * 1.5 + a.x) | 0) % 2 : 0]; c.drawImage(im, Q(a.x) + ox - (im.width >> 1), Q(a.y) + oy - im.height + 3); }]);
     if (d < .45) L.push([1e9, () => { for (const b of kel) { const X = Q(b.x + Math.sin(t * .7 + b.ph) * 46 + ox), Y = Q(b.y + Math.cos(t * .9 + b.ph * 1.3) * 26 + Math.sin(t * 6 + b.ph) * 1.5 + oy); if (X > -6 && X < W + 6 && Y > -6 && Y < H + 6) { const fl = ((t * 9 + b.ph) | 0) % 2; R(c, b.c, X - 2, Y - fl, 2, 2 + fl); R(c, b.c, X + 1, Y - fl, 2, 2 + fl); R(c, "#2a1d14", X, Y, 1, 2); } } }]);
     for (const v of pazarci) if (gor(v.x, v.y, 30)) L.push([v.y, () => c.drawImage(kare(v.o, v.m ? v.yon : Math.abs(p.x - v.x) < 40 && Math.abs(p.y - v.y) < 30 ? (p.x < v.x ? 1 : 2) : 0, v.m ? v.f : 0), v.x + ox - 12, v.y + oy - 28)]);
+    // Voleybol oyuncuları ve file, ana dünyanın derinlik sırasına eklenir.
+    for (const bot of beachVolley.bots) if (gor(bot.x, bot.y, 30)) L.push([bot.y, () => {
+      const lift = bot.jump > 0 ? Math.sin((1 - bot.jump / .22) * Math.PI) * 7 : 0;
+      R(c, "rgba(25,35,24,.24)", bot.x + ox - 8, bot.y + oy - 1, 16, 3);
+      c.drawImage(kare(bot.o, bot.yon, bot.moving ? bot.f : 0), Q(bot.x + ox - 12), Q(bot.y + oy - 28 - lift));
+      if (bot.swing > 0) { c.fillStyle = "#fff4d8"; c.fillRect(Q(bot.x + ox + (bot.yon === 1 ? -13 : 10)), Q(bot.y + oy - 17 - lift), 3, 3); }
+    }]);
+    const vc = beachVolley.court;
+    if (gor(vc.cx, vc.netY, vc.width / 2 + 20)) L.push([vc.netY, () => {
+      const nx = vc.left + ox, ny = vc.netY + oy, nw = vc.width;
+      R(c, "rgba(20,25,28,.18)", nx, ny, nw, 3);
+      R(c, "#6e4526", nx - 3, ny - 43, 4, 46); R(c, "#6e4526", nx + nw - 1, ny - 43, 4, 46);
+      R(c, "#f4f0e4", nx - 4, ny - 44, nw + 8, 3); R(c, "#d9d2c0", nx - 4, ny - 41, nw + 8, 1);
+      c.strokeStyle = "rgba(250,248,235,.78)"; c.lineWidth = 1; c.beginPath();
+      for (let xx = 0; xx <= nw; xx += 8) { c.moveTo(nx + xx, ny - 40); c.lineTo(nx + xx, ny - 2); }
+      for (let yy = ny - 36; yy <= ny - 4; yy += 6) { c.moveTo(nx, yy); c.lineTo(nx + nw, yy); }
+      c.stroke();
+    }]);
+    const vb = beachVolley.ball;
+    if (gor(vb.x, vb.y, 30)) L.push([vb.y + 1, () => {
+      const bx = Q(vb.x + ox), by = Q(vb.y + oy), bz = Q(vb.z), r0 = 5;
+      R(c, "rgba(22,34,31,.25)", bx - 6, by + 2, 12, 3);
+      c.fillStyle = "#fffdf4"; c.beginPath(); c.arc(bx, by - bz, r0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "#d9534f"; c.lineWidth = 1.35; c.beginPath();
+      c.arc(bx - 1, by - bz, r0 - .7, vb.spin, vb.spin + 2.1); c.moveTo(bx - 4, by - bz - 2); c.quadraticCurveTo(bx, by - bz + 1, bx + 4, by - bz + 2); c.stroke();
+      c.fillStyle = "#ffffffaa"; c.fillRect(bx - 2, by - bz - 3, 2, 1);
+    }]);
+    if (beachVolley.messageT > 0 && gor(vc.cx, vc.netY, vc.width)) L.push([vc.top - 8, () => {
+      const tx = vc.cx + ox, ty = vc.top + oy - 26;
+      c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center"; c.lineWidth = 2; c.strokeStyle = "#1d3a2f"; c.fillStyle = "#fff4d8";
+      c.strokeText(beachVolley.message, tx, ty); c.fillText(beachVolley.message, tx, ty);
+    }]);
+    if (Math.hypot(p.x - vb.x, p.y - vb.y) < 52 && vb.resetT <= 0 && vb.z < 78) L.push([p.y - 36, () => {
+      const tx = Q(vb.x + ox), ty = Q(vb.y + oy - vb.z - 17); c.fillStyle = "#1d3a2f"; c.fillRect(tx - 17, ty - 7, 34, 11); c.fillStyle = "#ffe08a"; c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center"; c.fillText(dokunmatik ? "VUR" : "E · VUR", tx, ty + 1);
+    }]);
     L.push([pinar.y, () => c.drawImage(kare(PINAR, p.x < pinar.x ? 1 : 2, 0), Math.round(pinar.x) + ox - 12, Math.round(pinar.y) + oy - 28)]); L.push([kedi.y, () => c.drawImage(kediK[(t * 4 | 0) % 2 * (kedi.vx || kedi.vy ? 1 : 0)], Q(kedi.x) + ox - 9, Q(kedi.y) + oy - 12)]);
-    L.push([otur ? otur.n.y + 3 : yat ? yat.n.y + 1 : p.y, () => { if (arYol) return; if (arSur) arCizSur(t, ox, oy, pxq, pyq); else if (yat) yatCiz(t, ox, oy); else if (!otur) c.drawImage(kare(ben(), p.yon, p.f), pxq + ox - 12, pyq + oy - 28); else { const o2 = ben(), u = (t + otur.n.x * .013 + otur.s * 2.3) % 8, pose = u < 1.3 ? 1 : (u > 4 && u < 5.3 ? 2 : 0), X = Math.round(otur.x + ox), Y = Math.round(otur.n.y + oy); R(c, "rgba(0,0,0,.2)", X - 9, Y, 18, 3); c.drawImage(oturKare(o2, pose), X - 12, Y - 25); } }]); for (const u of uzak) L.push([u.y + (u.s === 1 ? 4 : u.s >= 2 ? 3 : 0), () => msUzCiz(u, t, ox, oy, Q)]);
+    L.push([otur ? otur.n.y + 3 : yat ? yat.n.y + 1 : p.y, () => { if (arYol) return; if (arSur) arCizSur(t, ox, oy, pxq, pyq); else if (yat) yatCiz(t, ox, oy); else if (!otur) { const lift = p.vbJump > 0 ? Math.sin((1 - p.vbJump / .22) * Math.PI) * 7 : 0; c.drawImage(kare(ben(), p.yon, p.f), pxq + ox - 12, pyq + oy - 28 - lift); if (p.vbSwing > 0) { c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(pxq + ox + (p.yon === 1 ? -9 : 9), pyq + oy - 20 - lift, 8, -.8, .8); c.stroke(); } } else { const o2 = ben(), u = (t + otur.n.x * .013 + otur.s * 2.3) % 8, pose = u < 1.3 ? 1 : (u > 4 && u < 5.3 ? 2 : 0), X = Math.round(otur.x + ox), Y = Math.round(otur.n.y + oy); R(c, "rgba(0,0,0,.2)", X - 9, Y, 18, 3); c.drawImage(oturKare(o2, pose), X - 12, Y - 25); } }]); for (const u of uzak) L.push([u.y + (u.s === 1 ? 4 : u.s >= 2 ? 3 : 0), () => msUzCiz(u, t, ox, oy, Q)]);
     msCiz(L, ox, oy, t, gor, luz, d); svCiz(L, ox, oy, t, gor); msBubLC(L, ox, oy); L.sort((a, b) => a[0] - b[0]).forEach(a => a[1]());
     if (d < .5) for (let i = 0; i < 5; i++) { const bx = Math.round((Math.sin(t * .3 + i * 4.1) * .5 + .5) * W), by = Math.round((Math.cos(t * .25 + i * 2.3) * .5 + .5) * H), ff = Math.sin(t * 14 + i) > 0 ? 1 : 0; R(c, ["#ffd257", "#ff8fb1", "#ffffff", "#b49bff", "#ffb347"][i], bx, by - ff, 2, 2 + ff); }
     if (yakin && !dlg && yakin.t !== "araba" && yakin.t !== "arin" && yakin.t !== "arbin") { const X = yakin.x + ox, Y = Q(yakin.y + oy - (yakin.t === "fener" ? 78 : yakin.t === "npc" || yakin.t === "pazarci" ? 34 : yakin.t === "kapi" ? 40 : 20) + Math.sin(t * 5) * 1.5); R(c, "#1d3a2f", X - 6, Y - 6, 12, 12); R(c, "#fbf9f2", X - 5, Y - 5, 10, 10); R(c, "#6c3df4", X - 1, Y - 3, 2, 4); R(c, "#6c3df4", X - 1, Y + 2, 2, 1); }
@@ -1549,7 +1704,7 @@ const msSec = () => new Promise(bit => { let sc = msJ.some(x => x.id === k.job) 
   for (const j of msJ) { const b = document.createElement("button"); b.className = "ms-jk"; b.innerHTML = '<canvas width="14" height="14"></canvas><span></span>'; b.querySelector("canvas").getContext("2d").drawImage(msI(j.alet), 0, 0); b.querySelector("span").textContent = j.ad; b.style.setProperty("--r", j.r); b.onclick = () => { sc = j.id; yen(); nota(520, .06, .03, "square", .004, false); }; g.append(b); bs.push([b, j]); }
   yen(); const jvz = e.querySelector("#jvz"); if (jvz) jvz.onclick = () => { e.remove(); bit(); }; e.querySelector("#jok").onclick = () => { const uc = msUc(sc); if (uc > k.para) return bil("Altının yetmiyor: " + uc); if (uc) { k.para -= uc; msHud(); } else if (k.job && sc !== k.job && k.tried && k.tried[sc]) k.hak = (k.hak | 0) + 1; k.tried = k.tried || {}; if (k.job) k.tried[k.job] = 1; k.tried[sc] = 1; try { msVer(sc); } catch (er) { console.error("MH meslek hatası", er); k.job = sc; k.env = k.env || {}; } e.remove(); bit(); }; });
 const msKd = e => {
-  if (!basladi || voleybolAktif) return;
+  if (!basladi) return;
   const toggle = e.key === "i" || e.key === "I" || e.key === "Tab" || e.key === "Escape";
   const hedef = e.target, yaziyor = !!(hedef && (hedef.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(hedef.tagName || "")));
   if (!msAcik && yaziyor) return;
@@ -1729,247 +1884,6 @@ for (const q of []) { const b = document.createElement("button"); b.textContent 
 const msChKd = e => { if (!basladi || e.repeat || (e.key !== "t" && e.key !== "T") || msChAcik || e.target === msChI) return; e.preventDefault(); msChAc(); }; addEventListener("keydown", msChKd); ctx.leave && ctx.leave(() => { removeEventListener("keydown", msChKd); msChEl.remove(); });
 // ---------- Menü, karakter ve akış ----------
   const ekran = h => { const e = document.createElement("div"); e.className = "mh-ekr"; e.innerHTML = h; kok.append(e); return e; };
-  // ---------- Sahil Voleybolu: bağımsız, dokunmatik ve klavye destekli mini oyun ----------
-  const voleybolBaslat = () => {
-    if (!voleybolSaha || voleybolAktif || !basladi) return;
-    sesHazir(); voleybolAktif = true; dur = true; geciste = true; joy.x = joy.y = 0; tus.u = tus.d = tus.l = tus.r = 0; ui();
-    const panel = document.createElement("div"); panel.className = "mh-vly"; panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Sahil voleybol maçı"); panel.setAttribute("aria-modal", "true");
-    panel.innerHTML = `<div class="mh-vly-shell">
-      <div class="mh-vly-head"><div class="mh-vly-title"><b>SAHİL VOLEYBOLU</b><small>3'E 3 · KUM SAHASI</small></div>
-        <div class="mh-vly-score"><span class="mh-vly-team"><small>SALVEA</small><b id="mh-vly-home">0</b></span><i>:</i><span class="mh-vly-team"><b id="mh-vly-away">0</b><small>RAKİP</small></span></div>
-        <button type="button" class="mh-vly-close" id="mh-vly-close">Çık</button>
-      </div>
-      <div class="mh-vly-status" id="mh-vly-status" aria-live="polite">SERVİS SENDE · TOPA VUR!</div>
-      <div class="mh-vly-stage"><canvas class="mh-vly-cv" id="mh-vly-canvas" width="960" height="620" aria-label="Voleybol sahası, oyuncular ve top"></canvas></div>
-      <div class="mh-vly-controls"><div class="mh-vly-pad" aria-label="Hareket tuşları">
-        <button type="button" data-vdir="u" aria-label="Yukarı">▲</button><button type="button" data-vdir="l" aria-label="Sola">◀</button><button type="button" data-vdir="d" aria-label="Aşağı">▼</button><button type="button" data-vdir="r" aria-label="Sağa">▶</button>
-      </div><button type="button" class="mh-vly-hit" id="mh-vly-hit">VUR / SERVİS</button></div>
-      <div class="mh-vly-footer"><div class="mh-vly-help" id="mh-vly-help">PC: WASD / yön tuşları ile hareket et, SPACE veya E ile vur. Telefonda yön tuşlarını kullan.</div><button type="button" class="mh-vly-replay" id="mh-vly-replay" hidden>YENİ MAÇ</button></div>
-    </div>`;
-    kok.append(panel);
-    const canvas = panel.querySelector("#mh-vly-canvas"), g = canvas.getContext("2d");
-    const homeScore = panel.querySelector("#mh-vly-home"), awayScore = panel.querySelector("#mh-vly-away"), statusEl = panel.querySelector("#mh-vly-status"), helpEl = panel.querySelector("#mh-vly-help"), replayEl = panel.querySelector("#mh-vly-replay");
-    const V = { w: 960, h: 620, left: 130, right: 830, top: 110, bottom: 510, net: 310, t: 0, homeScore: 0, awayScore: 0, pointPause: 0, finished: false, server: "home", lastPoint: "", trail: [], dust: [], serveHint: 0, netFlash: 0, lastHit: 0 };
-    const vKeys = { u: false, d: false, l: false, r: false };
-    const avatarlar = [
-      { sac: "#34231b", stil: 1, gom: "#e0584f", kiy: 0, ten: "#e8ba91", sap: 0, pant: "#304c70", cins: 1 },
-      { sac: "#5a3425", stil: 3, gom: "#2f8f78", kiy: 0, ten: "#f2c9a4", sap: 0, pant: "#4d5574", cins: 0 },
-      { sac: "#25202a", stil: 4, gom: "#e8a33d", kiy: 1, ten: "#c98f67", sap: 0, pant: "#394b58", cins: 1 },
-      { sac: "#a45c32", stil: 5, gom: "#4a7fd6", kiy: 0, ten: "#f1c9a0", sap: 0, pant: "#394d75", cins: 1 },
-      { sac: "#35251f", stil: 2, gom: "#d96aa8", kiy: 0, ten: "#edbd94", sap: 0, pant: "#58604c", cins: 0 }
-    ];
-    const mkActor = (x, y, avatar, side, name, homeUser = false) => ({ x, y, tx: x, ty: y, vx: 0, vy: 0, avatar, side, name, homeUser, swing: 0, jump: 0, walk: 0, phase: Math.random() * 6.28 });
-    const player = mkActor(480, 458, { ...ben() }, "home", adim || "SEN", true);
-    const teammates = [mkActor(285, 465, avatarlar[0], "home", "TAKIM"), mkActor(675, 465, avatarlar[1], "home", "TAKIM")];
-    const rivals = [mkActor(285, 160, avatarlar[2], "away", "RAKİP"), mkActor(480, 158, avatarlar[3], "away", "RAKİP"), mkActor(675, 160, avatarlar[4], "away", "RAKİP")];
-    const actors = [player, ...teammates, ...rivals];
-    const clampV = (n, a, b) => Math.max(a, Math.min(b, n));
-    const setStatus = (msg) => { statusEl.textContent = msg; };
-    const updateScore = () => { homeScore.textContent = String(V.homeScore); awayScore.textContent = String(V.awayScore); };
-    const addDust = (x, y, col = "#f3d49c", n = 9) => { for (let i = 0; i < n; i++) V.dust.push({ x, y, vx: (Math.random() - .5) * 110, vy: -Math.random() * 90, life: .35 + Math.random() * .35, max: .7, color: col, size: 2 + Math.random() * 2 }); };
-    const newBall = () => ({ x: player.x, y: player.y - 30, z: 24, vx: 0, vy: 0, vz: 0, inPlay: false, serving: true, lastTouch: "home", crossed: false, prevY: player.y - 30, spin: 0, hitGlow: .4 });
-    V.ball = newBall();
-    const prepareServe = () => {
-      player.x = 480; player.y = 458; player.vx = player.vy = 0; player.swing = 0;
-      teammates[0].x = 285; teammates[0].y = 465; teammates[1].x = 675; teammates[1].y = 465;
-      rivals.forEach((a, i) => { a.x = [285, 480, 675][i]; a.y = 160; a.swing = 0; });
-      V.trail.length = 0; V.ball = newBall();
-      if (V.server === "away") {
-        V.ball = { x: 480 + (Math.random() - .5) * 70, y: V.net - 50, z: 24, vx: (Math.random() - .5) * 45, vy: 165, vz: 360, inPlay: true, serving: false, lastTouch: "away", crossed: false, prevY: V.net - 50, spin: 0, hitGlow: .4 };
-        setStatus("RAKİP SERVİS ATIYOR · TOPU KARŞILA!");
-      } else setStatus("SERVİS SENDE · VUR / SERVİS TUŞUNA BAS!");
-      V.serveHint = 1;
-    };
-    const newMatch = () => { V.homeScore = 0; V.awayScore = 0; V.pointPause = 0; V.finished = false; V.server = "home"; replayEl.hidden = true; updateScore(); prepareServe(); };
-    const point = winner => {
-      if (V.pointPause > 0 || V.finished) return;
-      if (winner === "home") { V.homeScore++; setStatus("SAYI SENİN! GÜZEL VURUŞ!"); nota(880, .18, .06, "triangle", .008, false); }
-      else { V.awayScore++; setStatus("RAKİP SAYI ALDI · YENİ SERVİSE HAZIRLAN!"); nota(250, .16, .035, "square", .006, false); }
-      V.server = winner; updateScore(); V.pointPause = 1.55; V.trail.length = 0; V.ball.inPlay = false; V.ball.serving = false; addDust(V.ball.x, V.ball.y, winner === "home" ? "#ffe08a" : "#f5f0df", 18);
-      const won = (V.homeScore >= 7 || V.awayScore >= 7) && Math.abs(V.homeScore - V.awayScore) >= 2;
-      if (won) { V.finished = true; V.pointPause = 999; setStatus(winner === "home" ? "MAÇ SENİN! HARİKA OYNADIN!" : "MAÇ BİTTİ · BİR SONRAKİ MAÇTA SEN ALIRSIN!"); replayEl.hidden = false; helpEl.textContent = "YENİ MAÇ düğmesiyle skoru sıfırlayıp tekrar oynayabilirsin."; }
-    };
-    const vHit = () => {
-      if (!active || V.finished || V.pointPause > 0) return;
-      const b = V.ball;
-      if (b.serving && V.server === "home") {
-        b.serving = false; b.inPlay = true; b.lastTouch = "home"; b.x = player.x; b.y = player.y - 28; b.z = 26;
-        b.vx = (player.x - 480) * .16; b.vy = -194; b.vz = 430; b.spin = 3.5; b.aiTouched = false; b.teamTouched = false; b.netTouched = false; player.swing = .42; player.jump = .18; V.lastHit = V.t; setStatus("SERVİS! RAKİP KARŞILIYOR!");
-        addDust(player.x, player.y, "#e9cb98", 7); nota(610, .1, .05, "triangle", .005, false); return;
-      }
-      const by = b.y - b.z * .22, distance = Math.hypot(player.x - b.x, player.y - by);
-      if (b.inPlay && b.y > V.net - 12 && b.z < 174 && distance < 112) {
-        const side = (vKeys.r ? 1 : 0) - (vKeys.l ? 1 : 0);
-        b.vx = clampV((b.x - player.x) * 1.05 + side * 58, -190, 190);
-        b.vy = -clampV(188 - distance * .12, 168, 188); b.vz = clampV(445 - b.z * .18, 365, 455); b.lastTouch = "home"; b.aiTouched = false; b.teamTouched = false; b.netTouched = false; b.spin = 7; b.hitGlow = .5;
-        player.swing = .46; player.jump = .28; player.walk = 0; V.lastHit = V.t; setStatus("TEMİZ VURUŞ! TOP FİLEYE DOĞRU!"); addDust(player.x, player.y, "#fff0c1", 12);
-        nota(700 + Math.random() * 180, .12, .055, "triangle", .006, false); return;
-      }
-      setStatus(distance >= 112 ? "TOPA YAKLAŞ, SONRA VUR!" : "TOPU BEKLE · ZAMANLAMANI AYARLA!");
-      nota(190, .06, .018, "square", .003, false);
-    };
-    const vAIHit = (actor, side) => {
-      const b = V.ball; if (!b.inPlay || V.pointPause > 0) return;
-      const toward = side === "away" ? 1 : -1;
-      b.vx = clampV((side === "away" ? 480 : 480) - b.x, -180, 180) * .34 + (Math.random() - .5) * 70;
-      b.vy = toward * (218 + Math.random() * 18); b.vz = 395 + Math.random() * 42; b.lastTouch = side; b.aiTouched = false; b.teamTouched = false; b.netTouched = false; b.spin = 6; b.hitGlow = .35;
-      actor.swing = .38; actor.jump = .24; addDust(actor.x, actor.y, "#f8dfa9", 8);
-      if (side === "away") setStatus("RAKİP GERİ GÖNDERDİ · TOPA YETİŞ!"); else setStatus("TAKIM ARKADAŞIN TOPU KURTARDI!");
-      nota(side === "away" ? 470 : 560, .09, .035, "triangle", .004, false);
-    };
-    const approach = (actor, tx, ty, speed, dt) => {
-      actor.tx = tx; actor.ty = ty; const dx = tx - actor.x, dy = ty - actor.y, d = Math.hypot(dx, dy); actor.walk = d > 3 ? 1 : 0;
-      if (d > 1) { const step = Math.min(d, speed * dt); actor.vx = dx / d * step / Math.max(dt, .001); actor.vy = dy / d * step / Math.max(dt, .001); actor.x += dx / d * step; actor.y += dy / d * step; }
-      if (Math.abs(dx) > 5) actor.face = dx < 0 ? 1 : 2; else actor.face = actor.side === "home" ? 3 : 0;
-    };
-    const updateGame = dt => {
-      V.t += dt;
-      for (const a of actors) { a.swing = Math.max(0, a.swing - dt); a.jump = Math.max(0, a.jump - dt); a.phase += dt * (a.walk ? 8 : 2); }
-      const ix = (vKeys.r ? 1 : 0) - (vKeys.l ? 1 : 0), iy = (vKeys.d ? 1 : 0) - (vKeys.u ? 1 : 0), il = Math.hypot(ix, iy) || 1;
-      const mx = ix / il, my = iy / il, oldX = player.x, oldY = player.y;
-      player.x = clampV(player.x + mx * 258 * dt, V.left + 30, V.right - 30);
-      player.y = clampV(player.y + my * 248 * dt, V.net + 42, V.bottom - 22);
-      player.walk = Math.hypot(player.x - oldX, player.y - oldY) > .2 ? 1 : 0;
-      player.face = Math.abs(mx) > Math.abs(my) && ix ? (ix < 0 ? 1 : 2) : 3;
-      const b = V.ball;
-      // Teammates cover space while leaving the main player in full control.
-      teammates.forEach((a, i) => {
-        const base = i ? 675 : 285, targetX = clampV(base + (b.inPlay && b.y > V.net ? (b.x - 480) * .18 : 0), V.left + 48, V.right - 48);
-        const targetY = b.inPlay && b.y > V.net + 45 && Math.abs(b.x - base) < 190 ? clampV(b.y + 18, V.net + 60, V.bottom - 38) : 463;
-        approach(a, targetX, targetY, 112, dt);
-      });
-      // Opponents track the incoming ball and move independently.
-      const nearestRival = rivals.reduce((best, a) => Math.hypot(a.x - b.x, a.y - b.y) < Math.hypot(best.x - b.x, best.y - b.y) ? a : best, rivals[0]);
-      rivals.forEach((a, i) => {
-        const base = [285, 480, 675][i];
-        let tx = clampV(base + (b.inPlay && b.y < V.net ? (b.x - 480) * .40 : 0), V.left + 42, V.right - 42);
-        let ty = b.inPlay && b.y < V.net + 10 && a === nearestRival ? clampV(b.y + 34, V.top + 44, V.net - 42) : 158;
-        if (b.inPlay && b.y < V.net + 60 && Math.abs(b.x - a.x) < 155) tx = clampV(b.x + (i - 1) * 42, V.left + 38, V.right - 38);
-        approach(a, tx, ty, a === nearestRival ? 168 : 118, dt);
-      });
-      if (V.pointPause > 0 && !V.finished) {
-        V.pointPause -= dt;
-        if (V.pointPause <= 0) prepareServe();
-      }
-      if (b.inPlay && V.pointPause <= 0) {
-        const prevY = b.y; b.prevY = prevY;
-        b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= 620 * dt; b.vx *= Math.pow(.992, dt * 60); b.spin += dt * 6; b.hitGlow = Math.max(0, b.hitGlow - dt);
-        V.trail.push({ x: b.x, y: b.y - b.z * .22, z: b.z, life: .24 }); if (V.trail.length > 9) V.trail.shift();
-        // A low ball clips the top tape and drops back instead of passing through the net.
-        if ((prevY - V.net) * (b.y - V.net) <= 0 && Math.abs(prevY - b.y) > .1 && b.z < 76 && !b.netTouched) {
-          b.netTouched = true; b.vy *= -.26; b.vz = Math.max(92, b.vz * .24); b.vx *= .55; V.netFlash = .28; setStatus("TOP FİLEYE TAKILDI!");
-          for (let i = 0; i < 8; i++) V.dust.push({ x: V.left + 5 + Math.random() * (V.right - V.left - 10), y: V.net, vx: (Math.random() - .5) * 90, vy: -35 - Math.random() * 35, life: .3, max: .3, color: "#fff3c9", size: 2 });
-        }
-        b.x = clampV(b.x, V.left - 24, V.right + 24);
-        // AI returns the ball on the far side; sometimes the defence mistimes it.
-        if (b.y < V.net - 22 && b.y > V.top + 18 && b.z < 118 && !b.aiTouched && nearestRival && Math.hypot(nearestRival.x - b.x, nearestRival.y - b.y) < 72) {
-          b.aiTouched = true;
-          if (Math.random() < .86) vAIHit(nearestRival, "away");
-          else { nearestRival.swing = .2; setStatus("RAKİP TOPU KAÇIRDI!"); }
-        }
-        // A teammate can occasionally save a ball that is clearly on their side.
-        if (b.y > V.net + 28 && b.y < V.bottom - 5 && b.z < 74 && !b.teamTouched) {
-          const mate = teammates.reduce((best, a) => Math.hypot(a.x - b.x, a.y - b.y) < Math.hypot(best.x - b.x, best.y - b.y) ? a : best, teammates[0]);
-          if (Math.hypot(mate.x - b.x, mate.y - b.y) < 48) { b.teamTouched = true; if (Math.random() < .48) vAIHit(mate, "home"); }
-        }
-        if (b.z <= 0) {
-          b.z = 0; b.inPlay = false;
-          const outside = b.x < V.left || b.x > V.right || b.y < V.top || b.y > V.bottom;
-          const winner = outside ? (b.lastTouch === "home" ? "away" : "home") : (b.y < V.net ? "home" : "away");
-          point(winner);
-        }
-      }
-      V.netFlash = Math.max(0, V.netFlash - dt);
-      V.dust = V.dust.filter(q => (q.life -= dt) > 0); V.dust.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 70 * dt; });
-      V.trail.forEach(q => q.life -= dt); V.trail = V.trail.filter(q => q.life > 0);
-    };
-    const drawGame = () => {
-      const sx = canvas.width / V.w, sy = canvas.height / V.h; g.setTransform(sx, 0, 0, sy, 0, 0); g.clearRect(0, 0, V.w, V.h);
-      const sand = g.createLinearGradient(0, 0, 0, V.h); sand.addColorStop(0, "#d7c08d"); sand.addColorStop(.48, "#f0d49c"); sand.addColorStop(1, "#d5b47b"); g.fillStyle = sand; g.fillRect(0, 0, V.w, V.h);
-      const sea = g.createLinearGradient(0, 0, 0, 90); sea.addColorStop(0, "#65b8cf"); sea.addColorStop(1, "#a3d9df"); g.fillStyle = sea; g.fillRect(0, 0, V.w, 54);
-      for (let i = 0; i < 10; i++) { const yy = 13 + i * 4 + Math.sin(V.t * 1.3 + i) * 2; g.strokeStyle = i % 2 ? "rgba(255,255,255,.42)" : "rgba(26,111,137,.22)"; g.lineWidth = 2; g.beginPath(); g.moveTo((V.t * 26 + i * 97) % 1000 - 20, yy); g.bezierCurveTo(210, yy - 4, 580, yy + 3, 980, yy - 1); g.stroke(); }
-      // Sunlit sand grain details.
-      for (let i = 0; i < 230; i++) { const x = (i * 131 + 27) % 960, y = 62 + ((i * 79 + 17) % 545); g.fillStyle = i % 3 ? "rgba(130,91,43,.12)" : "rgba(255,255,255,.28)"; g.fillRect(x, y, i % 5 === 0 ? 3 : 2, 1); }
-      // Court shadow, warm sand, regulation-like lines and safe space.
-      g.save(); g.shadowColor = "rgba(84,54,23,.24)"; g.shadowBlur = 18; g.fillStyle = "#e5c58c"; g.fillRect(V.left - 5, V.top - 5, V.right - V.left + 10, V.bottom - V.top + 10); g.restore();
-      g.fillStyle = "#e9c98f"; g.fillRect(V.left, V.top, V.right - V.left, V.bottom - V.top);
-      for (let i = 0; i < 120; i++) { const x = V.left + (i * 53) % (V.right - V.left), y = V.top + (i * 37) % (V.bottom - V.top); g.fillStyle = i % 2 ? "rgba(155,111,51,.10)" : "rgba(255,247,216,.28)"; g.fillRect(x, y, 2, 1); }
-      g.strokeStyle = "rgba(255,250,229,.96)"; g.lineWidth = 3; g.strokeRect(V.left + 1.5, V.top + 1.5, V.right - V.left - 3, V.bottom - V.top - 3);
-      g.strokeStyle = "rgba(255,250,229,.7)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(V.left + 2, V.net); g.lineTo(V.right - 2, V.net); g.stroke();
-      // A few calm beach props outside the boundary keep the view grounded.
-      for (const [ux, uy, uc] of [[72, 112, "#df704f"], [888, 119, "#f4d36b"], [72, 506, "#5c9e86"], [888, 500, "#e28d61"]]) { g.fillStyle = "rgba(62,48,29,.17)"; g.beginPath(); g.ellipse(ux + 3, uy + 10, 30, 9, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = uc; g.beginPath(); g.arc(ux, uy, 15, Math.PI, 0); g.lineTo(ux + 15, uy + 3); g.lineTo(ux - 15, uy + 3); g.closePath(); g.fill(); g.fillStyle = "#8a5a35"; g.fillRect(ux - 2, uy + 2, 4, 20); }
-      // Net and mesh are drawn above the playing surface.
-      g.fillStyle = "rgba(30,48,45,.18)"; g.fillRect(V.left + 4, V.net + 8, V.right - V.left - 8, 5);
-      g.fillStyle = "#6e4526"; g.fillRect(V.left - 4, V.net - 68, 9, 86); g.fillRect(V.right - 5, V.net - 68, 9, 86);
-      g.fillStyle = "#d9d2c0"; g.fillRect(V.left - 2, V.net - 66, 4, 80); g.fillRect(V.right - 3, V.net - 66, 4, 80);
-      g.fillStyle = "#fbf9f2"; g.fillRect(V.left, V.net - 62, V.right - V.left, 7); g.fillStyle = "#d9d2c0"; g.fillRect(V.left, V.net - 55, V.right - V.left, 2);
-      g.fillStyle = "rgba(50,67,64,.50)"; g.fillRect(V.left, V.net - 53, V.right - V.left, 35);
-      g.strokeStyle = "rgba(244,240,228,.78)"; g.lineWidth = 1; for (let x = V.left + 4; x < V.right; x += 9) { g.beginPath(); g.moveTo(x, V.net - 53); g.lineTo(x, V.net - 18); g.stroke(); } for (let y = V.net - 48; y < V.net - 18; y += 7) { g.beginPath(); g.moveTo(V.left, y); g.lineTo(V.right, y); g.stroke(); }
-      g.fillStyle = "#d9534f"; g.fillRect(V.left - 4, V.net - 70, 9, 6); g.fillRect(V.right - 5, V.net - 70, 9, 6);
-      // Team and player sprites, animated with the same pixel-character renderer as the village.
-      const drawActor = a => {
-        const bob = a.jump > 0 ? -Math.sin((a.jump / .28) * Math.PI) * 14 : a.walk ? Math.sin(a.phase * 2) * 2 : Math.sin(V.t * 2 + a.phase) * 1;
-        g.fillStyle = "rgba(74,53,27,.25)"; g.beginPath(); g.ellipse(a.x, a.y + 2, 15, 5, 0, 0, Math.PI * 2); g.fill();
-        const face = a.face == null ? (a.side === "home" ? 3 : 0) : a.face;
-        const frame = a.swing > 0 ? 1 : a.walk ? [0, 1, 0, 3][Math.floor(a.phase * 1.3) % 4] : 0;
-        const im = kare(a.avatar, face, frame); g.imageSmoothingEnabled = false; g.drawImage(im, a.x - 18, a.y - 43 + bob, 36, 48);
-        g.fillStyle = "rgba(20,49,44,.78)"; const tagW = a.homeUser ? 68 : 48; g.fillRect(a.x - tagW / 2, a.y - 59 + bob, tagW, 13); g.fillStyle = a.homeUser ? "#ffe08a" : "#fff8e8"; g.font = "900 9px Manrope,system-ui,sans-serif"; g.textAlign = "center"; g.fillText(a.name.slice(0, 12), a.x, a.y - 50 + bob);
-      };
-      // Players are sorted by their court depth for natural overlap.
-      [...actors].sort((a, b) => a.y - b.y).forEach(drawActor);
-      // Ball shadow and short motion trail.
-      const b = V.ball;
-      for (const q of V.trail) { g.globalAlpha = Math.max(0, q.life / .24) * .28; g.fillStyle = "#fff8df"; g.beginPath(); g.arc(q.x, q.y, 3 + q.life * 9, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1;
-      g.fillStyle = "rgba(43,42,32,.24)"; g.beginPath(); g.ellipse(b.x, b.y + 2, Math.max(4, 12 - b.z * .025), Math.max(2, 5 - b.z * .012), 0, 0, Math.PI * 2); g.fill();
-      const bx = b.x, by = b.y - b.z * .22 - 12, br = 11;
-      g.save(); g.translate(bx, by); g.rotate(b.spin); g.fillStyle = b.hitGlow > 0 ? "#fff8ce" : "#fffdf2"; g.beginPath(); g.arc(0, 0, br, 0, Math.PI * 2); g.fill(); g.strokeStyle = "#b4a37c"; g.lineWidth = 1.6; g.stroke();
-      g.strokeStyle = "#df6a4e"; g.lineWidth = 2; g.beginPath(); g.arc(-1, 0, 8, -1.05, 1.1); g.stroke(); g.beginPath(); g.arc(2, 0, 8, 2.1, 4.2); g.stroke(); g.restore();
-      if (V.netFlash > 0) { g.fillStyle = `rgba(255,247,210,${V.netFlash * 1.2})`; g.fillRect(V.left, V.net - 60, V.right - V.left, 5); }
-      for (const q of V.dust) { g.globalAlpha = Math.max(0, q.life / q.max); g.fillStyle = q.color; g.fillRect(q.x, q.y, q.size, q.size); } g.globalAlpha = 1;
-      if (b.serving && V.server === "home") { g.strokeStyle = `rgba(255,224,138,${.45 + Math.sin(V.t * 5) * .2})`; g.lineWidth = 2; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(player.x, player.y - 36); g.lineTo(player.x + (player.x < 480 ? 80 : -80), player.y - 100); g.stroke(); g.setLineDash([]); }
-      g.textAlign = "center"; g.font = "900 12px Manrope,system-ui,sans-serif"; g.fillStyle = "rgba(30,63,58,.78)"; g.fillText("SALVEA TAKIMI", 480, 595);
-      g.fillStyle = "rgba(30,63,58,.62)"; g.font = "800 10px Manrope,system-ui,sans-serif"; g.fillText("RAKİP TAKIM", 480, 91);
-      if (V.finished) { g.fillStyle = "rgba(12,32,33,.70)"; g.fillRect(0, 0, V.w, V.h); g.fillStyle = "#ffe08a"; g.font = "900 34px Manrope,system-ui,sans-serif"; g.fillText(V.homeScore > V.awayScore ? "MAÇ SENİN!" : "MAÇ BİTTİ", 480, 290); g.fillStyle = "#fff8e8"; g.font = "800 18px Manrope,system-ui,sans-serif"; g.fillText(`${V.homeScore}  -  ${V.awayScore}`, 480, 328); }
-    };
-    let active = true, vRaf = 0, lastFrame = performance.now(), resizeObs = null;
-    const resize = () => { const r = canvas.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr)); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; drawGame(); } };
-    if (typeof ResizeObserver !== "undefined") { resizeObs = new ResizeObserver(resize); resizeObs.observe(canvas); } else addEventListener("resize", resize);
-    const vLoop = now => { if (!active) return; const dt = Math.min(.04, Math.max(0, (now - lastFrame) / 1000)); lastFrame = now; updateGame(dt || .016); drawGame(); vRaf = requestAnimationFrame(vLoop); };
-    const vKeyDown = e => {
-      if (!active) return;
-      const key = e.key, map = { ArrowUp: "u", w: "u", W: "u", z: "u", ArrowDown: "d", s: "d", S: "d", ArrowLeft: "l", a: "l", A: "l", q: "l", ArrowRight: "r", d: "r", D: "r" };
-      if (map[key]) vKeys[map[key]] = true;
-      if ((e.code === "Space" || key === " " || key === "e" || key === "E" || key === "Enter") && !e.repeat) vHit();
-      if (key === "Escape" && !e.repeat) vClose(false);
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    };
-    const vKeyUp = e => {
-      if (!active) return;
-      const map = { ArrowUp: "u", w: "u", W: "u", z: "u", ArrowDown: "d", s: "d", S: "d", ArrowLeft: "l", a: "l", A: "l", q: "l", ArrowRight: "r", d: "r", D: "r" };
-      if (map[e.key]) vKeys[map[e.key]] = false;
-      e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
-    };
-    const bindHold = (el, key) => {
-      let pid = null;
-      const down = e => { e.preventDefault(); e.stopPropagation(); pid = e.pointerId; vKeys[key] = true; try { el.setPointerCapture(pid); } catch (_) {} };
-      const up = e => { if (pid !== null && e.pointerId !== pid) return; pid = null; vKeys[key] = false; };
-      el.addEventListener("pointerdown", down); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); el.addEventListener("lostpointercapture", up);
-    };
-    panel.querySelectorAll("[data-vdir]").forEach(el => bindHold(el, el.dataset.vdir));
-    panel.querySelector("#mh-vly-hit").addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); vHit(); });
-    panel.querySelector("#mh-vly-close").addEventListener("click", () => vClose(false));
-    replayEl.addEventListener("click", () => { newMatch(); helpEl.textContent = "PC: WASD / yön tuşları ile hareket et, SPACE veya E ile vur. Telefonda yön tuşlarını kullan."; });
-    addEventListener("keydown", vKeyDown, true); addEventListener("keyup", vKeyUp, true);
-    function vClose(force) {
-      if (!active) return; active = false; cancelAnimationFrame(vRaf); if (resizeObs) resizeObs.disconnect(); else removeEventListener("resize", resize);
-      removeEventListener("keydown", vKeyDown, true); removeEventListener("keyup", vKeyUp, true); Object.keys(vKeys).forEach(q => vKeys[q] = false); panel.remove();
-      voleybolAktif = false; voleybolKapatFn = null; dur = false; geciste = false; joy.x = joy.y = 0; tus.u = tus.d = tus.l = tus.r = 0; ui();
-      if (!force) { bil("Sahadan ayrıldın. İyi oyunlar!"); nota(430, .08, .025, "square", .004, false); }
-    }
-    voleybolKapatFn = vClose;
-    panel.querySelector("#mh-vly-close").focus({ preventScroll: true });
-    resize(); drawGame(); vRaf = requestAnimationFrame(vLoop);
-  };
   const menu = ac2 => { kok.querySelector("#mh-dm")?.remove(); if (!ac2) { dur = false; ui(); return; } dur = true; ui(); const e = ekran(`<div class="mh-men"><h2>Duraklatıldı</h2><button class="mh-bt a" id="m1">Devam et</button><button class="mh-bt" id="m2"></button><button class="mh-bt" id="m5"></button><button class="mh-bt" id="m6">Meslek rehberi</button><button class="mh-bt" id="m7"></button><button class="mh-bt" id="m3">Karakteri değiştir</button><button class="mh-bt" id="m4">Mahalleden çık</button></div>`); e.id = "mh-dm"; e.style.background = "#0f211acc";
     const ses = () => { e.querySelector("#m2").textContent = "Ses efektleri: " + LBL[sfxL]; e.querySelector("#m5").textContent = "Müzik: " + LBL[musL]; }; ses(); e.querySelector("#m1").onclick = () => menu(false); e.querySelector("#m6").onclick = () => { e.remove(); msRh(); }; const mg = () => { e.querySelector("#m7").textContent = "Mini harita: " + (msMmGiz ? "Kapalı" : "Açık"); }; mg(); e.querySelector("#m7").onclick = () => { msMmGiz ^= 1; try { localStorage.setItem("mh_mmg", msMmGiz); } catch (_) {} mg(); };
     e.querySelector("#m2").onclick = () => { sfxL = (sfxL + 1) % 4; sesHazir(); seviye(); nota(660, .1, .05, "square", .005, false); ses(); }; e.querySelector("#m5").onclick = () => { musL = (musL + 1) % 4; sesHazir(); seviye(); ses(); }; e.querySelector("#m3").onclick = () => { e.remove(); karakter(true); }; e.querySelector("#m4").onclick = () => { k.x = p.x; k.y = p.y; k.v = 2; kaydet(); location.hash = "#/home"; }; };
@@ -2293,5 +2207,5 @@ const crCiz = (L, ox, oy, t, gor, luz, d) => { if (p.y < (B0 + 82) * T) return; 
   const is = [["Zemin hazırlanıyor…", () => { zeminYap(); pzZemin(); }], ["Ağaçlar dikiliyor…", agYap], ["Pazar ve evler kuruluyor…", () => { yeniYap(); yeniYap2(); yeniYap3(); yeniYap4(); }], ["Komşular uyanıyor…", () => { for (const [i, si] of Object.entries(k.evlerim || {})) if (ARSA[i] && !ARSA[i].ev) evKur(ARSA[i], si); }]];
   const bas2 = performance.now(); setP(.1); for (let i = 0; i < is.length; i++) { ip.textContent = is[i][0] + "  " + ipucu[i]; setP(.1 + i / is.length * .9); await tick(); await bekle(260); is[i][1](); await tick(); } setP(1); await bekle(Math.max(0, 2300 - (performance.now() - bas2)));
   hazir = true; msDbg("2 yukleme bitti"); yk.classList.add("git"); setTimeout(() => yk.remove(), 500); try { await baslat(); } catch (e) { msDbg("HATA baslat: " + (e && (e.message || e))); throw e; }
-  ctx.leave(() => { try { if (voleybolKapatFn) voleybolKapatFn(true); } catch (_) {} try { svS && svS.kapat(); } catch (_) {} try { msKapat(); } catch (_) {} if (otur) kalk(); if (yat) kalkY(); k.x = p.x; k.y = p.y; k.v = 2; kaydet(); cancelAnimationFrame(raf); clearInterval(mus.h); clearInterval(mus.a); mus.on = false; clearInterval(hintT); GE.forEach(n => removeEventListener(n, gest)); removeEventListener("resize", duzen); removeEventListener("orientationchange", duzen); if (window.visualViewport) { visualViewport.removeEventListener("resize", duzen); visualViewport.removeEventListener("scroll", duzen); } removeEventListener("focusin", msFi); removeEventListener("focusout", msFo); removeEventListener("keydown", kd.k); removeEventListener("keydown", msKd); removeEventListener("keyup", kd.u); try { document.fullscreenElement && document.exitFullscreen && document.exitFullscreen(); screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (_) {} st.remove(); svSt.remove(); try { delete window.mhDev; } catch (_) {} fl.remove(); if (ana) ana.gain.value = 0; try { ac && ac.suspend(); } catch (_) {} });
+  ctx.leave(() => { try { svS && svS.kapat(); } catch (_) {} try { msKapat(); } catch (_) {} if (otur) kalk(); if (yat) kalkY(); k.x = p.x; k.y = p.y; k.v = 2; kaydet(); cancelAnimationFrame(raf); clearInterval(mus.h); clearInterval(mus.a); mus.on = false; clearInterval(hintT); GE.forEach(n => removeEventListener(n, gest)); removeEventListener("resize", duzen); removeEventListener("orientationchange", duzen); if (window.visualViewport) { visualViewport.removeEventListener("resize", duzen); visualViewport.removeEventListener("scroll", duzen); } removeEventListener("focusin", msFi); removeEventListener("focusout", msFo); removeEventListener("keydown", kd.k); removeEventListener("keydown", msKd); removeEventListener("keyup", kd.u); try { document.fullscreenElement && document.exitFullscreen && document.exitFullscreen(); screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (_) {} st.remove(); svSt.remove(); try { delete window.mhDev; } catch (_) {} fl.remove(); if (ana) ana.gain.value = 0; try { ac && ac.suspend(); } catch (_) {} });
 }
