@@ -209,7 +209,6 @@ const CSS2 = `.mh-ci{width:22px;height:22px;image-rendering:pixelated;display:bl
 .mh-pg{position:absolute;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;background:#fbf9f2;color:#1d3a2f;padding:8px 16px;display:flex;flex-direction:column;gap:6px;min-width:210px;clip-path:var(--k);box-shadow:inset 0 0 0 3px #1d3a2f;font-weight:700;font-size:14px;text-align:center}
 .mh-pg div:not(.rt){height:12px;background:#1d3a2f;padding:2px}.mh-pg i{display:block;height:100%;width:0;background:#ffd257}.mh-pg .t i{background:#4aa3d0}.mh-pg.pl .t i{background:#d9534f}.mh-pg>span{font-size:16px}.mh-pg.w>span{color:#2f6fb5}.mh-pg.ok>span{color:#2f8f6b}.mh-pg.pl>span{color:#b8473e}.mh-pg.pl{box-shadow:inset 0 0 0 3px #b8473e}.mh-pg.by>span{color:#9a6a00;animation:mh-b .3s steps(2) infinite}.mh-pg.by{box-shadow:inset 0 0 0 3px #e8a33d}.mh-pg .rt{position:relative;height:22px;width:min(260px,70vw);overflow:hidden}.mh-pg .rt b{position:absolute;top:2px;bottom:2px;background:#4fbf6a}.mh-pg .rt i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffe08a;box-shadow:0 0 0 1px #1d3a2f;height:auto}.mh-pg small{font-size:11px;text-align:left;margin-bottom:-4px}.ms-ul{display:flex;flex-direction:column;gap:6px}.ms-ur{display:grid;grid-template-columns:40px 1fr auto;column-gap:10px;align-items:center;text-align:left;background:#e9e2cc;border:3px solid #1d3a2f40;padding:6px 10px;color:#1d3a2f;font-weight:700;font-size:15px;clip-path:var(--k);min-height:50px}.ms-ur canvas{grid-row:1/3;width:40px;height:40px;image-rendering:pixelated}.ms-ur em{font-style:normal;font-size:12px;color:#2f8f6b}.ms-ur b{grid-row:1/3;grid-column:3;background:#1d3a2f;color:#ffe08a;padding:5px 9px}.ms-ur:active{background:#ffe9a8}.mh canvas.mh-cv{z-index:-1}.ms-ch{position:absolute;left:8px;top:calc(58px + env(safe-area-inset-top,0px));z-index:7;width:min(310px,60%);max-height:58%;display:flex;flex-direction:column;gap:6px;background:#fbf9f2;color:#1d3a2f;padding:8px 10px;clip-path:var(--k8);box-shadow:inset 0 0 0 3px #1d3a2f;transform:translateX(-115%);opacity:0;pointer-events:none;transition:transform .22s steps(5),opacity .2s}.ms-ch.a{transform:none;opacity:1;pointer-events:auto}.ms-chh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ms-chh b{font-size:16px;display:block}.ms-chh small{font-size:10px;color:#4f9473;font-weight:700}.ms-chx{width:30px;height:30px;background:#1d3a2f;color:#ffe08a;border:0;font-size:20px;line-height:1;clip-path:var(--k)}.ms-chl{flex:1;min-height:70px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:3px;background:#e9e2cc;padding:5px 6px}.ms-cm{font-size:12px;line-height:1.3;word-break:break-word;font-weight:600}.ms-cm.b{background:#f6e7b8;padding:1px 4px}.ms-chq{display:none}.ms-chq button{font-size:11px;padding:3px 7px;background:#e6dcff;color:#1d3a2f;border:2px solid #1d3a2f;clip-path:var(--k)}.ms-chn{min-height:14px;font-size:11px;color:#b8473e;font-weight:700}.ms-chi{display:flex;gap:6px}.ms-chi input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 8px;border:3px solid #1d3a2f;background:#fff;color:#1d3a2f;-webkit-user-select:text;user-select:text;-webkit-appearance:none}.ms-chi .mh-bt{min-height:38px;padding:0 10px;font-size:13px;color:#f4f0e4;background:#6c3df4;border-color:#1d3a2f}.ms-nk{position:absolute;top:1px;right:1px;width:11px;height:11px;background:#e0413a;border:2px solid #fbf9f2;display:none;animation:ms-p 1s steps(2) infinite}@keyframes ms-p{50%{background:#ff7a70}}button.mh-c#mh-ch{position:relative;width:42px}.mh.kb .ms-ch{top:calc(4px + env(safe-area-inset-top,0px));max-height:calc(100% - 8px);width:min(420px,70%);gap:3px;padding:5px 8px}.mh.kb .ms-chl{min-height:34px}.mh.kb .ms-chh small{display:none}.mh.kb .ms-chn{min-height:0}.mh.kb .ms-ch{top:calc(4px + env(safe-area-inset-top,0px));max-height:calc(100% - 8px);width:min(420px,70%);gap:3px;padding:5px 8px}.mh.kb .ms-chl{min-height:34px}.mh.kb .ms-chh small{display:none}.mh.kb .ms-chn{min-height:0}`;
 export default async function mount(ctx) {
-  let beachVolley = null;
   const kok = ctx.root.querySelector("#mh"), st = document.createElement("style"); st.textContent = CSS + CSS2; document.head.append(st);
   const fl = document.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap"; document.head.append(fl);
   const kimlik = (ctx.me && (ctx.me.uid || ctx.me.id)) || (() => { try { let v = localStorage.getItem("mh_anon"); if (!v) { v = "g" + Math.random().toString(36).slice(2, 10); localStorage.setItem("mh_anon", v); } return v; } catch (_) { return "g" + Math.random().toString(36).slice(2, 10); } })(), KEY = "mh_k_" + kimlik; let k = {}; try { k = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
@@ -247,7 +246,7 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
   for (let y = 15 + OY; y <= 24 + OY; y++) for (let x = 19 + OX; x <= 30 + OX; x++) if (Math.hypot(x - 24.5 - OX, y - 19.5 - OY) < 4.7) at(x, y, 3);
   const bah = [[38 + OX, 23 + OY, 43 + OX, 27 + OY], [11, 40, 19, 45], [11, 49, 19, 54], [VW - 24, 12, VW - 14, 18]];
   for (const [ba, bb, bc, bd] of bah) for (let y = bb; y <= bd; y++) for (let x = ba; x <= bc; x++) at(x, y, 4);
-  for (let y = 29; y <= 37; y++) for (let x = 60; x <= 79; x++) at(x, y, 3);
+  for (let y = 29; y <= 37; y++) for (let x = 62; x <= 77; x++) at(x, y, 3);
   const ozel = [];
   for (let y = 20; y <= 23; y++) for (let x = 50; x <= 58; x++) at(x, y, 3);
   for (let y = 21; y <= 23; y++) for (let x = 40; x <= 47; x++) at(x, y, 3);
@@ -289,10 +288,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
   const ARSA = []; for (const py of [18, 31, 68]) for (const x0 of [24, 34, 44, 54, 66, 76, 86]) ARSA.push({ x0, py }); for (const x0 of [24, 34, 44, 76, 86]) ARSA.push({ x0, py: 56 }); for (const x0 of [24, 34, 44]) ARSA.push({ x0, py: 44 }); for (const x0 of [44, 54, 66, 76, 86]) ARSA.push({ x0, py: 80 });
   ARSA.forEach((a, i) => { a.i = i; a.sok = { 18: 27, 31: 41, 44: 52, 56: 64, 68: 76, 80: 88 }[a.py]; for (let y = a.py; y < a.py + 8; y++) for (let x = a.x0; x < a.x0 + 9; x++) if (bg(x, y) === 0 || bg(x, y) === 6) { bz(x, y, 0); engel[B0 + y][x] = 1; ozel.push([x, B0 + y]); } for (let y = a.py + 4; y < a.sok; y++) bz(a.x0 + 4, y, 1); });
   const CRS = [38, 41, 44, 47, 50, 53, 56, 59, 67, 70, 73, 76, 79, 82, 85, 88, 91, 94, 97, 100], CRY = 91, CRP = 61, CRUC = 100, CRMAX = 6;
-  for (let by = 88; by <= 94; by++) for (let bx = 38; bx <= 103; bx++) { const z = bg(bx, by); if (z === 0 || z === 6 || z === 10) bz(bx, by, 3); }
+  for (let by = 90; by <= 93; by++) for (let bx = 38; bx <= 103; bx++) { const z = bg(bx, by); if (z === 0 || z === 6 || z === 10) bz(bx, by, 3); }
   for (const sx of CRS) engel[B0 + CRY][sx] = engel[B0 + CRY][sx + 1] = 1; engel[B0 + CRY][CRP] = engel[B0 + CRY][CRP + 1] = 1;
-  // Pazar kasaları ve fıçıları (çarşı + köy pazarı)
-  const PZSUS = () => { [42, 52, 65, 74, 84, 96].forEach((x, i) => prop(["kasa", "varil", "balya"][i % 3], x, B0 + 89)); [["kasa", 61, 29], ["varil", 70, 29], ["balya", 78, 29], ["kasa", 62, 37], ["varil", 79, 36]].forEach(([t, x, y]) => prop(t, x, y)); };
   for (let y = 23; y <= 26; y++) for (let x = 13; x <= 27; x++) at(x, y, 3); for (let y = 27; y <= 37; y++) { at(17, y, 1); at(18, y, 1); } for (let y = 12; y <= 22; y++) for (let x = 12; x <= 28; x++) { engel[y][x] = 1; ozel.push([x, y]); }
   const nesne = [], dekor = [], tut = [], cit = []; const yaklas = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const a = x + i, b = y + j; if (a >= 0 && b >= 0 && a < MW && b < MH && (zemin[b][a] === 1 || zemin[b][a] === 3 || zemin[b][a] === 2 || zemin[b][a] === 4 || engel[b][a])) return true; } return kiv.some(([p, q]) => Math.hypot(p - x, q - y) < 2.6); };
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { if (zemin[y][x] !== 0 || engel[y][x]) continue; const bb = y >= B0, bx = x, by = y - B0, sv = x < VW && y < VH, ser = x >= VW && y < VH; let kenar, dens, cam = false, h = hash(x, y, 5), h2 = hash(x, y, 9);
@@ -338,6 +335,7 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     if (q = bul(66, 5, 4)) { const [bx, by] = q; nesne.push({ t: "bar", x: (bx + 2) * T + 8, y: (B0 + by + 2) * T }); for (let j = 0; j < 2; j++) for (let i = 0; i < 5; i++) engel[B0 + by + j][bx + i] = 1; prop("bank", bx + 1, B0 + by + 3); prop("bank", bx + 3, B0 + by + 3);
       pazarci.push({ n: "Büfeci Cemil", x: (bx + 2) * T + 8, y: (B0 + by + 1) * T + 4, o: { sac: "#2b1d14", stil: 5, gom: "#f4f0e4", kiy: 1, ten: "#d9a77a", sap: 1, pant: "#2b3a54", cins: 1, sak: 1 }, s: ["Sahil Büfesi'ne hoş geldin! İçecekler buz gibi, deniz manzarası bedava.", "Şezlonga uzanıp güneşlen, hamakta sallan, kaptanın gelişini bekle."] }); }
     for (const b0 of [56, 84]) if (q = bul(b0, 4, 1)) { nesne.push({ t: "hamak", x: (q[0] + 2) * T, y: (B0 + q[1]) * T + 15 }); engel[B0 + q[1]][q[0]] = engel[B0 + q[1]][q[0] + 3] = 1; }
+    if (q = bul(92, 4, 2)) { nesne.push({ t: "fileV", x: (q[0] + 2) * T, y: (B0 + q[1]) * T + 15 }); engel[B0 + q[1]][q[0]] = engel[B0 + q[1]][q[0] + 3] = 1; }
     for (const [b0, t] of [[38, "sorf"], [47, "kale"], [78, "kale"], [104, "sorf"]]) if (q = bul(b0, 1, 1)) { nesne.push({ t, x: q[0] * T + 8, y: (B0 + q[1]) * T + 14 }); engel[B0 + q[1]][q[0]] = 1; } }
   const SEZ = nesne.filter(n => n.t === "sezlong" || n.t === "hamak"); SEZ.forEach(n => { n.occ = 0; });
   const gozler = Array.from({ length: 16 }, (_, i) => ({ x: (106 + hash(i, 3, 1) * 17) * T, y: (hash(i, 5, 2) < .5 ? 28 + hash(i, 7, 3) * 6 : 43 + hash(i, 9, 4) * 6) * T, ph: i * 1.7 }));
@@ -423,21 +421,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       else { R(g, "#7a5233", px, py, T, T); for (let r2 = 0; r2 < 4; r2++) R(g, r2 % 2 ? "#5e3d24" : "#8c6240", px, py + r2 * 4 + 1, T, 2); } }
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) if (zemin[y][x] === 6) { const px = x * T, py = y * T; for (let i = 0; i < 10; i++) { const a = hash(x, y, 20 + i) * 13 | 0, b = hash(y, x, 30 + i) * 12 | 0, c2 = ["#ff6b8b", "#ffd257", "#ffffff", "#b49bff", "#ff9a4a", "#6cb9ff"][(hash(x + i, y, 7) * 6) | 0]; R(g, "#3f8a3a", px + a + 1, py + b + 2, 1, 2); R(g, c2, px + a, py + b, 3, 2); R(g, c2, px + a + 1, py + b - 1, 1, 1); R(g, "#ffb02e", px + a + 1, py + b, 1, 1); } }
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = zemin[y][x]; if (t && t !== 6 && t !== 9) kenar(x, y, t === 2 ? "#d9bd84" : t === 1 ? "#a98250" : t === 3 ? "#837d74" : t === 10 ? "#cdb274" : t === 8 ? "#5d5b5c" : "#5e3d24"); } };
-  // ---------- Pazar havası: yerde sebze, saman; flama ipleri ----------
-  const pzZemin = () => { const g = zeminCv.getContext("2d");
-    for (const [x0, y0, x1, y1] of [[46, 29, 80, 39], [36, B0 + 80, 105, B0 + 94]]) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-      if (zemin[y][x] !== 3 && zemin[y][x] !== 1) continue;
-      for (let i = 0; i < 2; i++) { const h = hash(x, y, 90 + i), px = x * T + 1 + (hash(x, y, 93 + i) * 11 | 0), py = y * T + 2 + (hash(y, x, 96 + i) * 10 | 0);
-        if (h < .09) { R(g, "#00000030", px, py + 3, 4, 1); R(g, "#d9342b", px, py, 4, 3); R(g, "#ff7b6b", px, py, 2, 1); R(g, "#3f8a3a", px + 1, py - 1, 2, 1); }
-        else if (h < .12) { R(g, "#b9302a", px, py + 1, 5, 2); R(g, "#d9534f", px - 2, py, 2, 1); R(g, "#d9534f", px + 5, py + 3, 1, 1); R(g, "#ffd257", px + 2, py + 1, 1, 1); }
-        else if (h < .17) { R(g, "#5b9439", px, py + 1, 4, 2); R(g, "#9bd15c", px + 1, py, 3, 1); }
-        else if (h < .20) { R(g, "#ff9a2e", px, py + 1, 5, 2); R(g, "#3f8a3a", px - 2, py + 1, 2, 1); }
-        else if (h < .22) { R(g, "#6c3a78", px, py, 3, 4); R(g, "#3f8a3a", px, py - 1, 3, 1); }
-        else if (h < .34) { R(g, "#d9b860", px, py, 5, 1); R(g, "#e8c777", px + 2, py + 2, 4, 1); } } } };
-  const pzFlama = (L, ox, oy, gor) => { for (const [x0, x1, ty] of [[60, 80, 29], [60, 80, 38], [38, 103, B0 + 88], [38, 103, B0 + 94]]) for (let x = x0; x < x1; x += 5) {
-    const X = x * T, Y = ty * T + 8, W = Math.min(5, x1 - x) * T; if (!gor(X + W / 2, Y, 90)) continue;
-    L.push([Y, () => { R(c, "#5b3d22", X + ox, Y + oy - 46, 2, 46); R(c, "#5b3d22", X + W + ox, Y + oy - 46, 2, 46);
-      for (let i = 0; i <= W; i += 2) { const dy = Math.round(Math.sin(i / W * Math.PI) * 6); R(c, "#4a3320", X + i + ox, Y + dy + oy - 46, 2, 1); if (i % 10 === 4) { const k2 = ["#d9534f", "#f2c230", "#2f8f6b", "#4a7fd6"][(i / 10 | 0) % 4]; R(c, k2, X + i + ox - 2, Y + dy + oy - 45, 6, 2); R(c, k2, X + i + ox - 1, Y + dy + oy - 43, 4, 2); R(c, k2, X + i + ox, Y + dy + oy - 41, 2, 2); } } }]); } };
   let evSpr;
   const agYap = () => { const q = rng(7); for (let v = 0; v < 3; v++) S.ag.push(golge(kon(mk(46, 60, c => { R(c, "#6b4a2b", 20, 36, 7, 18); R(c, "#4f351d", 20, 36, 2, 18); R(c, "#85613a", 25, 38, 1, 12); R(c, "#6b4a2b", 17, 51, 13, 3); R(c, "#4f351d", 17, 53, 13, 1); disk(c, 23, 25, 16, "#2e6b32"); disk(c, 12, 29, 9, "#2e6b32"); disk(c, 34, 29, 9, "#2e6b32"); disk(c, 22, 21, 14, "#3f8a3a"); disk(c, 12, 26, 8, "#3f8a3a"); disk(c, 33, 25, 8, "#3f8a3a"); disk(c, 20, 17, 10, "#58a846"); disk(c, 29, 21, 6, "#58a846"); disk(c, 17, 13, 5, "#86d066"); for (let i = 0; i < 30; i++) { const a = 6 + q() * 34, b = 7 + q() * 30; if (Math.hypot(a - 23, b - 23) < 15) R(c, q() < .5 ? "#2e6b32" : "#8fd468", a, b, 2, 1); } if (v === 2) for (let i = 0; i < 8; i++) { const a = 10 + q() * 26, b = 14 + q() * 18; R(c, "#d9342b", a, b, 3, 3); R(c, "#ff7b6b", a, b, 1, 1); } if (v === 1) { R(c, "#8f6a3a", 10, 33, 3, 3); } })), 23, 54, 17, 4));
     S.cali = golge(kon(mk(22, 18, c => { disk(c, 11, 10, 7, "#3a7d3a"); disk(c, 8, 8, 5, "#4f9c4a"); disk(c, 14, 7, 4, "#6cb85a"); R(c, "#e85a8a", 8, 6, 2, 2); R(c, "#ffd257", 14, 9, 2, 2); })), 11, 16, 8, 2);
@@ -505,266 +488,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       for (const wx of [14, 54]) { R(c, "#4a3320", wx - 1, 49, 16, 21); disk(c, wx + 7, 51, 7, "#4a3320"); R(c, "#a9dff2", wx, 51, 14, 18); disk(c, wx + 7, 52, 6, "#a9dff2"); R(c, "#4a3320", wx + 6, 47, 2, 22); R(c, "#4a3320", wx, 58, 14, 2); R(c, TN, wx - 5, 48, 4, 22); R(c, TN, wx + 15, 48, 4, 22); R(c, "#0003", wx - 5, 48, 1, 22); R(c, "#8d877e", wx - 2, 70, 18, 3); }
       disk(c, 40, 59, 11, "#6f6a62"); R(c, "#6f6a62", 29, 59, 22, 21); disk(c, 40, 59, 9, "#8a5a35"); kap(32, 16); disk(c, 40, 58, 7, "#8a5a35"); R(c, "#a8a198", 28, 80, 24, 4); disk(c, 40, 30, 4, "#4a3320"); disk(c, 40, 30, 2, "#a9dff2"); } });
     return golge(kon(cv), 41, 85 + H - 90, 38, 4); }
-  PZSUS();
-  // ---------- Dünya içi sahil voleybolu: doğrudan ana harita ----------
-  // Pazar tezgâhlarından uzakta, doğu kıyısındaki boş kumsal koyu.
-  // Güneydeki sahil yolundan doğrudan yürüyerek girilebilir.
-  const volleyCourt = {
-    left: 92 * T, right: 108 * T,
-    top: (B0 + 55) * T, bottom: (B0 + 63) * T
-  };
-  volleyCourt.width = volleyCourt.right - volleyCourt.left;
-  volleyCourt.height = volleyCourt.bottom - volleyCourt.top;
-  volleyCourt.cx = (volleyCourt.left + volleyCourt.right) / 2;
-  volleyCourt.netY = (volleyCourt.top + volleyCourt.bottom) / 2;
-  const vbInside = (x, y, pad = 0) => x >= volleyCourt.left - pad && x <= volleyCourt.right + pad && y >= volleyCourt.top - pad && y <= volleyCourt.bottom + pad;
-  // Saha ve bir adımlık çevresi açık kum olur; ev/tezgâh bölgelerine dokunulmaz.
-  for (let yy = B0 + 55; yy < B0 + 63; yy++) for (let xx = 92; xx < 108; xx++) {
-    zemin[yy][xx] = 10; engel[yy][xx] = 0;
-  }
-  for (let i = nesne.length - 1; i >= 0; i--) {
-    const n = nesne[i], agac = n.t === "ag" || n.t === "cam" || n.t === "palm" || n.t === "cinar";
-    const sil = agac ? vbInside(n.x, n.y, 54) : vbInside(n.x, n.y, 10);
-    if (sil) {
-      if (agac) { const tx = (n.x / T) | 0, ty = (n.y / T) | 0; if (tx >= 0 && tx < MW && ty >= 0 && ty < MH) engel[ty][tx] = 0; }
-      nesne.splice(i, 1);
-    }
-  }
-  for (let i = dekor.length - 1; i >= 0; i--) if (vbInside(dekor[i].x, dekor[i].y, 10)) dekor.splice(i, 1);
-  for (let i = tut.length - 1; i >= 0; i--) if (vbInside(tut[i].x, tut[i].y, 10)) tut.splice(i, 1);
-  for (let i = cit.length - 1; i >= 0; i--) if (vbInside(cit[i].x, cit[i].y, 10)) cit.splice(i, 1);
-  const vbClamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const vbBot = (team, x, y, i) => {
-    const looks = team === "home"
-      ? [["#5a3a22", 1, "#2f8f6b", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 3, "#e8a33d", 1, "#d9a77a", "#3a3a44"]]
-      : [["#5a3a22", 4, "#d9534f", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 0, "#3f6fb5", 1, "#d9a77a", "#2b3a54"], ["#a8692e", 2, "#7d4aa8", 2, "#d9a77a", "#3a3a44"]];
-    const q = looks[i % looks.length];
-    return { team, x, y, bx: x, by: y, o: yeniO(q[0], q[1], q[2], 0, 0, q[4], q[5], i % 2, 0), yon: team === "home" ? 0 : 3, f: 0, ft: 0, moving: 0, swing: 0, jump: 0, cool: 0, occupant: null };
-  };
-  const vbNetY = volleyCourt.netY, vbCx = volleyCourt.cx;
-  beachVolley = {
-    court: volleyCourt,
-    score: { home: 0, away: 0 },
-    message: "SAHİL VOLEYBOLU · Takım arkadaşına dönüp VUR: PAS · Fileye dönüp VUR: HÜCUM",
-    messageT: 10,
-    // İlk servis güney tarafında başlar; sahaya güney yolundan gelen oyuncu topu alabilir.
-    ball: { x: vbCx, y: vbNetY + 28, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, cool: 0, resetT: 0, inPlay: false, serveTeam: "away", lastTeam: "away", touches: 0, receiver: null },
-    bots: [
-      vbBot("home", vbCx - 76, vbNetY - 34, 0),
-      vbBot("home", vbCx, vbNetY - 48, 1),
-      vbBot("home", vbCx + 76, vbNetY - 34, 2),
-      vbBot("away", vbCx - 76, vbNetY + 34, 0),
-      vbBot("away", vbCx, vbNetY + 48, 1),
-      vbBot("away", vbCx + 76, vbNetY + 34, 2)
-    ],
-    localSlot: null, remoteSlots: new Map(), remoteHitSeen: new Map(), pendingState: null,
-    hostId: null, appliedAt: 0, syncWriteAt: 0
-  };
-  const vbSide = y => y < volleyCourt.netY ? "home" : "away";
-  const vbRefreshRoster = () => {
-    const v = beachVolley, used = new Set(), next = new Map(), now = performance.now();
-    for (const bot of v.bots) bot.occupant = null;
-    const localActive = !arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2);
-    if (localActive) {
-      const team = vbSide(p.y); let slot = v.localSlot;
-      if (slot && (slot.team !== team || used.has(slot))) slot = null;
-      if (!slot) {
-        const candidates = v.bots.filter(q => q.team === team && !used.has(q));
-        candidates.sort((a, b) => Math.hypot(a.bx - p.x, a.by - p.y) - Math.hypot(b.bx - p.x, b.by - p.y));
-        slot = candidates[0] || null;
-      }
-      if (slot) { slot.occupant = p; used.add(slot); }
-      v.localSlot = slot;
-    } else v.localSlot = null;
-    const players = uzak.filter(u => !u.ar && !u.s && now - (u.lt || 0) < 12000 && vbInside(u.x, u.y, 2));
-    players.sort((a, b) => String(a.u).localeCompare(String(b.u)));
-    for (const u of players) {
-      const team = vbSide(u.y); let slot = v.remoteSlots.get(u.u);
-      if (slot && (slot.team !== team || used.has(slot))) slot = null;
-      if (!slot) {
-        const candidates = v.bots.filter(q => q.team === team && !used.has(q));
-        candidates.sort((a, b) => Math.hypot(a.bx - u.x, a.by - u.y) - Math.hypot(b.bx - u.x, b.by - u.y));
-        slot = candidates[0] || null;
-      }
-      if (slot) { slot.occupant = u; used.add(slot); next.set(u.u, slot); }
-    }
-    v.remoteSlots = next;
-  };
-  const vbPeople = team => {
-    const v = beachVolley, a = [], localActive = !arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2) && vbSide(p.y) === team;
-    if (localActive && (!v.localSlot || v.localSlot.team !== team)) a.push(p);
-    for (const bot of v.bots) if (bot.team === team) a.push(bot.occupant || bot);
-    return a;
-  };
-  const vbHostId = () => {
-    if (!msFb || !msKat) return kimlik;
-    const ids = [];
-    if (!arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2)) ids.push(String(kimlik));
-    for (const u of uzak) if (!u.ar && !u.s && performance.now() - (u.lt || 0) < 12000 && vbInside(u.x, u.y, 2)) ids.push(String(u.u));
-    return ids.length ? ids.sort()[0] : null;
-  };
-  const vbApplyState = st => {
-    if (!st || !st.b) return;
-    const v = beachVolley;
-    for (const key of ["x", "y", "z", "vx", "vy", "vz", "spin", "cool", "resetT", "inPlay", "serveTeam", "lastTeam", "touches", "receiver"]) if (st.b[key] !== undefined) v.ball[key] = st.b[key];
-    if (st.sc) { v.score.home = st.sc.home | 0; v.score.away = st.sc.away | 0; }
-    if (Array.isArray(st.bt)) st.bt.forEach((q, i) => { const b = v.bots[i]; if (!b || !q) return; b.x = +q.x || b.bx; b.y = +q.y || b.by; b.yon = q.yon | 0; b.f = q.f | 0; b.moving = q.moving ? 1 : 0; b.swing = +q.swing || 0; b.jump = +q.jump || 0; });
-    if (typeof st.msg === "string") v.message = st.msg.slice(0, 100);
-    if (typeof st.mt === "number") v.messageT = Math.max(0, Math.min(3, st.mt));
-    v.appliedAt = st.at | 0;
-  };
-  const vbSyncStart = () => {
-    if (!msFb) return () => {};
-    try {
-      const rr = msFb.ref(msFb.db, "mahalleVoleybol/" + msOda + "/state");
-      return msFb.onValue(rr, snap => {
-        const st = snap.val(); if (!st || st.h === kimlik) return;
-        beachVolley.pendingState = st;
-        if (vbHostId() !== kimlik) vbApplyState(st);
-      }, () => {});
-    } catch (_) { return () => {}; }
-  };
-  const vbPublishState = () => {
-    const v = beachVolley;
-    if (!msFb || !msKat) return;
-    const now = performance.now(); if (now - v.syncWriteAt < 115) return; v.syncWriteAt = now;
-    const st = {
-      h: kimlik, at: Date.now(),
-      b: { x: v.ball.x, y: v.ball.y, z: v.ball.z, vx: v.ball.vx, vy: v.ball.vy, vz: v.ball.vz, spin: v.ball.spin, cool: v.ball.cool, resetT: v.ball.resetT, inPlay: v.ball.inPlay, serveTeam: v.ball.serveTeam, lastTeam: v.ball.lastTeam, touches: v.ball.touches | 0, receiver: v.ball.receiver || null },
-      sc: { home: v.score.home | 0, away: v.score.away | 0 },
-      bt: v.bots.map(q => ({ x: q.x, y: q.y, yon: q.yon | 0, f: q.f | 0, moving: !!q.moving, swing: q.swing || 0, jump: q.jump || 0 })),
-      msg: v.message, mt: v.messageT
-    };
-    try { msFb.set(msFb.ref(msFb.db, "mahalleVoleybol/" + msOda + "/state"), st).catch(() => {}); } catch (_) {}
-  };
-  const vbMessage = (m, sec = 1.6) => { beachVolley.message = m; beachVolley.messageT = sec; };
-  const vbPoint = side => {
-    const v = beachVolley, b = v.ball; v.score[side]++;
-    vbMessage(side === "home" ? "SAYI SALVEA TAKIMININ!" : "SAYI RAKİBİN!", 2.2);
-    nota(side === "home" ? 780 : 330, .16, .045, "triangle", .008, false);
-    b.x = v.court.cx + (side === "home" ? -18 : 18); b.y = v.court.netY + (side === "home" ? -31 : 31);
-    b.z = 0; b.vx = b.vy = b.vz = 0; b.cool = 0; b.inPlay = false; b.serveTeam = side; b.lastTeam = side; b.touches = 0; b.receiver = null; b.resetT = 1.15;
-    for (const bot of v.bots) { bot.x = bot.bx; bot.y = bot.by; bot.moving = 0; bot.swing = bot.jump = 0; }
-  };
-  const vbLaunch = (team, actor) => {
-    const v = beachVolley, b = v.ball, c0 = v.court, dir = team === "home" ? 1 : -1;
-    const aim = vbClamp(c0.cx + (Math.random() - .5) * 112 + (actor && actor.x ? (actor.x - b.x) * .18 : 0), c0.left + 23, c0.right - 23);
-    const flight = 1.22, targetY = team === "home" ? c0.netY + 25 + Math.random() * 27 : c0.netY - 25 - Math.random() * 27;
-    b.vx = (aim - b.x) / flight; b.vy = (targetY - b.y) / flight; b.z = Math.max(18, b.z); b.vz = 175 * flight - b.z / flight;
-    b.spin += 1.8; b.cool = .32; b.inPlay = true; b.serveTeam = null; b.lastTeam = team; b.touches = 0; b.receiver = null;
-    if (actor) { actor.vbSwing = .3; actor.vbJump = .24; actor.swing = .3; actor.jump = .24; actor.yon = dir > 0 ? 0 : 3; }
-    vbMessage(team === "home" ? "HÜCUM! TOP KARŞI SAHADA!" : "RAKİP HÜCUM ETTİ!", 1.1);
-    nota(team === "home" ? 610 : 480, .08, .035, "square", .004, false);
-  };
-  const vbPass = (team, actor, target) => {
-    const b = beachVolley.ball, c0 = beachVolley.court; if (!target) return false;
-    const tx = vbClamp(target.x + (Math.random() - .5) * 9, c0.left + 18, c0.right - 18);
-    const ty = team === "home" ? vbClamp(target.y - 4, c0.top + 17, c0.netY - 17) : vbClamp(target.y + 4, c0.netY + 17, c0.bottom - 17);
-    const dist = Math.hypot(tx - b.x, ty - b.y); if (dist < 18) return false;
-    const flight = 1.0;
-    b.vx = (tx - b.x) / flight; b.vy = (ty - b.y) / flight; b.z = Math.max(8, b.z); b.vz = 175 * flight - b.z / flight;
-    b.spin += 2.4; b.cool = .24; b.inPlay = true; b.serveTeam = null; b.lastTeam = team; b.touches = (b.touches | 0) + 1; b.receiver = target.u || (target === p ? kimlik : null);
-    if (actor) { actor.vbSwing = .28; actor.vbJump = .2; actor.swing = .28; actor.jump = .2; }
-    vbMessage("PAS! TAKIM ARKADAŞIN TOPU ALIYOR", 1.0); nota(720, .07, .035, "triangle", .004, false); return true;
-  };
-  const vbFacingMate = (team, actor) => {
-    const dir = [[0, 1], [-1, 0], [1, 0], [0, -1]][(actor.yon | 0) & 3], candidates = vbPeople(team).filter(q => q !== actor);
-    let best = null, bestScore = 1e9;
-    for (const q of candidates) {
-      const dx = q.x - actor.x, dy = q.y - actor.y, dist = Math.hypot(dx, dy); if (dist < 26 || dist > 148) continue;
-      const dot = (dx * dir[0] + dy * dir[1]) / dist; if (dot < .48) continue;
-      const score = dist - dot * 28; if (score < bestScore) { best = q; bestScore = score; }
-    }
-    return best;
-  };
-  const vbCanHit = actor => {
-    const b = beachVolley.ball, team = vbSide(actor.y);
-    if (b.resetT > 0 || b.cool > 0 || Math.hypot(actor.x - b.x, actor.y - b.y) > 50 || b.z > 82) return false;
-    if (!b.inPlay && b.serveTeam !== team) return false;
-    return true;
-  };
-  const vbDoPlayerHit = actor => {
-    if (!vbCanHit(actor)) return false;
-    const team = vbSide(actor.y), b = beachVolley.ball, target = b.inPlay && b.touches < 2 ? vbFacingMate(team, actor) : null;
-    if (target && vbPass(team, actor, target)) return true;
-    vbLaunch(team, actor); return true;
-  };
-  const vbHitPlayer = () => {
-    const v = beachVolley, b = v.ball;
-    if (!vbInside(p.x, p.y, 28) || !vbCanHit(p)) return false;
-    p.vbHitSeq = (p.vbHitSeq | 0) + 1;
-    if (msFb && msKat && vbHostId() !== kimlik) {
-      p.vbSwing = .28; p.vbJump = .2; msSon = ""; return true;
-    }
-    return vbDoPlayerHit(p);
-  };
-  const vbHitBot = bot => {
-    const b = beachVolley.ball; if (b.cool > 0 || (!b.inPlay && b.serveTeam !== bot.team)) return;
-    const mates = vbPeople(bot.team).filter(q => q !== bot && Math.hypot(q.x - b.x, q.y - b.y) > 38);
-    if (b.inPlay && b.touches < 2 && mates.length && Math.random() < .9) {
-      mates.sort((a, z) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(z.x - b.x, z.y - b.y));
-      const target = mates[Math.min(mates.length - 1, Math.random() < .72 ? 0 : 1)];
-      if (vbPass(bot.team, bot, target)) return;
-    }
-    vbLaunch(bot.team, bot);
-  };
-  const vbApplyRemoteHits = () => {
-    const v = beachVolley;
-    for (const u of uzak) {
-      const seq = u.vh | 0, seen = v.remoteHitSeen.get(u.u) || 0;
-      if (seq <= seen) continue; v.remoteHitSeen.set(u.u, seq);
-      if (!u.ar && !u.s && vbInside(u.x, u.y, 8) && vbCanHit(u)) vbDoPlayerHit(u);
-    }
-    for (const id of [...v.remoteHitSeen.keys()]) if (!msUz.has(id)) v.remoteHitSeen.delete(id);
-  };
-  const vbUpdate = dt => {
-    const v = beachVolley, b = v.ball, c0 = v.court;
-    vbRefreshRoster(); v.messageT = Math.max(0, v.messageT - dt);
-    if (p.vbSwing > 0) p.vbSwing = Math.max(0, p.vbSwing - dt);
-    if (p.vbJump > 0) p.vbJump = Math.max(0, p.vbJump - dt);
-    for (const bot of v.bots) { bot.cool = Math.max(0, bot.cool - dt); bot.swing = Math.max(0, bot.swing - dt); bot.jump = Math.max(0, bot.jump - dt); }
-    const host = vbHostId();
-    if (host !== v.hostId) { v.hostId = host; if (host === kimlik && v.pendingState && (v.pendingState.at | 0) > v.appliedAt) vbApplyState(v.pendingState); }
-    if (host === kimlik && v.pendingState && v.pendingState.h !== kimlik && (v.pendingState.at | 0) > v.appliedAt) vbApplyState(v.pendingState);
-    const authority = !msFb || !msKat ? true : host === kimlik;
-    if (!authority) return;
-    if (msFb && msKat) vbApplyRemoteHits();
-    b.resetT = Math.max(0, b.resetT - dt);
-    if (b.resetT > 0) { if (msFb && msKat) vbPublishState(); return; }
-    if (!b.inPlay) {
-      const sidePeople = vbPeople(b.serveTeam), humanReady = sidePeople.some(q => q === p || !!q.u);
-      if (!humanReady) {
-        const server = v.bots.find(q => q.team === b.serveTeam && !q.occupant);
-        if (server) vbHitBot(server);
-      }
-      if (msFb && msKat) vbPublishState(); return;
-    }
-    b.cool = Math.max(0, b.cool - dt);
-    const oldY = b.y; b.vz -= 350 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.spin += dt * 8;
-    b.vx *= Math.pow(.994, dt * 60); b.vy *= Math.pow(.999, dt * 60);
-    if ((oldY - c0.netY) * (b.y - c0.netY) <= 0 && oldY !== b.y && b.z < 40) {
-      b.y = c0.netY + (b.vy > 0 ? -3 : 3); b.vy *= -.48; b.vz = Math.max(34, b.vz * .3); b.cool = .18; vbMessage("TOP FİLEYE DEĞDİ!", 1.2);
-    }
-    if (b.x < c0.left - 6 || b.x > c0.right + 6 || b.y < c0.top - 8 || b.y > c0.bottom + 8) { vbPoint(b.y < c0.netY ? "away" : "home"); if (msFb && msKat) vbPublishState(); return; }
-    if (b.z <= 0 && b.vz < 0) { b.z = 0; vbPoint(b.y < c0.netY ? "away" : "home"); if (msFb && msKat) vbPublishState(); return; }
-    const ballSide = vbSide(b.y);
-    const nearHuman = (vbInside(p.x, p.y, 3) && vbSide(p.y) === ballSide && Math.hypot(p.x - b.x, p.y - b.y) < 47) || v.bots.some(q => q.team === ballSide && q.occupant && Math.hypot(q.occupant.x - b.x, q.occupant.y - b.y) < 47);
-    const defenders = v.bots.filter(q => q.team === ballSide && !q.occupant);
-    let nearest = null, nearestD = 1e9;
-    for (const bot of defenders) {
-      let tx = bot.bx, ty = bot.by;
-      if (b.inPlay && !nearHuman) { const d = Math.hypot(bot.x - b.x, bot.y - b.y); if (d < nearestD) { nearestD = d; nearest = bot; } }
-      if (nearest === bot) {
-        tx = vbClamp(b.x + b.vx * .12, c0.left + 24, c0.right - 24);
-        ty = ballSide === "home" ? vbClamp(b.y + b.vy * .12, c0.top + 20, c0.netY - 18) : vbClamp(b.y + b.vy * .12, c0.netY + 18, c0.bottom - 18);
-      }
-      const dx = tx - bot.x, dy = ty - bot.y, dist = Math.hypot(dx, dy);
-      if (dist > 2) { const step = Math.min(dist, 72 * dt); bot.x += dx / dist * step; bot.y += dy / dist * step; bot.moving = 1; bot.yon = Math.abs(dx) > Math.abs(dy) * 1.25 ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); bot.ft += dt * 8; bot.f = [0, 1, 0, 3][(bot.ft | 0) % 4]; }
-      else { bot.moving = 0; bot.f = 0; }
-    }
-    if (nearest && !nearHuman && b.cool <= 0 && b.z < 54 && Math.hypot(nearest.x - b.x, nearest.y - b.y) < 28 && nearest.cool <= 0) { nearest.cool = .32; vbHitBot(nearest); }
-    if (msFb && msKat) vbPublishState();
-  };
   // ---------- Pazar, hayvanlar ve süsler ----------
   const flipC = cv => mk(cv.width, cv.height, g => { g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); });
   const yeniYap = () => {
@@ -809,27 +532,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       R(c, "#6e4526", 6, 34, 4, 38); R(c, "#6e4526", 70, 34, 4, 38); R(c, "#8a5a35", 6, 34, 1, 38); R(c, "#3a2412", 30, 40, 20, 9); R(c, "#c98f4f", 31, 41, 18, 7); c.fillStyle = "#3a2412"; c.font = "bold 8px monospace"; c.textAlign = "center"; c.fillText("BÜFE", 40, 47);
       R(c, "#a9743f", 4, 56, 72, 16); R(c, "#c98e52", 4, 56, 72, 3); R(c, "#6e4526", 4, 68, 72, 4); for (let x = 10; x < 76; x += 8) R(c, "#8a5a35", x, 59, 1, 9);
       [["#4aa3d0", 16], ["#e8a33d", 25], ["#6fbf4a", 34], ["#d96aa8", 54], ["#e0584f", 63]].forEach(([col, x]) => { R(c, col, x, 49, 4, 7); R(c, "#f4f0e4", x + 1, 46, 2, 3); R(c, "#ffffff55", x, 50, 1, 5); }); R(c, "#ffd257", 44, 52, 5, 4); R(c, "#fff3b0", 44, 52, 5, 1); })), 40, 70, 34);
-    S.fileV = golge(kon(mk(84, 42, c => {
-      R(c, "#f4f0e4", 3, 3, 5, 36); R(c, "#d9d2c0", 5, 3, 2, 36); R(c, "#f4f0e4", 76, 3, 5, 36); R(c, "#d9d2c0", 78, 3, 2, 36);
-      R(c, "#d9534f", 3, 3, 5, 4); R(c, "#d9534f", 76, 3, 5, 4); R(c, "#ffe08a", 8, 4, 68, 3); R(c, "#fbf9f2", 8, 7, 68, 2);
-      R(c, "#d9d2c0", 8, 9, 68, 1); for (let x = 10; x < 76; x += 5) R(c, "#7a817d", x, 10, 1, 23); for (let y = 12; y < 34; y += 5) R(c, "#7a817d", 8, y, 68, 1);
-      R(c, "#6e4526", 1, 38, 9, 3); R(c, "#6e4526", 74, 38, 9, 3); R(c, "#a9743f", 3, 36, 5, 2); R(c, "#a9743f", 76, 36, 5, 2);
-      R(c, "#ffffff", 16, 7, 1, 2); R(c, "#ffffff", 67, 7, 1, 2);
-    })), 42, 40, 36);
-    S.vbBall = [0, 1, 2, 3].map(frame => mk(24, 24, g => {
-      disk(g, 12, 12, 11, "#26343b"); disk(g, 12, 11, 10, "#f8f3df");
-      g.save(); g.translate(12, 11); g.rotate(frame * Math.PI / 2);
-      g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.clip();
-      // Dört renkli panel, katmanlı gölge ve belirgin dikiş çizgileri.
-      R(g, "#d84e48", -10, -10, 10, 10); R(g, "#f07869", -8, -9, 6, 2); R(g, "#a93837", -10, -1, 10, 1);
-      R(g, "#299b98", 0, -10, 10, 10); R(g, "#70d0c0", 2, -9, 6, 2); R(g, "#187b7b", 0, -1, 10, 1);
-      R(g, "#e5b84e", -10, 0, 10, 10); R(g, "#ffe18a", -8, 2, 6, 2); R(g, "#b9872d", -10, 8, 10, 2);
-      R(g, "#3e70b5", 0, 0, 10, 10); R(g, "#83b5ec", 2, 2, 6, 2); R(g, "#2b518d", 0, 8, 10, 2);
-      R(g, "#26343b", -10, -1, 20, 1); R(g, "#26343b", -1, -10, 1, 20);
-      R(g, "#334149", -8, -6, 1, 4); R(g, "#334149", 6, -8, 1, 4); R(g, "#334149", -7, 6, 4, 1); R(g, "#334149", 4, 7, 4, 1);
-      g.restore();
-      R(g, "#ffffff", 7, 4, 3, 1); R(g, "#fff9e8", 6, 5, 2, 1); R(g, "#d7d1bf", 16, 17, 2, 1);
-    }));
+    S.fileV = golge(kon(mk(64, 38, c => { R(c, "#f4f0e4", 3, 4, 4, 32); R(c, "#d9d2c0", 5, 4, 2, 32); R(c, "#f4f0e4", 57, 4, 4, 32); R(c, "#d9d2c0", 59, 4, 2, 32); R(c, "#d9534f", 3, 4, 4, 3); R(c, "#d9534f", 57, 4, 4, 3);
+      for (let y = 8; y < 24; y += 3) R(c, "#f4f0e4aa", 7, y, 50, 1); for (let x = 9; x < 57; x += 4) R(c, "#f4f0e488", x, 8, 1, 16); R(c, "#f4f0e4", 7, 6, 50, 3); R(c, "#2b2b33", 7, 23, 50, 1); R(c, "#6e4526", 2, 34, 6, 2); R(c, "#6e4526", 56, 34, 6, 2); })), 32, 36, 28);
     S.sorf = golge(kon(mk(14, 40, c => { for (let y = 0; y < 38; y++) { const hw = Math.round(5.5 * Math.sqrt(1 - Math.pow((y - 19) / 19.5, 2))); R(c, y % 12 < 6 ? "#3fb5c9" : "#f4f0e4", 7 - hw, y, hw * 2, 1); R(c, "#e0584f", 6, y, 2, 1); } R(c, "#2b6f7a", 6, 33, 2, 4); R(c, "#0000002a", 7, 2, 4, 30); })), 7, 38, 6);
     S.kale = golge(kon(mk(26, 22, c => { R(c, "#e6c984", 2, 11, 22, 9); R(c, "#d2b46c", 2, 17, 22, 3); R(c, "#e6c984", 2, 5, 7, 8); R(c, "#e6c984", 17, 5, 7, 8); R(c, "#e6c984", 9, 8, 8, 6); for (const x of [2, 5, 17, 20]) R(c, "#c9a85a", x, 3, 2, 3); R(c, "#6e4526", 12, 1, 1, 8); R(c, "#d9534f", 13, 1, 5, 3); R(c, "#6e4526", 11, 14, 4, 6); })), 13, 20, 11);
   };
@@ -944,7 +648,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
   const ETIKET = { npc: "Konuş", kapi: "Çal", tabela: "Oku", pazarci: "Konuş", yolt: "Oku", yurt: "Gir", bank: "Otur", sezlong: "Uzan", arsa: "İncele", crt: "Tezgâh", crpano: "Talepler", arabaci: "Arabacı", araba: "Arabaya bin", arin: "İn · Park et", arbin: "Yolcu ol" };
   function eylem() { if (msTap()) return; sesHazir(); if (dur || geciste) return; if (dlg) { const s = dlg.sat[dlg.i]; if (dlg.h < s.length) { dlg.h = s.length; return; } if (++dlg.i >= dlg.sat.length) return kapat(); dlg.h = 0; nota(660, .15, .03, "square", .01, false); return; }
     if (otur) return kalk(); if (yat) return kalkY();
-    if (vbHitPlayer()) return;
     if (!yakin) return; const y = yakin;
     if (y.t === "npc") { const gece = getD() > .5 && Math.random() < .7; diyalog("Nine Pınar", gece ? pick(PINN) : k.ilkPin ? PIN[1 + (pin++ % 3)] : PIN[0]); if (!k.ilkPin) { k.ilkPin = 1; kaydet(); } }
     else if (y.t === "pazarci") { if (pazarci[y.i] && pazarci[y.i].n === "Derya") deryaKonus(); else msPz(y.i); } else if (y.t === "is") msIs(y.s); else if (y.t === "market") msMarket(); else if (y.t === "svorman") svGir();
@@ -974,7 +677,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       p.ft += dt * 7.5 * (.5 + .5 * p.sp); p.f = [0, 1, 0, 3][(p.ft | 0) % 4]; if ((ayakT -= dt) < 0) { ayakT = arSur ? .17 : .3; const tz = zemin[(p.y / T) | 0][(p.x / T) | 0]; nota(tz === 0 ? 95 : 150, .05, .02, "square", .005, false); } } else { p.f = 0; p.ft = 0; p.sp = 0; }
     for (const v of pazarci) { if (!v.g) continue; if (dlg && Math.hypot(p.x - v.x, p.y - v.y) < 44) { v.m = 0; continue; } if ((v.t = (v.t || 0) - dt) <= 0) { v.t = 1.5 + Math.random() * 3.5; if (Math.random() < .65) { const a = Math.random() * 6.283; v.vx = Math.cos(a) * 17; v.vy = Math.sin(a) * 17; v.m = 1; } else v.m = 0; }
       if (v.m) { const nx = v.x + v.vx * dt, ny = v.y + v.vy * dt; if (Math.hypot(nx - v.hx, ny - v.hy) < v.g * T && bos(nx, ny) && Math.hypot(nx - p.x, ny - p.y) > 14) { v.x = nx; v.y = ny; v.ft = (v.ft || 0) + dt * 6; v.f = [0, 1, 0, 3][(v.ft | 0) % 4]; v.yon = Math.abs(v.vx) > Math.abs(v.vy) ? (v.vx < 0 ? 1 : 2) : (v.vy < 0 ? 3 : 0); } else { v.m = 0; v.t = .4; } } }
-    vbUpdate(dt);
     kedi.t -= dt; if (kedi.t < 0) { kedi.t = 1 + Math.random() * 3; const a = Math.random() * 6.28, m = Math.random() < .55; kedi.vx = m ? Math.cos(a) * 14 : 0; kedi.vy = m ? Math.sin(a) * 14 : 0; } const kx = kedi.x + kedi.vx * dt, ky = kedi.y + kedi.vy * dt; if (bos(kx, ky) && Math.hypot(kx - p.x, ky - p.y) > 10) { kedi.x = kx; kedi.y = ky; } else kedi.vx = kedi.vy = 0;
     for (const a of hayvan) { a.t -= dt; if (a.t < 0) { a.t = 1 + Math.random() * 3; const mv = Math.random() < .5, an = Math.random() * 6.28, sp = a.k === "tavuk" ? 11 : 8; a.vx = mv ? Math.cos(an) * sp : 0; a.vy = mv ? Math.sin(an) * sp : 0; if (a.vx) a.yon = a.vx < 0 ? 1 : 2; } const hx = a.x + a.vx * dt, hy = a.y + a.vy * dt, bb = a.box; if (hx > bb[0] && hx < bb[2] && hy > bb[1] && hy < bb[3] && bos(hx, hy) && Math.hypot(hx - p.x, hy - p.y) > 9) { a.x = hx; a.y = hy; } else { a.vx = a.vy = 0; } }
     if (Math.abs(p.x - 64 * T) < 420 && p.y > 80 * T) for (let q = 0; q < 2; q++) parcacik.push({ x: 64 * T + (Math.random() - .5) * 5, y: (B0 + 55) * T - 58, vx: (Math.random() - .5) * 34, vy: -34 - Math.random() * 16, o: .7, r: 1, m: 1 });
@@ -982,7 +684,7 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     if (Math.random() < .3) parcacik.push({ x: 28 * T + 8 + (Math.random() - .5) * 6, y: 55 * T + 2, vx: (Math.random() - .5) * 12, vy: -22 - Math.random() * 20, o: .7 });
     yakin = null; let m = 1e9; const dene = (t, x, y, rr, o) => { const dd = Math.hypot(p.x - x, p.y - y); if (dd < rr && dd < m) { m = dd; yakin = { t, x, y, ...o }; } };
     if (!dlg && !otur && !yat && (arSur || arYol)) arDene(dene); else if (!dlg && !otur && !yat) { arDene(dene); dene("npc", pinar.x, pinar.y, 26); pazarci.forEach((v, i) => dene("pazarci", v.x, v.y - 6, 22, { i })); dene("tabela", U(21) + 8, V(21) + 12, 20); dene("yolt", 99 * T + 8, 37 * T + 14, 22, { j: 0 }); dene("yolt", 14 * T + 8, 26 * T + 14, 22, { j: 2 }); dene("yurt", 20 * T, 22 * T + 8, 30); dene("yolt", 67 * T + 8, (B0 + 49) * T + 14, 22, { j: 1 }); for (const a of ARSA) dene("arsa", a.sx, a.sy, 22, { a }); for (const n of BANK) for (let s2 = 0; s2 < 2; s2++) if (!n.occ[s2] && Math.abs(n.x - p.x) < 40) dene("bank", n.x + (s2 ? 7 : -7), n.y + 6, 20, { n, s: s2 }); for (const n of SEZ) if (!n.occ && Math.abs(n.x - p.x) < 50) dene("sezlong", n.x, n.y + 8, 24, { n }); for (const e of evler) dene("kapi", (e.dx) * T + 8, (e.y + 3) * T + 2, 24, { n: e.n }); msDene(dene); }
-    const eb = $("mh-e"), vbNear = !!(!dlg && beachVolley.ball.resetT <= 0 && Math.hypot(p.x - beachVolley.ball.x, p.y - beachVolley.ball.y) < 48 && beachVolley.ball.z < 78); eb.classList.toggle("on", !!yakin || !!otur || !!yat || vbNear); eb.textContent = otur || yat ? "Kalk" : vbNear ? "Vur" : yakin && !dlg ? ETIKET[yakin.t] : dlg ? "İleri" : "···";
+    const eb = $("mh-e"); eb.classList.toggle("on", !!yakin || !!otur || !!yat); eb.textContent = otur || yat ? "Kalk" : yakin && !dlg ? ETIKET[yakin.t] : dlg ? "İleri" : "···";
     parcacik = parcacik.filter(q => (q.o -= dt * (q.r ? .6 : .35)) > 0); parcacik.forEach(q => { q.x += q.vx * dt; q.y += q.vy * dt; if (q.r) q.vy += 30 * dt; });
     if (Math.random() < .05) for (const e of evler) if (!e.nodum && Math.random() < .5) parcacik.push({ x: e.x * T + 59, y: (e.y + 3) * T - 78, vx: 3 + Math.random() * 3, vy: -8 - Math.random() * 4, o: .7, s: 1 });
     if (!geciste && basladi) { const tx = p.x / T, ty = p.y / T; if (ty < VH && tx >= 124) gecis("B"); else if (ty >= 80 && tx <= 1.6) gecis("K"); }
@@ -993,19 +695,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     R(c, "#10182b", 0, 0, W, H); const x0 = Math.max(0, (kx / T) | 0), x1 = Math.min(MW - 1, ((kx + W) / T) | 0), y0 = Math.max(0, (ky / T) | 0), y1 = Math.min(MH - 1, ((ky + H) / T) | 0);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (zemin[y][x] === 9) { const px = x * T + ox, py = y * T + oy, o = Math.sin(t * 1.4 + x * .9 + y * .6), o2 = Math.sin(t * .9 + x * .5 - y * 1.1); R(c, "#2f7fb0", px, py, T, T); R(c, "#2a6fa0", px, py + 8, T, 8); R(c, "#5fb4dc", px + 2 + Math.round(o * 3), py + 3, 6, 1); R(c, "#5fb4dc", px + 8 - Math.round(o2 * 3), py + 11, 5, 1); R(c, "#245f8c", px + 1, py + 14, 4, 1); const fm = 1 + Math.round(Math.sin(t * 2 + x + y) + 1), zs = (a, b) => zemin[y + b] && zemin[y + b][x + a] === 10; if (zs(0, -1)) R(c, "#eaf7fb", px, py, T, fm); if (zs(0, 1)) R(c, "#eaf7fb", px, py + T - fm, T, fm); if (zs(-1, 0)) R(c, "#eaf7fb", px, py, fm, T); if (zs(1, 0)) R(c, "#eaf7fb", px + T - fm, py, fm, T); } else if (zemin[y][x] === 2) { const px = x * T + ox, py = y * T + oy, o = Math.sin(t * 1.6 + x * 1.3 + y * .7); R(c, "#4aa3d0", px, py, T, T); R(c, "#3b8dbd", px, py + 9, T, 7); R(c, "#8fd6ee", px + 3 + Math.round(o * 2), py + 4, 7, 1); R(c, "#8fd6ee", px + 8 - Math.round(o * 2), py + 11, 5, 1); R(c, "#2f78a8", px + 2, py + 14 + (o > .5 ? 0 : -1), 5, 1); if (y > 40 && y < VH && hash(x, y, 3) < .1) { const bb = Math.round(Math.sin(t * 1.2 + x) * 1); R(c, "#3f8a3a", px + 2 + bb, py + 6, 10, 6); R(c, "#58a846", px + 3 + bb, py + 6, 7, 1); R(c, "#4aa3d0", px + 10 + bb, py + 8, 2, 1); if (hash(x, y, 4) < .5) { R(c, "#ff9fc0", px + 6 + bb, py + 4, 4, 3); R(c, "#ffffff", px + 7 + bb, py + 5, 2, 1); R(c, "#ffd257", px + 8 + bb, py + 5, 1, 1); } } }
     c.drawImage(zeminCv, ox, oy);
-    { const vc = beachVolley.court, vx = vc.left + ox, vy = vc.top + oy;
-      if (vx < W + 30 && vx + vc.width > -30 && vy < H + 30 && vy + vc.height > -30) {
-        c.save(); c.globalAlpha = .92; c.strokeStyle = "rgba(255,249,225,.94)"; c.lineWidth = 1.5;
-        c.strokeRect(vx + 3, vy + 3, vc.width - 6, vc.height - 6);
-        c.beginPath(); c.moveTo(vx + 3, vy + vc.height * .25); c.lineTo(vx + vc.width - 3, vy + vc.height * .25); c.moveTo(vx + 3, vy + vc.height * .75); c.lineTo(vx + vc.width - 3, vy + vc.height * .75); c.stroke();
-        c.strokeStyle = "rgba(255,224,138,.92)"; c.lineWidth = 1; c.beginPath(); c.moveTo(vx + 3, vy + vc.height * .5); c.lineTo(vx + vc.width - 3, vy + vc.height * .5); c.stroke();
-        // Ahşap skor tabelası da sahnenin parçasıdır; ekran/HUD açılmaz.
-        R(c, "#6e4526", vx + vc.width / 2 - 46, vy - 20, 92, 15); R(c, "#a9743f", vx + vc.width / 2 - 44, vy - 19, 88, 11);
-        c.fillStyle = "#fff4d8"; c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center";
-        c.fillText("SALVEA  " + beachVolley.score.home + "  :  " + beachVolley.score.away + "  PLAJ", vx + vc.width / 2, vy - 10);
-        c.restore();
-      }
-    }
     for (const q of tut) if (q.x > kx - 9 && q.x < kx + W && q.y > ky - 4 && q.y < ky + H + 8) c.drawImage(S.tut[((q.x * 3 + q.y) | 0) % 2], Q(q.x + ox + Math.sin(t * 1.8 + q.x * .3) * .8), Q(q.y + oy));
     for (const q of dekor) if (q.x > kx - 9 && q.x < kx + W && q.y > ky - 4 && q.y < ky + H + 8) c.drawImage(S.cic[q.c], Q(q.x + ox), Q(q.y + oy));
     for (const [ba, bb, bc, bd] of bah) for (let y = bb; y <= bd; y++) for (let x = ba; x <= bc; x++) if (x >= x0 - 1 && x <= x1 + 1 && y >= y0 - 1 && y <= y1 + 1) c.drawImage(S.ek, x * T + 3 + ox, y * T + 3 + oy + Math.round(Math.sin(t * 2 + x) * .4));
@@ -1018,50 +707,8 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     for (const a of hayvan) if (gor(a.x, a.y, 30)) L.push([a.y, () => { const im = S.hv[a.k][a.yon === 1 ? 1 : 0][(a.vx || a.vy) ? ((t * 5) | 0) % 2 : a.k === "tavuk" ? ((t * 1.5 + a.x) | 0) % 2 : 0]; c.drawImage(im, Q(a.x) + ox - (im.width >> 1), Q(a.y) + oy - im.height + 3); }]);
     if (d < .45) L.push([1e9, () => { for (const b of kel) { const X = Q(b.x + Math.sin(t * .7 + b.ph) * 46 + ox), Y = Q(b.y + Math.cos(t * .9 + b.ph * 1.3) * 26 + Math.sin(t * 6 + b.ph) * 1.5 + oy); if (X > -6 && X < W + 6 && Y > -6 && Y < H + 6) { const fl = ((t * 9 + b.ph) | 0) % 2; R(c, b.c, X - 2, Y - fl, 2, 2 + fl); R(c, b.c, X + 1, Y - fl, 2, 2 + fl); R(c, "#2a1d14", X, Y, 1, 2); } } }]);
     for (const v of pazarci) if (gor(v.x, v.y, 30)) L.push([v.y, () => c.drawImage(kare(v.o, v.m ? v.yon : Math.abs(p.x - v.x) < 40 && Math.abs(p.y - v.y) < 30 ? (p.x < v.x ? 1 : 2) : 0, v.m ? v.f : 0), v.x + ox - 12, v.y + oy - 28)]);
-    // Voleybol oyuncuları ve file, ana dünyanın derinlik sırasına eklenir.
-    for (const bot of beachVolley.bots) if (!bot.occupant && gor(bot.x, bot.y, 30)) L.push([bot.y, () => {
-      const lift = bot.jump > 0 ? Math.sin((1 - bot.jump / .22) * Math.PI) * 7 : 0;
-      R(c, "rgba(25,35,24,.24)", bot.x + ox - 8, bot.y + oy - 1, 16, 3);
-      c.drawImage(kare(bot.o, bot.yon, bot.moving ? bot.f : 0), Q(bot.x + ox - 12), Q(bot.y + oy - 28 - lift));
-      if (bot.swing > 0) { c.fillStyle = "#fff4d8"; c.fillRect(Q(bot.x + ox + (bot.yon === 1 ? -13 : 10)), Q(bot.y + oy - 17 - lift), 3, 3); }
-    }]);
-    const vc = beachVolley.court;
-    if (gor(vc.cx, vc.netY, vc.width / 2 + 20)) L.push([vc.top + 1, () => {
-      const fx = Q(vc.left + ox), fy = Q(vc.top + oy), fw = Q(vc.width), fh = Q(vc.height);
-      R(c, "#9a784d", fx, fy, fw, 2); R(c, "#fff1c9", fx + 1, fy, fw - 2, 1);
-      R(c, "#9a784d", fx, fy + fh - 2, fw, 2); R(c, "#fff1c9", fx + 1, fy + fh - 2, fw - 2, 1);
-      R(c, "#9a784d", fx, fy, 2, fh); R(c, "#fff1c9", fx, fy + 1, 1, fh - 2);
-      R(c, "#9a784d", fx + fw - 2, fy, 2, fh); R(c, "#fff1c9", fx + fw - 2, fy + 1, 1, fh - 2);
-      R(c, "#d9534f", fx - 2, fy - 2, 4, 4); R(c, "#2f8f6b", fx + fw - 2, fy - 2, 4, 4);
-      R(c, "#3f6fb5", fx - 2, fy + fh - 2, 4, 4); R(c, "#e8a33d", fx + fw - 2, fy + fh - 2, 4, 4);
-    }]);
-    if (gor(vc.cx, vc.netY, vc.width / 2 + 20)) L.push([vc.netY, () => {
-      const nx = vc.left + ox, ny = vc.netY + oy, nw = vc.width;
-      R(c, "rgba(20,25,28,.18)", nx, ny, nw, 3);
-      R(c, "#6e4526", nx - 3, ny - 43, 4, 46); R(c, "#6e4526", nx + nw - 1, ny - 43, 4, 46);
-      R(c, "#f4f0e4", nx - 4, ny - 44, nw + 8, 3); R(c, "#d9d2c0", nx - 4, ny - 41, nw + 8, 1);
-      c.strokeStyle = "rgba(250,248,235,.78)"; c.lineWidth = 1; c.beginPath();
-      for (let xx = 0; xx <= nw; xx += 8) { c.moveTo(nx + xx, ny - 40); c.lineTo(nx + xx, ny - 2); }
-      for (let yy = ny - 36; yy <= ny - 4; yy += 6) { c.moveTo(nx, yy); c.lineTo(nx + nw, yy); }
-      c.stroke();
-    }]);
-    const vb = beachVolley.ball;
-    if (gor(vb.x, vb.y, 30)) L.push([vb.y + 1, () => {
-      const bx = Q(vb.x + ox), by = Q(vb.y + oy), bz = Q(vb.z);
-      const sh = Math.max(4, 14 - bz * .12);
-      R(c, "rgba(22,34,31,.28)", bx - sh / 2, by + 2, sh, 3);
-      c.drawImage(S.vbBall[((vb.spin * 1.25) | 0) & 3], bx - 12, by - bz - 12);
-    }]);
-    if (beachVolley.messageT > 0 && gor(vc.cx, vc.netY, vc.width)) L.push([vc.top - 8, () => {
-      const tx = vc.cx + ox, ty = vc.top + oy - 26;
-      c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center"; c.lineWidth = 2; c.strokeStyle = "#1d3a2f"; c.fillStyle = "#fff4d8";
-      c.strokeText(beachVolley.message, tx, ty); c.fillText(beachVolley.message, tx, ty);
-    }]);
-    if (Math.hypot(p.x - vb.x, p.y - vb.y) < 52 && vb.resetT <= 0 && vb.z < 78) L.push([p.y - 36, () => {
-      const tx = Q(vb.x + ox), ty = Q(vb.y + oy - vb.z - 17); c.fillStyle = "#1d3a2f"; c.fillRect(tx - 17, ty - 7, 34, 11); c.fillStyle = "#ffe08a"; c.font = "700 8px Pixelify Sans, monospace"; c.textAlign = "center"; c.fillText(dokunmatik ? "VUR" : "E · VUR", tx, ty + 1);
-    }]);
     L.push([pinar.y, () => c.drawImage(kare(PINAR, p.x < pinar.x ? 1 : 2, 0), Math.round(pinar.x) + ox - 12, Math.round(pinar.y) + oy - 28)]); L.push([kedi.y, () => c.drawImage(kediK[(t * 4 | 0) % 2 * (kedi.vx || kedi.vy ? 1 : 0)], Q(kedi.x) + ox - 9, Q(kedi.y) + oy - 12)]);
-    L.push([otur ? otur.n.y + 3 : yat ? yat.n.y + 1 : p.y, () => { if (arYol) return; if (arSur) arCizSur(t, ox, oy, pxq, pyq); else if (yat) yatCiz(t, ox, oy); else if (!otur) { const lift = p.vbJump > 0 ? Math.sin((1 - p.vbJump / .22) * Math.PI) * 7 : 0; c.drawImage(kare(ben(), p.yon, p.f), pxq + ox - 12, pyq + oy - 28 - lift); if (p.vbSwing > 0) { c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(pxq + ox + (p.yon === 1 ? -9 : 9), pyq + oy - 20 - lift, 8, -.8, .8); c.stroke(); } } else { const o2 = ben(), u = (t + otur.n.x * .013 + otur.s * 2.3) % 8, pose = u < 1.3 ? 1 : (u > 4 && u < 5.3 ? 2 : 0), X = Math.round(otur.x + ox), Y = Math.round(otur.n.y + oy); R(c, "rgba(0,0,0,.2)", X - 9, Y, 18, 3); c.drawImage(oturKare(o2, pose), X - 12, Y - 25); } }]); for (const u of uzak) L.push([u.y + (u.s === 1 ? 4 : u.s >= 2 ? 3 : 0), () => msUzCiz(u, t, ox, oy, Q)]);
+    L.push([otur ? otur.n.y + 3 : yat ? yat.n.y + 1 : p.y, () => { if (arYol) return; if (arSur) arCizSur(t, ox, oy, pxq, pyq); else if (yat) yatCiz(t, ox, oy); else if (!otur) c.drawImage(kare(ben(), p.yon, p.f), pxq + ox - 12, pyq + oy - 28); else { const o2 = ben(), u = (t + otur.n.x * .013 + otur.s * 2.3) % 8, pose = u < 1.3 ? 1 : (u > 4 && u < 5.3 ? 2 : 0), X = Math.round(otur.x + ox), Y = Math.round(otur.n.y + oy); R(c, "rgba(0,0,0,.2)", X - 9, Y, 18, 3); c.drawImage(oturKare(o2, pose), X - 12, Y - 25); } }]); for (const u of uzak) L.push([u.y + (u.s === 1 ? 4 : u.s >= 2 ? 3 : 0), () => msUzCiz(u, t, ox, oy, Q)]);
     msCiz(L, ox, oy, t, gor, luz, d); svCiz(L, ox, oy, t, gor); msBubLC(L, ox, oy); L.sort((a, b) => a[0] - b[0]).forEach(a => a[1]());
     if (d < .5) for (let i = 0; i < 5; i++) { const bx = Math.round((Math.sin(t * .3 + i * 4.1) * .5 + .5) * W), by = Math.round((Math.cos(t * .25 + i * 2.3) * .5 + .5) * H), ff = Math.sin(t * 14 + i) > 0 ? 1 : 0; R(c, ["#ffd257", "#ff8fb1", "#ffffff", "#b49bff", "#ffb347"][i], bx, by - ff, 2, 2 + ff); }
     if (yakin && !dlg && yakin.t !== "araba" && yakin.t !== "arin" && yakin.t !== "arbin") { const X = yakin.x + ox, Y = Q(yakin.y + oy - (yakin.t === "fener" ? 78 : yakin.t === "npc" || yakin.t === "pazarci" ? 34 : yakin.t === "kapi" ? 40 : 20) + Math.sin(t * 5) * 1.5); R(c, "#1d3a2f", X - 6, Y - 6, 12, 12); R(c, "#fbf9f2", X - 5, Y - 5, 10, 10); R(c, "#6c3df4", X - 1, Y - 3, 2, 4); R(c, "#6c3df4", X - 1, Y + 2, 2, 1); }
@@ -1150,7 +797,7 @@ const msTok = () => { const nn = kok.querySelector("#mh-acn"); if (nn) nn.textCo
 let msMg = null;
 Object.defineProperty(ETIKET, "is", { get: () => msMg ? msMg.lb : (msJb() || {}).ey || "Çalış" });
 const msDene = dene => { crDene(dene); dene("market", MK.x, MK.y + 6, 30); { const q = svNokta(); if (q) dene("svorman", q.x, q.y, 28); } if (k.job) for (const s of msS) if (s.j === k.job && !(s.j === "oduncu" && performance.now() < s.cd)) dene("is", s.x, s.y, 24, { s }); };
-const msCiz = (L, ox, oy, t, gor, luz, d) => { pzFlama(L, ox, oy, gor); crCiz(L, ox, oy, t, gor, luz, d); arCiz(L, ox, oy, t, gor); const j = msJb(); if (!j) return; if (msMg && msMg.d) { const m = msMg, hx = p.x + (m.d[0] > 0 ? 9 : m.d[0] < 0 ? -9 : 0), hy = p.y - 14; L.push([p.y + 1, () => { const bx = p.x + m.d[0], by = p.y + m.d[1] + Math.sin(t * 3) + (m.ph === "bite" ? Math.abs(Math.sin(t * 30)) * 4 : 0); for (let i = 0; i <= 14; i++) { const u = i / 14; R(c, "#f4f0e4", Math.round(hx + (bx - hx) * u + ox), Math.round(hy + (by - hy) * u + Math.sin(u * 3.14) * -5 + oy), 1, 1); } R(c, "#f4f0e4", Math.round(bx + ox) - 1, Math.round(by + oy) - 3, 3, 2); R(c, "#d9534f", Math.round(bx + ox) - 1, Math.round(by + oy) - 1, 3, 2); if (m.ph === "bite") R(c, "#9fe0f5", Math.round(bx + ox) - 4, Math.round(by + oy) + 1, 9, 1); }]); }
+const msCiz = (L, ox, oy, t, gor, luz, d) => { crCiz(L, ox, oy, t, gor, luz, d); arCiz(L, ox, oy, t, gor); const j = msJb(); if (!j) return; if (msMg && msMg.d) { const m = msMg, hx = p.x + (m.d[0] > 0 ? 9 : m.d[0] < 0 ? -9 : 0), hy = p.y - 14; L.push([p.y + 1, () => { const bx = p.x + m.d[0], by = p.y + m.d[1] + Math.sin(t * 3) + (m.ph === "bite" ? Math.abs(Math.sin(t * 30)) * 4 : 0); for (let i = 0; i <= 14; i++) { const u = i / 14; R(c, "#f4f0e4", Math.round(hx + (bx - hx) * u + ox), Math.round(hy + (by - hy) * u + Math.sin(u * 3.14) * -5 + oy), 1, 1); } R(c, "#f4f0e4", Math.round(bx + ox) - 1, Math.round(by + oy) - 3, 3, 2); R(c, "#d9534f", Math.round(bx + ox) - 1, Math.round(by + oy) - 1, 3, 2); if (m.ph === "bite") R(c, "#9fe0f5", Math.round(bx + ox) - 4, Math.round(by + oy) + 1, 9, 1); }]); }
   const now = performance.now(); for (const s of msS) if (s.j === "oduncu") { const tx = s.x / T | 0, ty = s.y / T | 0; engel[ty][tx] = j.id === "oduncu" && now >= s.cd && Math.hypot(p.x - s.x, p.y - s.y) > 16 ? 1 : 0; }
   if (j.id === "oduncu") { for (const s of msS) if (s.j === "oduncu" && gor(s.x, s.y, 40)) L.push([s.y, () => { const X = Math.round(s.x + ox), Y = Math.round(s.y + oy), fa = now - (s.fa || -9e9);
     if (fa < 700) { const a = Math.min(1, fa / 700); c.save(); c.translate(X, Y + 3); c.rotate(s.fd * a * a * 1.45); c.drawImage(S.cam, -17, -57); c.restore(); } else if (now < s.cd) { if (s.cd - now > 5000) c.drawImage(S.kutuk, X - 14, Y - 7); else { c.drawImage(S.cali, X - 11, Y - 17); } } else { const sh = now - (s.sh || -9e9) < 220 ? Math.round(Math.sin(now * .06) * 2) : 0; c.drawImage(S.cam, X - 17 + sh, Y - 54); if (now >= (s.kilit || 0)) { const b = Math.round(Math.sin(t * 4 + s.x) * 1.5); R(c, "#1d3a2f", X - 4, Y - 66 + b, 8, 8); R(c, "#ffd257", X - 3, Y - 65 + b, 6, 6); R(c, "#fff3b0", X - 2, Y - 64 + b, 2, 2); } } }]); return; }
@@ -1630,7 +1277,7 @@ const svBas = AL => {
     FT.push({ x: m.x, y: m.y - q.h, t: String(dm) + (cr ? "!" : ""), l: .8, c: cr ? "#ffd257" : "#fff", s: cr ? 12 : 9 }); pt(m.x, m.y - q.h / 2, SVC[m.t], cr ? 10 : 6, 2); PT.push({ x: m.x, y: m.y - q.h / 2, vx: 0, vy: 0, l: .1, c: "#fff", s: 6 });
     svN(.09, 1800, 300, .17, "lowpass"); svT(160, 60, .12, .13, "square"); if (cr) svT(880, 1320, .1, .05, "triangle"); if (m.ai === "iskelet") svN(.12, 2600, 1200, .06); if (m.hp <= 0) ol(m); };
   const ol = m => { const q = SVM[m.t], i = M.indexOf(m); if (i < 0) return; M.splice(i, 1); sk++; zor = AL.dz * (1 + Math.min(.7, sk * .008)); if (!((k.kilic | 0) >= 4) && Math.random() < (q.rare ? SVNADIR.golge : q.boss ? SVNADIR.boss : SVNADIR.mob)) setTimeout(svNadir, 400); k.svk = (k.svk | 0) + 1; kirli = 1; pt(m.x, m.y - q.h / 2, SVC[m.t], q.boss ? 30 : 12, 3); pt(m.x, m.y - q.h / 2, "#fff", 4, 2);
-    const n = q.boss ? 14 : 1 + (Math.random() * 2 | 0), tp = Math.round((q.co[0] + Math.floor(Math.random() * (q.co[1] - q.co[0] + 1))) * AL.cm * (q.boss ? .2 : .18)), pn = Math.min(n, Math.max(1, tp)); for (let j = 0; j < pn; j++) C.push({ x: m.x, y: m.y - 2, vx: (Math.random() - .5) * 80, vy: (Math.random() - .5) * 50, z: 8, vz: 60 + Math.random() * 50, v: Math.max(1, Math.round(tp / pn)), l: 0 });
+    const n = q.boss ? 14 : 1 + (Math.random() * 2 | 0), tp = Math.round((q.co[0] + Math.floor(Math.random() * (q.co[1] - q.co[0] + 1))) * AL.cm); for (let j = 0; j < n; j++) C.push({ x: m.x, y: m.y - 2, vx: (Math.random() - .5) * 80, vy: (Math.random() - .5) * 50, z: 8, vz: 60 + Math.random() * 50, v: Math.max(1, Math.round(tp / n)), l: 0 });
     if (Math.random() < (q.boss ? 1 : .1)) C.push({ x: m.x, y: m.y - 2, vx: (Math.random() - .5) * 50, vy: -20, z: 8, vz: 80, v: 0, h: 1, l: 0 });
     svT(300, 60, q.boss ? .8 : .3, q.boss ? .18 : .1, "sawtooth"); if (q.boss) { bossLive = null; nextBoss = sk + 28; bK++; k.bossK = bK; msg(q.ad.toUpperCase() + " YENİLDİ!", 3600); TM = TH[AL.mu]; sh = 10; bsE.hidden = true; kaydet(); msBulutKaydet(1); } hudYen(); };
   const yenil = () => { Y.hp = 0; Y.dead = 1; dd.classList.add("on"); svT(200, 40, 1, .18, "sawtooth"); setTimeout(() => { if (kp) return; M.length = 0; C.length = 0; PR.length = 0; bossLive = null; TM = TH[AL.mu]; bsE.hidden = true; Y.x = 22 * SVT + 8; Y.y = (SVH - 3) * SVT; Y.hp = Y.mh; Y.inv = 2; Y.dead = 0; Y.kx = Y.ky = 0; dd.classList.remove("on"); hpYen(); msg("Yaralarını sardın. Tekrar dene!", 2600); spT = 2; }, 2000); };
@@ -1739,6 +1386,8 @@ const svBas = AL => {
   };
   raf2 = requestAnimationFrame(dongu);
 };
+// Geliştirici testi: konsolda localStorage.setItem("mh_dev","1") yazıp sayfayı yenile; sonra mhDev.para(5000) veya mhDev.kilic(2)
+try { if (localStorage.getItem("mh_dev") === "1") window.mhDev = { para: n => { k.para = (k.para | 0) + (+n || 0); kaydet(); msHud(); return k.para; }, kilic: i => { svKilicAl(Math.max(0, Math.min(SVK.length - 1, i | 0))); return "tamam"; }, boss: n => { k.bossK = +n || 0; kaydet(); return k.bossK; } }; } catch (_) {}
 // Kayıtlı konum bir engelin (ağaç vb.) içindeyse en yakın boş yere taşı
 const msSerbest = () => { try { if (bos(p.x, p.y)) return; for (let r = 4; r < 480; r += 4) for (let a = 0; a < 24; a++) { const x = p.x + Math.cos(a * .2618) * r, y = p.y + Math.sin(a * .2618) * r; if (bos(x, y)) { p.x = x; p.y = y; return; } } } catch (_) {} };
 const msBf = { "Büfeci Cemil": [["limonata", 6, 12], ["ayran", 5, 14], ["portakal", 9, 22], ["soguk", 4, 8]], "Gözlemeci Zeynep": [["cay", 2, 5], ["misir", 8, 22], ["gozleme", 14, 40]] };
@@ -1868,8 +1517,8 @@ addEventListener("keydown", msKd, true);
 // ---------- Çok oyunculu: Firebase Realtime Database (oyuncular, çarpışma, bulut kayıt) ----------
 const msUz = new Map(), msRk = v => typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v);
 const msOK = str => { const r = {}; try { const o = JSON.parse(str); for (const a of ["sac", "gom", "ten", "pant"]) if (msRk(o[a])) r[a] = o[a]; for (const a of ["stil", "kiy", "sap", "cins", "sak"]) if (Number.isInteger(o[a]) && o[a] >= 0 && o[a] < 40) r[a] = o[a]; } catch (_) {} return { sac: "#5a3a22", stil: 1, gom: "#6c3df4", kiy: 0, sap: 0, ten: "#f1c9a0", pant: "#44558f", ...r }; };
-const msAl = sn => { const u = sn.key, v = sn.val(); if (u === kimlik || !v || typeof v.x !== "number" || typeof v.y !== "number") return; let r = msUz.get(u); if (!r) { r = { u, x: v.x, y: v.y, yon: 0, f: 0, ft: 0, o: msOK("{}"), ad: "", lt: 0, vh: 0, vbSwing: 0 }; msUz.set(u, r); } r.tx = v.x; r.ty = v.y; r.yon = (v.d | 0) & 3; r.s = v.s | 0; r.fi = v.f | 0; r.ar = (v.r | 0) === 1 || (v.r | 0) === 2 ? v.r | 0 : 0; r.ad = String(v.a || "").slice(0, 24); const vh = v.h | 0; if (vh !== (r.vh | 0)) r.vbSwing = .3; r.vh = vh; if (typeof v.o === "string" && v.o !== r.os) { r.os = v.o; r.o = msOK(v.o); } r.lt = performance.now(); };
-const msUzak = dt => { const n = performance.now(); for (const [id, r] of msUz) { if (n - r.lt > 600000) { msUz.delete(id); continue; } const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy); if (d > 120 || r.s) { r.x = r.tx; r.y = r.ty; } else if (d > .3) { const st = Math.min(d, Math.max(66, d * 7) * dt); r.x += dx / d * st; r.y += dy / d * st; } if (d > 1.5) r.mt = n; if (n - (r.mt || 0) < 180) { r.ft += dt * 7.5; r.f = [0, 1, 0, 3][(r.ft | 0) % 4]; } else { r.f = 0; r.ft = 0; } r.vbSwing = Math.max(0, (r.vbSwing || 0) - dt); } if (uzak.length !== msUz.size || !uzak.every(u => msUz.get(u.u) === u)) { uzak.length = 0; for (const r of msUz.values()) uzak.push(r); } };
+const msAl = sn => { const u = sn.key, v = sn.val(); if (u === kimlik || !v || typeof v.x !== "number" || typeof v.y !== "number") return; let r = msUz.get(u); if (!r) { r = { u, x: v.x, y: v.y, yon: 0, f: 0, ft: 0, o: msOK("{}"), ad: "", lt: 0 }; msUz.set(u, r); } r.tx = v.x; r.ty = v.y; r.yon = (v.d | 0) & 3; r.s = v.s | 0; r.fi = v.f | 0; r.ar = (v.r | 0) === 1 || (v.r | 0) === 2 ? v.r | 0 : 0; r.ad = String(v.a || "").slice(0, 24); if (typeof v.o === "string" && v.o !== r.os) { r.os = v.o; r.o = msOK(v.o); } r.lt = performance.now(); };
+const msUzak = dt => { const n = performance.now(); for (const [id, r] of msUz) { if (n - r.lt > 600000) { msUz.delete(id); continue; } const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy); if (d > 120 || r.s) { r.x = r.tx; r.y = r.ty; } else if (d > .3) { const st = Math.min(d, Math.max(66, d * 7) * dt); r.x += dx / d * st; r.y += dy / d * st; } if (d > 1.5) r.mt = n; if (n - (r.mt || 0) < 180) { r.ft += dt * 7.5; r.f = [0, 1, 0, 3][(r.ft | 0) % 4]; } else { r.f = 0; r.ft = 0; } } if (uzak.length !== msUz.size || !uzak.every(u => msUz.get(u.u) === u)) { uzak.length = 0; for (const r of msUz.values()) uzak.push(r); } };
 const uCarp = (x, y) => { for (const u of uzak) { if (u.ar) continue; const dn = Math.hypot(x - u.x, (y - u.y) * 1.3), dc = Math.hypot(p.x - u.x, (p.y - u.y) * 1.3); if (dn < 11 && dn < dc) return true; } return false; };
 const MSF = {}; ("A:.#.|#.#|###|#.#|#.#;B:##.|#.#|##.|#.#|##.;C:.##|#..|#..|#..|.##;D:##.|#.#|#.#|#.#|##.;E:###|#..|##.|#..|###;F:###|#..|##.|#..|#..;G:.##|#..|#.#|#.#|.##;H:#.#|#.#|###|#.#|#.#;I:###|.#.|.#.|.#.|###;J:..#|..#|..#|#.#|.#.;K:#.#|#.#|##.|#.#|#.#;L:#..|#..|#..|#..|###;M:#...#|##.##|#.#.#|#...#|#...#;N:#..#|##.#|#.##|#..#|#..#;O:.#.|#.#|#.#|#.#|.#.;P:##.|#.#|##.|#..|#..;Q:.#.|#.#|#.#|##.|.##;R:##.|#.#|##.|#.#|#.#;S:.##|#..|.#.|..#|##.;T:###|.#.|.#.|.#.|.#.;U:#.#|#.#|#.#|#.#|###;V:#.#|#.#|#.#|#.#|.#.;W:#...#|#...#|#.#.#|##.##|#...#;X:#.#|#.#|.#.|#.#|#.#;Y:#.#|#.#|.#.|.#.|.#.;Z:###|..#|.#.|#..|###;0:###|#.#|#.#|#.#|###;1:.#.|##.|.#.|.#.|###;2:##.|..#|.#.|#..|###;3:##.|..#|.#.|..#|##.;4:#.#|#.#|###|..#|..#;5:###|#..|##.|..#|##.;6:.##|#..|###|#.#|###;7:###|..#|.#.|.#.|.#.;8:###|#.#|###|#.#|###;9:###|#.#|###|..#|##.;.:.|.|.|.|#;-:...|...|###|...|...;_:...|...|...|...|###;?:##.|..#|.#.|...|.#.").split(";").forEach(s => { MSF[s[0]] = s.slice(2).split("|"); });
 const MSD = { "Ç": ["C", "b"], "Ş": ["S", "b"], "Ğ": ["G", "g"], "İ": ["I", "d"], "Ö": ["O", "u"], "Ü": ["U", "u"] };
@@ -1885,7 +1534,6 @@ const msUzCiz = (u, t, ox, oy, Q) => { const X = Q(u.x) + ox, Y = Q(u.y) + oy; m
   if (u.s >= 2) { const ham = u.s === 3, XX = Math.round(u.x + ox), YY = Math.round(u.y + 2 + oy), sw = Math.round(Math.sin(t * (ham ? 1.4 : .9)) * (ham ? 1.5 : .6)), cy = (ham ? YY - 13 : YY - 12) + sw, zz = ((t * 5) | 0) % 20;
     c.drawImage(yatKare(u.o), XX - 16, cy - 13); msEt(u.ad, XX, cy - 17); c.globalAlpha = 1 - zz / 20; msTx(c, "Z", Math.round(XX - 15 - zz * .3), Math.round(cy - 24 - zz * .8), "#f4f0e4"); c.globalAlpha = 1; return; }
   c.drawImage(kare(u.o, u.yon, u.f), X - 12, Y - 28); msEt(u.ad, X, Y - 31);
-  if (u.vbSwing > 0) { c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(X + (u.yon === 1 ? -9 : 9), Y - 20, 8, -.8, .8); c.stroke(); }
   if (u.fi) { const D = [[0, 26], [-28, 4], [28, 4], [0, -26]][(u.fi - 1) & 3], hx = u.x + (D[0] > 0 ? 9 : D[0] < 0 ? -9 : 0), hy = u.y - 14, bx = u.x + D[0], by = u.y + D[1] + Math.sin(t * 3);
     for (let i = 0; i <= 14; i++) { const q = i / 14; R(c, "#f4f0e4", Math.round(hx + (bx - hx) * q + ox), Math.round(hy + (by - hy) * q + Math.sin(q * 3.14) * -5 + oy), 1, 1); } R(c, "#f4f0e4", Math.round(bx + ox) - 1, Math.round(by + oy) - 3, 3, 2); R(c, "#d9534f", Math.round(bx + ox) - 1, Math.round(by + oy) - 1, 3, 2); } };
 // ---------- Mini harita ----------
@@ -1905,7 +1553,6 @@ const msMmYap = a => { const off = a ? 80 : 0, rows = a ? 112 : 76; return mk(12
     if (t === "ag" || t === "cam" || t === "cinar" || t === "palm" || t === "calı") R(g, t === "palm" ? "#3f9a5a" : "#2f7a3d", x, y, 1, 1); else if (t === "kaya" || t === "dag") R(g, "#8f8f98", x, y, 1, 1);
     else if (t === "cesme" || t === "bcesme") R(g, "#a8e0f4", x, y, 1, 1); else if (t === "fener") R(g, "#ffd257", x, y, 1, 1); else if (t === "tekne" || t === "yelken") R(g, "#f4f0e4", x, y, 1, 1); }
   for (const e of evler) { const y = e.y - off; if (y < 1 || y > rows - 4) continue; R(g, "#10231b", e.x - 1, y - 1, 7, 6); R(g, e.cati || "#b4453e", e.x, y, 5, 2); R(g, e.duvar || "#e9d9b0", e.x, y + 2, 5, 2); }
-  if (a) { R(g, "#1d3a2f", 91, 54, 18, 10); R(g, "#f4f0e4", 92, 55, 16, 8); R(g, "#e6cf98", 93, 56, 14, 6); R(g, "#d9534f", 99, 56, 1, 6); R(g, "#2f8f6b", 92, 55, 1, 1); }
   if (a) { const y = 45; R(g, "#10231b", 45, y - 1, 10, 8); R(g, "#c9453f", 46, y, 8, 3); R(g, "#f4f0e4", 46, y + 3, 8, 1); R(g, "#d2a46a", 46, y + 4, 8, 2); } }); };
 const msHead = o => { const key = (o.sac || "") + (o.ten || "") + (o.sap | 0); return msHC[key] || (msHC[key] = mk(7, 7, g => { const sh = [".HHH.", "HHHHH", "HSSSH", "SESES", ".SSS."], pk = { H: o.sac || "#5a3a22", S: o.ten || "#f1c9a0", E: "#2a1d14" };
   for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]]) sh.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] !== ".") R(g, "#10231b", i + dx, j + dy, 1, 1); });
@@ -1959,7 +1606,7 @@ const msHarAc = () => {
 const msSade = o => { const r = {}; for (const a of ["sac", "gom", "ten", "pant", "stil", "kiy", "sap", "cins", "sak"]) if (o[a] != null) r[a] = o[a]; return r; }, msHt = e => { msHata++; msOd = 0; msSon = ""; console.error("MH yazma hatası", e); const n = performance.now(); if (!msHt.t || n - msHt.t > 8000) { msHt.t = n;  } }, msOk = () => { if (!window.__mhOk) { window.__mhOk = 1;  } };
 const msUygula = nk => { for (const a of Object.keys(k)) delete k[a]; Object.assign(k, nk); if (!k.env) k.env = {}; k.para = k.para | 0; if (typeof k.tok !== "number") k.tok = 80; benO = null; msHud(); msTok(); try { localStorage.setItem(KEY, JSON.stringify(k)); } catch (_) {} };
 let msSon = "", msHb = 0;
-const msGonder = () => { try { if (svAktif || !msFb || !msKat || !basladi || (msHata > 6 && performance.now() - msHb < 15000) || kok.isConnected === false) return; const n = performance.now(), x = Math.round(p.x), y = Math.round(p.y), ar = arSur ? 1 : arYol ? 2 : 0, d = ar === 1 ? (p.arYn == null ? 2 : p.arYn) : p.yon | 0, m = (p.sp || 0) > .05 ? 1 : 0, j = k.job || "", ss = yat ? (yat.n.t === "hamak" ? 3 : 2) : otur ? 1 : 0, fi = (msMg && msMg.d) ? (p.yon | 0) + 1 : 0, h = p.vbHitSeq | 0, key = x + "," + y + "," + d + m + j + ss + fi + ar + "," + h; if (key === msSon && n - msHb < 12000) return; msSon = key; msHb = n; const r = msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik); if (!msOd) { msOd = 1; msFb.set(r, { a: adim, x, y, d, m, j, s: ss, f: fi, h, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); msFb.onDisconnect(r).remove(); } else msFb.update(r, { a: adim, x, y, d, m, j, s: ss, f: fi, h, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); } catch (_) {} };
+const msGonder = () => { try { if (svAktif || !msFb || !msKat || !basladi || (msHata > 6 && performance.now() - msHb < 15000) || kok.isConnected === false) return; const n = performance.now(), x = Math.round(p.x), y = Math.round(p.y), ar = arSur ? 1 : arYol ? 2 : 0, d = ar === 1 ? (p.arYn == null ? 2 : p.arYn) : p.yon | 0, m = (p.sp || 0) > .05 ? 1 : 0, j = k.job || "", ss = yat ? (yat.n.t === "hamak" ? 3 : 2) : otur ? 1 : 0, fi = (msMg && msMg.d) ? (p.yon | 0) + 1 : 0, key = x + "," + y + "," + d + m + j + ss + fi + ar; if (key === msSon && n - msHb < 12000) return; msSon = key; msHb = n; const r = msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik); if (!msOd) { msOd = 1; msFb.set(r, { a: adim, x, y, d, m, j, s: ss, f: fi, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); msFb.onDisconnect(r).remove(); } else msFb.update(r, { a: adim, x, y, d, m, j, s: ss, f: fi, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); } catch (_) {} };
 const msKapat = () => { clearInterval(msIv); msUnsub.splice(0).forEach(f => { try { f(); } catch (_) {} }); try { if (msFb && msOd) msFb.remove(msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik)).catch(() => {}); } catch (_) {} msBulutKaydet(1); uzak.length = 0; msUz.clear(); arYolcuEs.clear(); msKat = false; };
 const msEvRef = i => msFb.ref(msFb.db, "mahalleEvler/" + msOda + "/" + i);
 const msEvAl = async (i, si) => { if (!msFb) { bil("Sunucuya bağlanılamadı: " + (window.__mhErr || "?")); return true; } try { const r = await msFb.runTransaction(msEvRef(i), cur => { if (cur && cur.u && cur.u !== kimlik) return; return { u: kimlik, a: adim, s: si, t: Date.now() }; }); return !!r.committed; } catch (er) { console.error("MH ev kayıt hatası", er); window.__mhEvErr = String(er && (er.code || er.message) || "hata"); bil("Ev sunucuya yazılamadı: " + window.__mhEvErr); return false; } };
@@ -1972,7 +1619,7 @@ const msEvDinle = () => { crBasla(); const ev = msFb.ref(msFb.db, "mahalleEvler/
     evKur(a, v.s, ben2 ? adim : v.a, ben2 ? 1 : 0); } catch (_) {} };
   msUnsub.push(msFb.onChildAdded(ev, al, er => { console.error("MH ev okuma hatası", er); bil("Evler okunamadı: " + (er && (er.code || er.message))); }), msFb.onChildChanged(ev, al), msFb.onChildRemoved(ev, sn => { try { const a = ARSA[+sn.key]; if (a && a.ev) { if (a.ev.mine && k.evlerim) delete k.evlerim[+sn.key]; evSil(a); } } catch (_) {} }));
   msFb.get(ev).then(sn => { const v = sn.val() || {}; for (const [i, si] of Object.entries(k.evlerim || {})) if (!v[i]) msEvAl(+i, si); }).catch(er => { console.error("MH ev okuma hatası", er); bil("Evler okunamadı: " + (er && (er.code || er.message))); }); };
-const msKatil = () => { if (msKat) return; if (!msFb) return void msHaz.then(() => { if (msFb) msKatil(); }); msKat = true; setTimeout(() => { if (!msBag) { try { localStorage.setItem("mh_tr", msMod === "auto" ? "lp" : msMod === "lp" ? "ws" : "lp"); } catch (_) {}  } }, 10000); try { const od = msFb.ref(msFb.db, "mahalle/" + msOda); msUnsub.push(msFb.onChildAdded(od, msAl, e => console.error("MH okuma hatası", e)), msFb.onChildChanged(od, msAl), msFb.onChildRemoved(od, sn => { msUz.delete(sn.key); }), msFb.onValue(msFb.ref(msFb.db, ".info/connected"), s => { msBag = s.val() === true; if (msBag) msYenile(); }), vbSyncStart());
+const msKatil = () => { if (msKat) return; if (!msFb) return void msHaz.then(() => { if (msFb) msKatil(); }); msKat = true; setTimeout(() => { if (!msBag) { try { localStorage.setItem("mh_tr", msMod === "auto" ? "lp" : msMod === "lp" ? "ws" : "lp"); } catch (_) {}  } }, 10000); try { const od = msFb.ref(msFb.db, "mahalle/" + msOda); msUnsub.push(msFb.onChildAdded(od, msAl, e => console.error("MH okuma hatası", e)), msFb.onChildChanged(od, msAl), msFb.onChildRemoved(od, sn => { msUz.delete(sn.key); }), msFb.onValue(msFb.ref(msFb.db, ".info/connected"), s => { msBag = s.val() === true; if (msBag) msYenile(); }));
   msFb.get(od).then(sn => { let n = 0; sn.forEach(ch => { if (ch.key !== kimlik) n++; }); if (n) bil("Mahallede şu an " + n + " komşun çevrimiçi"); }).catch(() => {}); msIv = setInterval(msGonder, 120); msSohbetBaslat(); msEvDinle(); if (false) { const dbg = document.createElement("div"); dbg.style.cssText = "position:absolute;left:8px;top:56px;z-index:9;background:#000b;color:#fff;font:11px monospace;padding:3px 6px;pointer-events:none;max-width:70%"; kok.append(dbg); setInterval(() => { msFb.get(od).then(sn => { const l = []; sn.forEach(c => { const v = c.val() || {}; l.push((c.key === kimlik ? "BEN:" : "") + String(v.a || "?").slice(0, 6) + "/" + Math.round((Date.now() - v.t) / 1000) + "s"); }); dbg.textContent = "DB:" + l.length + " ekran:" + msUz.size + " " + l.join(" "); }).catch(e => { dbg.textContent = "DB hata " + (e && e.code); }); }, 4000); } ctx.leave && ctx.leave(msKapat); addEventListener("pagehide", msPh); } catch (_) {} };
 const msYenile = oku => { if (!msKat || !msFb) return; msOd = 0; msSon = ""; msHata = 0; if (!oku) return; const n = performance.now(); for (const r of msUz.values()) r.lt = n; msFb.get(msFb.ref(msFb.db, "mahalle/" + msOda)).then(sn => { const v = new Set(); sn.forEach(ch => { v.add(ch.key); msAl(ch); }); for (const id of [...msUz.keys()]) if (!v.has(id)) msUz.delete(id); }).catch(() => {}); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msYenile(true); else msBulutKaydet(1); }); addEventListener("pageshow", () => msYenile(true)); addEventListener("online", () => msYenile(true));
@@ -2324,7 +1971,7 @@ const crDene = dene => { if (p.y < (B0 + 84) * T) return; CRS.forEach((sx, s) =>
 const crYazi = (tx, x, y) => { c.save(); c.font = "700 8px 'Pixelify Sans','Courier New',monospace"; c.textAlign = "center"; c.lineWidth = 2; c.strokeStyle = "#1d3a2f"; c.fillStyle = "#fff"; c.strokeText(tx, x, y); c.fillText(tx, x, y); c.restore(); };
 const crCiz = (L, ox, oy, t, gor, luz, d) => { if (p.y < (B0 + 82) * T) return; const Yb = (B0 + CRY + 1) * T;
   CRS.forEach((sx, s) => { const X0 = sx * T; if (!gor(X0 + 16, Yb, 60)) return; const v = crT[s], gece = d > .2; if (v && gece) luz.push([X0 + 16, Yb - 22, (v.s === 1 || v.s === 3 ? 56 : 40) + Math.sin(t * 5 + s) * 2, "ev"]);
-    L.push([Yb - 1, () => { try { crStall(c, X0 + ox, Yb + oy, v, t, gece); if (v && Math.hypot(p.x - (X0 + 16), p.y - Yb) < 80) crYazi(String(v.a), X0 + ox + 16, Yb + oy - 48); } catch (_) {} }]); });
+    L.push([Yb - 1, () => { try { crStall(c, X0 + ox, Yb + oy, v, t, gece); if (Math.hypot(p.x - (X0 + 16), p.y - Yb) < 80) crYazi(!v ? "Boş · " + CRUC + " altın" : String(v.a), X0 + ox + 16, Yb + oy - 48); } catch (_) {} }]); });
   const X0 = CRP * T; if (gor(X0 + 16, Yb, 60)) L.push([Yb - 1, () => { try { const X = X0 + ox, Y = Yb + oy; R(c, "rgba(25,50,25,.3)", X, Y - 2, 32, 4); R(c, "#5b3d22", X + 3, Y - 34, 3, 32); R(c, "#5b3d22", X + 26, Y - 34, 3, 32); R(c, "#a8743f", X, Y - 40, 32, 22); R(c, "#6b4a2b", X, Y - 40, 32, 2); R(c, "#6b4a2b", X, Y - 20, 32, 2);
     [["#fbf9f2", 3, -37], ["#ffe08a", 13, -38], ["#cfe6b6", 22, -36], ["#f3b6c6", 6, -29], ["#fbf9f2", 17, -30]].forEach(([cl, x, y]) => { R(c, cl, X + x, Y + y, 7, 7); R(c, "#1d3a2f66", X + x + 1, Y + y + 2, 5, 1); });
     if (Math.hypot(p.x - (X0 + 16), p.y - Yb) < 90) crYazi("Talepler (" + Object.keys(crP).length + ")", X + 16, Y - 44); } catch (_) {} }]); };
@@ -2351,7 +1998,7 @@ const crCiz = (L, ox, oy, t, gor, luz, d) => { if (p.y < (B0 + 82) * T) return; 
   (async () => { for (let s = 1; s >= 0; s -= .12) { gl.g.clearRect(0, 0, gl.cw, gl.ch); for (let y = 0; y < gl.ch; y++) for (let x = 0; x < gl.cw; x++) if (Math.random() < s) { gl.g.fillStyle = pick(["#0f211a", "#1d3a2f", "#2c5545", "#6c3df4"]); gl.g.fillRect(x, y, 1, 1); } await bekle(45); } gl.o.remove(); })();
   const segs = [...yk.querySelectorAll("#mh-sg i")], setP = v => segs.forEach((s, i) => s.classList.toggle("f", i < Math.round(v * segs.length)));
   const ipucu = ["Pazarcılarla konuş, hepsinin bir hikâyesi var.", "Göl iskelesine ve ormandaki kampa da uğra.", "Gece olunca pencerelerin ışığını izle.", "Kedi seni takip etmez ama sever."], ip = yk.querySelector("#mh-ip");
-  const is = [["Zemin hazırlanıyor…", () => { zeminYap(); pzZemin(); }], ["Ağaçlar dikiliyor…", agYap], ["Pazar ve evler kuruluyor…", () => { yeniYap(); yeniYap2(); yeniYap3(); yeniYap4(); }], ["Komşular uyanıyor…", () => { for (const [i, si] of Object.entries(k.evlerim || {})) if (ARSA[i] && !ARSA[i].ev) evKur(ARSA[i], si); }]];
+  const is = [["Zemin hazırlanıyor…", zeminYap], ["Ağaçlar dikiliyor…", agYap], ["Pazar ve evler kuruluyor…", () => { yeniYap(); yeniYap2(); yeniYap3(); yeniYap4(); }], ["Komşular uyanıyor…", () => { for (const [i, si] of Object.entries(k.evlerim || {})) if (ARSA[i] && !ARSA[i].ev) evKur(ARSA[i], si); }]];
   const bas2 = performance.now(); setP(.1); for (let i = 0; i < is.length; i++) { ip.textContent = is[i][0] + "  " + ipucu[i]; setP(.1 + i / is.length * .9); await tick(); await bekle(260); is[i][1](); await tick(); } setP(1); await bekle(Math.max(0, 2300 - (performance.now() - bas2)));
   hazir = true; msDbg("2 yukleme bitti"); yk.classList.add("git"); setTimeout(() => yk.remove(), 500); try { await baslat(); } catch (e) { msDbg("HATA baslat: " + (e && (e.message || e))); throw e; }
   ctx.leave(() => { try { svS && svS.kapat(); } catch (_) {} try { msKapat(); } catch (_) {} if (otur) kalk(); if (yat) kalkY(); k.x = p.x; k.y = p.y; k.v = 2; kaydet(); cancelAnimationFrame(raf); clearInterval(mus.h); clearInterval(mus.a); mus.on = false; clearInterval(hintT); GE.forEach(n => removeEventListener(n, gest)); removeEventListener("resize", duzen); removeEventListener("orientationchange", duzen); if (window.visualViewport) { visualViewport.removeEventListener("resize", duzen); visualViewport.removeEventListener("scroll", duzen); } removeEventListener("focusin", msFi); removeEventListener("focusout", msFo); removeEventListener("keydown", kd.k); removeEventListener("keydown", msKd); removeEventListener("keyup", kd.u); try { document.fullscreenElement && document.exitFullscreen && document.exitFullscreen(); screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (_) {} st.remove(); svSt.remove(); try { delete window.mhDev; } catch (_) {} fl.remove(); if (ana) ana.gain.value = 0; try { ac && ac.suspend(); } catch (_) {} });
