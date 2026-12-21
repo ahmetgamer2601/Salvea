@@ -225,6 +225,8 @@ const VOLEY_CSS = `.mh .mh-vly{position:absolute;inset:0;z-index:60;display:flex
 @media(max-width:600px){.mh .mh-vly{padding:5px}.mh .mh-vly-shell{gap:6px;padding:7px;border-width:3px}.mh .mh-vly-cv{max-height:43vh}.mh .mh-vly-score{min-width:166px;padding:4px 7px;gap:6px}.mh .mh-vly-team small{font-size:8px;max-width:57px}.mh .mh-vly-team b{font-size:21px}.mh .mh-vly-pad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px)}.mh .mh-vly-pad button{min-width:40px;min-height:40px}.mh .mh-vly-hit{min-width:94px;min-height:44px;padding:0 10px}.mh .mh-vly-close,.mh .mh-vly-replay{min-height:34px;padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.mh .mh-vly *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}`;
 export default async function mount(ctx) {
+  // Harita oluşturulurken sahil dosyası oluşturulur; durumu ilk dünya kurulumundan önce tanımla.
+  let voleybolSaha = null, voleybolAktif = false, voleybolKapatFn = null;
   const kok = ctx.root.querySelector("#mh"), st = document.createElement("style"); st.textContent = CSS + CSS2 + VOLEY_CSS; document.head.append(st);
   const fl = document.createElement("link"); fl.rel = "stylesheet"; fl.href = "https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap"; document.head.append(fl);
   const kimlik = (ctx.me && (ctx.me.uid || ctx.me.id)) || (() => { try { let v = localStorage.getItem("mh_anon"); if (!v) { v = "g" + Math.random().toString(36).slice(2, 10); localStorage.setItem("mh_anon", v); } return v; } catch (_) { return "g" + Math.random().toString(36).slice(2, 10); } })(), KEY = "mh_k_" + kimlik; let k = {}; try { k = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (_) {}
@@ -617,7 +619,6 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     S.ates = golge(kon(mk(22, 20, c => { for (const [x, y] of [[2, 12], [6, 15], [11, 16], [16, 15], [19, 12], [4, 9], [17, 9]]) { R(c, "#8d877e", x, y, 4, 3); R(c, "#bdb7ad", x, y, 4, 1); } R(c, "#4f351d", 5, 11, 12, 3); R(c, "#6e4526", 6, 10, 10, 2); R(c, "#2a1d14", 7, 13, 8, 2); })), 11, 17, 10, 2);
     S.kutuk = golge(kon(mk(28, 12, c => { R(c, "#8a5a35", 3, 3, 22, 7); R(c, "#a9743f", 3, 3, 22, 1); R(c, "#6e4526", 3, 9, 22, 1); disk(c, 4, 6, 3, "#d9b07a"); R(c, "#a9743f", 3, 5, 2, 1); disk(c, 24, 6, 3, "#8a5a35"); })), 14, 10, 12, 2); };
   // ---------- Dünya durumu, girdi ----------
-  let voleybolSaha = null, voleybolAktif = false, voleybolKapatFn = null;
   let hazir = false, zaman = .42, dlg = null, yakin = null, parcacik = [], son = performance.now(), raf, ayakT = 0, basladi = false, dur = true, bildirim = 0;
   const tus = {}, joy = { x: 0, y: 0 };
   const ui = () => { kok.classList.toggle("oy", basladi && !dur); kok.classList.toggle("dl", !!dlg); };
