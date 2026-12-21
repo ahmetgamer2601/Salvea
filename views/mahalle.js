@@ -506,140 +506,264 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       disk(c, 40, 59, 11, "#6f6a62"); R(c, "#6f6a62", 29, 59, 22, 21); disk(c, 40, 59, 9, "#8a5a35"); kap(32, 16); disk(c, 40, 58, 7, "#8a5a35"); R(c, "#a8a198", 28, 80, 24, 4); disk(c, 40, 30, 4, "#4a3320"); disk(c, 40, 30, 2, "#a9dff2"); } });
     return golge(kon(cv), 41, 85 + H - 90, 38, 4); }
   PZSUS();
-  // ---------- Dünya içi sahil voleybolu (ayrı ekran yok) ----------
-  // Boş güneybatı kumsalına 18x8 karelik alan ayrılır; karakter ve dünya döngüsü aynen sürer.
+  // ---------- Dünya içi sahil voleybolu: doğrudan ana harita ----------
+  // Pazar tezgâhlarından uzakta, doğu kıyısındaki boş kumsal koyu.
+  // Güneydeki sahil yolundan doğrudan yürüyerek girilebilir.
   const volleyCourt = {
-    left: 30 * T, right: 48 * T,
-    top: (B0 + 90) * T, bottom: (B0 + 98) * T
+    left: 92 * T, right: 108 * T,
+    top: (B0 + 55) * T, bottom: (B0 + 63) * T
   };
   volleyCourt.width = volleyCourt.right - volleyCourt.left;
   volleyCourt.height = volleyCourt.bottom - volleyCourt.top;
   volleyCourt.cx = (volleyCourt.left + volleyCourt.right) / 2;
   volleyCourt.netY = (volleyCourt.top + volleyCourt.bottom) / 2;
-  // Alanı düz, engelsiz kum yap. Eski rastgele sahil dekorları bu küçük bölgede temizlenir.
-  for (let yy = B0 + 90; yy < B0 + 98; yy++) for (let xx = 30; xx < 48; xx++) {
-    zemin[yy][xx] = 10;
-    engel[yy][xx] = 0;
-  }
   const vbInside = (x, y, pad = 0) => x >= volleyCourt.left - pad && x <= volleyCourt.right + pad && y >= volleyCourt.top - pad && y <= volleyCourt.bottom + pad;
-  for (let i = nesne.length - 1; i >= 0; i--) if (vbInside(nesne[i].x, nesne[i].y, 20)) nesne.splice(i, 1);
-  for (let i = dekor.length - 1; i >= 0; i--) if (vbInside(dekor[i].x, dekor[i].y, 8)) dekor.splice(i, 1);
-  for (let i = tut.length - 1; i >= 0; i--) if (vbInside(tut[i].x, tut[i].y, 8)) tut.splice(i, 1);
-  for (let i = cit.length - 1; i >= 0; i--) if (vbInside(cit[i].x, cit[i].y, 8)) cit.splice(i, 1);
+  // Saha ve bir adımlık çevresi açık kum olur; ev/tezgâh bölgelerine dokunulmaz.
+  for (let yy = B0 + 55; yy < B0 + 63; yy++) for (let xx = 92; xx < 108; xx++) {
+    zemin[yy][xx] = 10; engel[yy][xx] = 0;
+  }
+  for (let i = nesne.length - 1; i >= 0; i--) {
+    const n = nesne[i], agac = n.t === "ag" || n.t === "cam" || n.t === "palm" || n.t === "cinar";
+    const sil = agac ? vbInside(n.x, n.y, 54) : vbInside(n.x, n.y, 10);
+    if (sil) {
+      if (agac) { const tx = (n.x / T) | 0, ty = (n.y / T) | 0; if (tx >= 0 && tx < MW && ty >= 0 && ty < MH) engel[ty][tx] = 0; }
+      nesne.splice(i, 1);
+    }
+  }
+  for (let i = dekor.length - 1; i >= 0; i--) if (vbInside(dekor[i].x, dekor[i].y, 10)) dekor.splice(i, 1);
+  for (let i = tut.length - 1; i >= 0; i--) if (vbInside(tut[i].x, tut[i].y, 10)) tut.splice(i, 1);
+  for (let i = cit.length - 1; i >= 0; i--) if (vbInside(cit[i].x, cit[i].y, 10)) cit.splice(i, 1);
   const vbClamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const vbTeamColor = { home: "#2f8f6b", away: "#d9534f" };
   const vbBot = (team, x, y, i) => {
     const looks = team === "home"
       ? [["#5a3a22", 1, "#2f8f6b", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 3, "#e8a33d", 1, "#d9a77a", "#3a3a44"]]
       : [["#5a3a22", 4, "#d9534f", 0, "#f1c9a0", "#44558f"], ["#2b1d14", 0, "#3f6fb5", 1, "#d9a77a", "#2b3a54"], ["#a8692e", 2, "#7d4aa8", 2, "#d9a77a", "#3a3a44"]];
     const q = looks[i % looks.length];
-    return { team, x, y, bx: x, by: y, o: yeniO(q[0], q[1], q[2], 0, 0, q[4], q[5], i % 2, 0), yon: team === "home" ? 0 : 3, f: 0, ft: 0, moving: 0, swing: 0, jump: 0, cool: 0 };
+    return { team, x, y, bx: x, by: y, o: yeniO(q[0], q[1], q[2], 0, 0, q[4], q[5], i % 2, 0), yon: team === "home" ? 0 : 3, f: 0, ft: 0, moving: 0, swing: 0, jump: 0, cool: 0, occupant: null };
   };
   const vbNetY = volleyCourt.netY, vbCx = volleyCourt.cx;
   beachVolley = {
     court: volleyCourt,
     score: { home: 0, away: 0 },
-    message: "SAHİL VOLEYBOLU · Topa yaklaş ve E / VUR ile oyuna başla",
-    messageT: 7,
-    ball: { x: vbCx - 18, y: vbNetY - 28, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, cool: 0, resetT: 0, inPlay: false, serveTeam: "home", lastTeam: "home" },
+    message: "SAHİL VOLEYBOLU · Takım arkadaşına dönüp VUR: PAS · Fileye dönüp VUR: HÜCUM",
+    messageT: 10,
+    // İlk servis güney tarafında başlar; sahaya güney yolundan gelen oyuncu topu alabilir.
+    ball: { x: vbCx, y: vbNetY + 28, z: 0, vx: 0, vy: 0, vz: 0, spin: 0, cool: 0, resetT: 0, inPlay: false, serveTeam: "away", lastTeam: "away", touches: 0, receiver: null },
     bots: [
-      vbBot("home", vbCx - 72, vbNetY - 34, 0),
-      vbBot("home", vbCx + 72, vbNetY - 34, 1),
-      vbBot("away", vbCx - 72, vbNetY + 34, 0),
-      vbBot("away", vbCx + 72, vbNetY + 34, 1),
-      vbBot("away", vbCx, vbNetY + 48, 2)
-    ]
+      vbBot("home", vbCx - 76, vbNetY - 34, 0),
+      vbBot("home", vbCx, vbNetY - 48, 1),
+      vbBot("home", vbCx + 76, vbNetY - 34, 2),
+      vbBot("away", vbCx - 76, vbNetY + 34, 0),
+      vbBot("away", vbCx, vbNetY + 48, 1),
+      vbBot("away", vbCx + 76, vbNetY + 34, 2)
+    ],
+    localSlot: null, remoteSlots: new Map(), remoteHitSeen: new Map(), pendingState: null,
+    hostId: null, appliedAt: 0, syncWriteAt: 0
+  };
+  const vbSide = y => y < volleyCourt.netY ? "home" : "away";
+  const vbRefreshRoster = () => {
+    const v = beachVolley, used = new Set(), next = new Map(), now = performance.now();
+    for (const bot of v.bots) bot.occupant = null;
+    const localActive = !arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2);
+    if (localActive) {
+      const team = vbSide(p.y); let slot = v.localSlot;
+      if (slot && (slot.team !== team || used.has(slot))) slot = null;
+      if (!slot) {
+        const candidates = v.bots.filter(q => q.team === team && !used.has(q));
+        candidates.sort((a, b) => Math.hypot(a.bx - p.x, a.by - p.y) - Math.hypot(b.bx - p.x, b.by - p.y));
+        slot = candidates[0] || null;
+      }
+      if (slot) { slot.occupant = p; used.add(slot); }
+      v.localSlot = slot;
+    } else v.localSlot = null;
+    const players = uzak.filter(u => !u.ar && !u.s && now - (u.lt || 0) < 12000 && vbInside(u.x, u.y, 2));
+    players.sort((a, b) => String(a.u).localeCompare(String(b.u)));
+    for (const u of players) {
+      const team = vbSide(u.y); let slot = v.remoteSlots.get(u.u);
+      if (slot && (slot.team !== team || used.has(slot))) slot = null;
+      if (!slot) {
+        const candidates = v.bots.filter(q => q.team === team && !used.has(q));
+        candidates.sort((a, b) => Math.hypot(a.bx - u.x, a.by - u.y) - Math.hypot(b.bx - u.x, b.by - u.y));
+        slot = candidates[0] || null;
+      }
+      if (slot) { slot.occupant = u; used.add(slot); next.set(u.u, slot); }
+    }
+    v.remoteSlots = next;
+  };
+  const vbPeople = team => {
+    const v = beachVolley, a = [], localActive = !arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2) && vbSide(p.y) === team;
+    if (localActive && (!v.localSlot || v.localSlot.team !== team)) a.push(p);
+    for (const bot of v.bots) if (bot.team === team) a.push(bot.occupant || bot);
+    return a;
+  };
+  const vbHostId = () => {
+    if (!msFb || !msKat) return kimlik;
+    const ids = [];
+    if (!arSur && !arYol && !otur && !yat && vbInside(p.x, p.y, 2)) ids.push(String(kimlik));
+    for (const u of uzak) if (!u.ar && !u.s && performance.now() - (u.lt || 0) < 12000 && vbInside(u.x, u.y, 2)) ids.push(String(u.u));
+    return ids.length ? ids.sort()[0] : null;
+  };
+  const vbApplyState = st => {
+    if (!st || !st.b) return;
+    const v = beachVolley;
+    for (const key of ["x", "y", "z", "vx", "vy", "vz", "spin", "cool", "resetT", "inPlay", "serveTeam", "lastTeam", "touches", "receiver"]) if (st.b[key] !== undefined) v.ball[key] = st.b[key];
+    if (st.sc) { v.score.home = st.sc.home | 0; v.score.away = st.sc.away | 0; }
+    if (Array.isArray(st.bt)) st.bt.forEach((q, i) => { const b = v.bots[i]; if (!b || !q) return; b.x = +q.x || b.bx; b.y = +q.y || b.by; b.yon = q.yon | 0; b.f = q.f | 0; b.moving = q.moving ? 1 : 0; b.swing = +q.swing || 0; b.jump = +q.jump || 0; });
+    if (typeof st.msg === "string") v.message = st.msg.slice(0, 100);
+    if (typeof st.mt === "number") v.messageT = Math.max(0, Math.min(3, st.mt));
+    v.appliedAt = st.at | 0;
+  };
+  const vbSyncStart = () => {
+    if (!msFb) return () => {};
+    try {
+      const rr = msFb.ref(msFb.db, "mahalleVoleybol/" + msOda + "/state");
+      return msFb.onValue(rr, snap => {
+        const st = snap.val(); if (!st || st.h === kimlik) return;
+        beachVolley.pendingState = st;
+        if (vbHostId() !== kimlik) vbApplyState(st);
+      }, () => {});
+    } catch (_) { return () => {}; }
+  };
+  const vbPublishState = () => {
+    const v = beachVolley;
+    if (!msFb || !msKat) return;
+    const now = performance.now(); if (now - v.syncWriteAt < 115) return; v.syncWriteAt = now;
+    const st = {
+      h: kimlik, at: Date.now(),
+      b: { x: v.ball.x, y: v.ball.y, z: v.ball.z, vx: v.ball.vx, vy: v.ball.vy, vz: v.ball.vz, spin: v.ball.spin, cool: v.ball.cool, resetT: v.ball.resetT, inPlay: v.ball.inPlay, serveTeam: v.ball.serveTeam, lastTeam: v.ball.lastTeam, touches: v.ball.touches | 0, receiver: v.ball.receiver || null },
+      sc: { home: v.score.home | 0, away: v.score.away | 0 },
+      bt: v.bots.map(q => ({ x: q.x, y: q.y, yon: q.yon | 0, f: q.f | 0, moving: !!q.moving, swing: q.swing || 0, jump: q.jump || 0 })),
+      msg: v.message, mt: v.messageT
+    };
+    try { msFb.set(msFb.ref(msFb.db, "mahalleVoleybol/" + msOda + "/state"), st).catch(() => {}); } catch (_) {}
   };
   const vbMessage = (m, sec = 1.6) => { beachVolley.message = m; beachVolley.messageT = sec; };
   const vbPoint = side => {
-    const v = beachVolley, b = v.ball;
-    v.score[side]++;
-    vbMessage(side === "home" ? "SAYI SENİN TAKIMININ!" : "SAYI RAKİBİN!", 2.2);
+    const v = beachVolley, b = v.ball; v.score[side]++;
+    vbMessage(side === "home" ? "SAYI SALVEA TAKIMININ!" : "SAYI RAKİBİN!", 2.2);
     nota(side === "home" ? 780 : 330, .16, .045, "triangle", .008, false);
-    b.x = v.court.cx + (side === "home" ? -18 : 18);
-    b.y = v.court.netY + (side === "home" ? -31 : 31);
-    b.z = 0; b.vx = b.vy = b.vz = 0; b.cool = 0; b.inPlay = false; b.serveTeam = side; b.lastTeam = side; b.resetT = 1.15;
+    b.x = v.court.cx + (side === "home" ? -18 : 18); b.y = v.court.netY + (side === "home" ? -31 : 31);
+    b.z = 0; b.vx = b.vy = b.vz = 0; b.cool = 0; b.inPlay = false; b.serveTeam = side; b.lastTeam = side; b.touches = 0; b.receiver = null; b.resetT = 1.15;
     for (const bot of v.bots) { bot.x = bot.bx; bot.y = bot.by; bot.moving = 0; bot.swing = bot.jump = 0; }
   };
   const vbLaunch = (team, actor) => {
     const v = beachVolley, b = v.ball, c0 = v.court, dir = team === "home" ? 1 : -1;
     const aim = vbClamp(c0.cx + (Math.random() - .5) * 112 + (actor && actor.x ? (actor.x - b.x) * .18 : 0), c0.left + 23, c0.right - 23);
-    b.vx = vbClamp((aim - b.x) * .72, -48, 48);
-    b.vy = dir * (67 + Math.random() * 7);
-    b.vz = 204 + Math.random() * 16;
-    b.z = Math.max(5, b.z); b.spin += 1.3; b.cool = .3; b.inPlay = true; b.serveTeam = null; b.lastTeam = team;
-    if (actor) { if (actor === p) { p.vbSwing = .28; p.vbJump = .22; } else { actor.swing = .28; actor.jump = .22; } actor.yon = dir > 0 ? 0 : 3; }
-    vbMessage(team === "home" ? "SALVEA · TOP KARŞI SAHADA!" : "RAKİP VURDU!", 1.15);
+    const flight = 1.22, targetY = team === "home" ? c0.netY + 25 + Math.random() * 27 : c0.netY - 25 - Math.random() * 27;
+    b.vx = (aim - b.x) / flight; b.vy = (targetY - b.y) / flight; b.z = Math.max(18, b.z); b.vz = 175 * flight - b.z / flight;
+    b.spin += 1.8; b.cool = .32; b.inPlay = true; b.serveTeam = null; b.lastTeam = team; b.touches = 0; b.receiver = null;
+    if (actor) { actor.vbSwing = .3; actor.vbJump = .24; actor.swing = .3; actor.jump = .24; actor.yon = dir > 0 ? 0 : 3; }
+    vbMessage(team === "home" ? "HÜCUM! TOP KARŞI SAHADA!" : "RAKİP HÜCUM ETTİ!", 1.1);
     nota(team === "home" ? 610 : 480, .08, .035, "square", .004, false);
   };
-  const vbHitPlayer = () => {
-    const v = beachVolley, b = v.ball, c0 = v.court;
-    if (b.resetT > 0 || b.cool > 0 || Math.hypot(p.x - b.x, p.y - b.y) > 48 || b.z > 78) return false;
-    if (!b.inPlay && b.serveTeam !== (p.y < c0.netY ? "home" : "away")) return false;
-    const team = p.y < c0.netY ? "home" : "away";
-    vbLaunch(team, p);
+  const vbPass = (team, actor, target) => {
+    const b = beachVolley.ball, c0 = beachVolley.court; if (!target) return false;
+    const tx = vbClamp(target.x + (Math.random() - .5) * 9, c0.left + 18, c0.right - 18);
+    const ty = team === "home" ? vbClamp(target.y - 4, c0.top + 17, c0.netY - 17) : vbClamp(target.y + 4, c0.netY + 17, c0.bottom - 17);
+    const dist = Math.hypot(tx - b.x, ty - b.y); if (dist < 18) return false;
+    const flight = 1.0;
+    b.vx = (tx - b.x) / flight; b.vy = (ty - b.y) / flight; b.z = Math.max(8, b.z); b.vz = 175 * flight - b.z / flight;
+    b.spin += 2.4; b.cool = .24; b.inPlay = true; b.serveTeam = null; b.lastTeam = team; b.touches = (b.touches | 0) + 1; b.receiver = target.u || (target === p ? kimlik : null);
+    if (actor) { actor.vbSwing = .28; actor.vbJump = .2; actor.swing = .28; actor.jump = .2; }
+    vbMessage("PAS! TAKIM ARKADAŞIN TOPU ALIYOR", 1.0); nota(720, .07, .035, "triangle", .004, false); return true;
+  };
+  const vbFacingMate = (team, actor) => {
+    const dir = [[0, 1], [-1, 0], [1, 0], [0, -1]][(actor.yon | 0) & 3], candidates = vbPeople(team).filter(q => q !== actor);
+    let best = null, bestScore = 1e9;
+    for (const q of candidates) {
+      const dx = q.x - actor.x, dy = q.y - actor.y, dist = Math.hypot(dx, dy); if (dist < 26 || dist > 148) continue;
+      const dot = (dx * dir[0] + dy * dir[1]) / dist; if (dot < .48) continue;
+      const score = dist - dot * 28; if (score < bestScore) { best = q; bestScore = score; }
+    }
+    return best;
+  };
+  const vbCanHit = actor => {
+    const b = beachVolley.ball, team = vbSide(actor.y);
+    if (b.resetT > 0 || b.cool > 0 || Math.hypot(actor.x - b.x, actor.y - b.y) > 50 || b.z > 82) return false;
+    if (!b.inPlay && b.serveTeam !== team) return false;
     return true;
   };
+  const vbDoPlayerHit = actor => {
+    if (!vbCanHit(actor)) return false;
+    const team = vbSide(actor.y), b = beachVolley.ball, target = b.inPlay && b.touches < 2 ? vbFacingMate(team, actor) : null;
+    if (target && vbPass(team, actor, target)) return true;
+    vbLaunch(team, actor); return true;
+  };
+  const vbHitPlayer = () => {
+    const v = beachVolley, b = v.ball;
+    if (!vbInside(p.x, p.y, 28) || !vbCanHit(p)) return false;
+    p.vbHitSeq = (p.vbHitSeq | 0) + 1;
+    if (msFb && msKat && vbHostId() !== kimlik) {
+      p.vbSwing = .28; p.vbJump = .2; msSon = ""; return true;
+    }
+    return vbDoPlayerHit(p);
+  };
   const vbHitBot = bot => {
-    const b = beachVolley.ball;
-    if (b.cool > 0 || (!b.inPlay && b.serveTeam !== bot.team)) return;
+    const b = beachVolley.ball; if (b.cool > 0 || (!b.inPlay && b.serveTeam !== bot.team)) return;
+    const mates = vbPeople(bot.team).filter(q => q !== bot && Math.hypot(q.x - b.x, q.y - b.y) > 38);
+    if (b.inPlay && b.touches < 2 && mates.length && Math.random() < .9) {
+      mates.sort((a, z) => Math.hypot(a.x - b.x, a.y - b.y) - Math.hypot(z.x - b.x, z.y - b.y));
+      const target = mates[Math.min(mates.length - 1, Math.random() < .72 ? 0 : 1)];
+      if (vbPass(bot.team, bot, target)) return;
+    }
     vbLaunch(bot.team, bot);
+  };
+  const vbApplyRemoteHits = () => {
+    const v = beachVolley;
+    for (const u of uzak) {
+      const seq = u.vh | 0, seen = v.remoteHitSeen.get(u.u) || 0;
+      if (seq <= seen) continue; v.remoteHitSeen.set(u.u, seq);
+      if (!u.ar && !u.s && vbInside(u.x, u.y, 8) && vbCanHit(u)) vbDoPlayerHit(u);
+    }
+    for (const id of [...v.remoteHitSeen.keys()]) if (!msUz.has(id)) v.remoteHitSeen.delete(id);
   };
   const vbUpdate = dt => {
     const v = beachVolley, b = v.ball, c0 = v.court;
-    v.messageT = Math.max(0, v.messageT - dt);
+    vbRefreshRoster(); v.messageT = Math.max(0, v.messageT - dt);
     if (p.vbSwing > 0) p.vbSwing = Math.max(0, p.vbSwing - dt);
     if (p.vbJump > 0) p.vbJump = Math.max(0, p.vbJump - dt);
     for (const bot of v.bots) { bot.cool = Math.max(0, bot.cool - dt); bot.swing = Math.max(0, bot.swing - dt); bot.jump = Math.max(0, bot.jump - dt); }
+    const host = vbHostId();
+    if (host !== v.hostId) { v.hostId = host; if (host === kimlik && v.pendingState && (v.pendingState.at | 0) > v.appliedAt) vbApplyState(v.pendingState); }
+    if (host === kimlik && v.pendingState && v.pendingState.h !== kimlik && (v.pendingState.at | 0) > v.appliedAt) vbApplyState(v.pendingState);
+    const authority = !msFb || !msKat ? true : host === kimlik;
+    if (!authority) return;
+    if (msFb && msKat) vbApplyRemoteHits();
     b.resetT = Math.max(0, b.resetT - dt);
-    if (b.resetT > 0) return;
+    if (b.resetT > 0) { if (msFb && msKat) vbPublishState(); return; }
     if (!b.inPlay) {
-      if (b.serveTeam === "away") {
-        const server = v.bots.find(q => q.team === "away" && q.x === q.bx) || v.bots.find(q => q.team === "away");
+      const sidePeople = vbPeople(b.serveTeam), humanReady = sidePeople.some(q => q === p || !!q.u);
+      if (!humanReady) {
+        const server = v.bots.find(q => q.team === b.serveTeam && !q.occupant);
         if (server) vbHitBot(server);
       }
-      return;
+      if (msFb && msKat) vbPublishState(); return;
     }
     b.cool = Math.max(0, b.cool - dt);
-    const oldY = b.y;
-    b.vz -= 350 * dt;
-    b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
-    b.spin += dt * 7.5;
-    b.vx *= Math.pow(.994, dt * 60);
-    // File yalnızca alçak gelen topu geri sektirir; yüksek top temiz biçimde üstünden geçer.
+    const oldY = b.y; b.vz -= 350 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.spin += dt * 8;
+    b.vx *= Math.pow(.994, dt * 60); b.vy *= Math.pow(.999, dt * 60);
     if ((oldY - c0.netY) * (b.y - c0.netY) <= 0 && oldY !== b.y && b.z < 40) {
-      b.y = c0.netY + (b.vy > 0 ? -3 : 3); b.vy *= -.48; b.vz = Math.max(34, b.vz * .3); b.cool = .18;
-      vbMessage("TOP FİLEYE TAKILDI!", 1.2);
+      b.y = c0.netY + (b.vy > 0 ? -3 : 3); b.vy *= -.48; b.vz = Math.max(34, b.vz * .3); b.cool = .18; vbMessage("TOP FİLEYE DEĞDİ!", 1.2);
     }
-    if (b.x < c0.left - 6 || b.x > c0.right + 6 || b.y < c0.top - 8 || b.y > c0.bottom + 8) {
-      vbPoint(b.y < c0.netY ? "away" : "home"); return;
-    }
-    if (b.z <= 0 && b.vz < 0) { b.z = 0; vbPoint(b.y < c0.netY ? "away" : "home"); return; }
-
-    const ballSide = b.y < c0.netY ? "home" : "away";
-    const homePlayerNear = ballSide === "home" && p.y < c0.netY && Math.hypot(p.x - b.x, p.y - b.y) < 43;
-    const defenders = v.bots.filter(q => q.team === ballSide);
+    if (b.x < c0.left - 6 || b.x > c0.right + 6 || b.y < c0.top - 8 || b.y > c0.bottom + 8) { vbPoint(b.y < c0.netY ? "away" : "home"); if (msFb && msKat) vbPublishState(); return; }
+    if (b.z <= 0 && b.vz < 0) { b.z = 0; vbPoint(b.y < c0.netY ? "away" : "home"); if (msFb && msKat) vbPublishState(); return; }
+    const ballSide = vbSide(b.y);
+    const nearHuman = (vbInside(p.x, p.y, 3) && vbSide(p.y) === ballSide && Math.hypot(p.x - b.x, p.y - b.y) < 47) || v.bots.some(q => q.team === ballSide && q.occupant && Math.hypot(q.occupant.x - b.x, q.occupant.y - b.y) < 47);
+    const defenders = v.bots.filter(q => q.team === ballSide && !q.occupant);
     let nearest = null, nearestD = 1e9;
     for (const bot of defenders) {
       let tx = bot.bx, ty = bot.by;
-      if (b.inPlay && (!homePlayerNear || ballSide !== "home")) {
-        const d = Math.hypot(bot.x - b.x, bot.y - b.y);
-        if (d < nearestD) { nearestD = d; nearest = bot; }
-      }
+      if (b.inPlay && !nearHuman) { const d = Math.hypot(bot.x - b.x, bot.y - b.y); if (d < nearestD) { nearestD = d; nearest = bot; } }
       if (nearest === bot) {
         tx = vbClamp(b.x + b.vx * .12, c0.left + 24, c0.right - 24);
         ty = ballSide === "home" ? vbClamp(b.y + b.vy * .12, c0.top + 20, c0.netY - 18) : vbClamp(b.y + b.vy * .12, c0.netY + 18, c0.bottom - 18);
       }
       const dx = tx - bot.x, dy = ty - bot.y, dist = Math.hypot(dx, dy);
-      if (dist > 2) {
-        const step = Math.min(dist, 68 * dt); bot.x += dx / dist * step; bot.y += dy / dist * step;
-        bot.moving = 1; bot.yon = Math.abs(dx) > Math.abs(dy) * 1.25 ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0);
-        bot.ft += dt * 8; bot.f = [0, 1, 0, 3][(bot.ft | 0) % 4];
-      } else { bot.moving = 0; bot.f = 0; }
+      if (dist > 2) { const step = Math.min(dist, 72 * dt); bot.x += dx / dist * step; bot.y += dy / dist * step; bot.moving = 1; bot.yon = Math.abs(dx) > Math.abs(dy) * 1.25 ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); bot.ft += dt * 8; bot.f = [0, 1, 0, 3][(bot.ft | 0) % 4]; }
+      else { bot.moving = 0; bot.f = 0; }
     }
-    if (nearest && !homePlayerNear && b.cool <= 0 && b.z < 48 && Math.hypot(nearest.x - b.x, nearest.y - b.y) < 25 && nearest.cool <= 0) {
-      nearest.cool = .32; vbHitBot(nearest);
-    }
+    if (nearest && !nearHuman && b.cool <= 0 && b.z < 54 && Math.hypot(nearest.x - b.x, nearest.y - b.y) < 28 && nearest.cool <= 0) { nearest.cool = .32; vbHitBot(nearest); }
+    if (msFb && msKat) vbPublishState();
   };
   // ---------- Pazar, hayvanlar ve süsler ----------
   const flipC = cv => mk(cv.width, cv.height, g => { g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0); });
@@ -692,6 +816,20 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
       R(c, "#6e4526", 1, 38, 9, 3); R(c, "#6e4526", 74, 38, 9, 3); R(c, "#a9743f", 3, 36, 5, 2); R(c, "#a9743f", 76, 36, 5, 2);
       R(c, "#ffffff", 16, 7, 1, 2); R(c, "#ffffff", 67, 7, 1, 2);
     })), 42, 40, 36);
+    S.vbBall = [0, 1, 2, 3].map(frame => mk(24, 24, g => {
+      disk(g, 12, 12, 11, "#26343b"); disk(g, 12, 11, 10, "#f8f3df");
+      g.save(); g.translate(12, 11); g.rotate(frame * Math.PI / 2);
+      g.beginPath(); g.arc(0, 0, 9, 0, Math.PI * 2); g.clip();
+      // Dört renkli panel, katmanlı gölge ve belirgin dikiş çizgileri.
+      R(g, "#d84e48", -10, -10, 10, 10); R(g, "#f07869", -8, -9, 6, 2); R(g, "#a93837", -10, -1, 10, 1);
+      R(g, "#299b98", 0, -10, 10, 10); R(g, "#70d0c0", 2, -9, 6, 2); R(g, "#187b7b", 0, -1, 10, 1);
+      R(g, "#e5b84e", -10, 0, 10, 10); R(g, "#ffe18a", -8, 2, 6, 2); R(g, "#b9872d", -10, 8, 10, 2);
+      R(g, "#3e70b5", 0, 0, 10, 10); R(g, "#83b5ec", 2, 2, 6, 2); R(g, "#2b518d", 0, 8, 10, 2);
+      R(g, "#26343b", -10, -1, 20, 1); R(g, "#26343b", -1, -10, 1, 20);
+      R(g, "#334149", -8, -6, 1, 4); R(g, "#334149", 6, -8, 1, 4); R(g, "#334149", -7, 6, 4, 1); R(g, "#334149", 4, 7, 4, 1);
+      g.restore();
+      R(g, "#ffffff", 7, 4, 3, 1); R(g, "#fff9e8", 6, 5, 2, 1); R(g, "#d7d1bf", 16, 17, 2, 1);
+    }));
     S.sorf = golge(kon(mk(14, 40, c => { for (let y = 0; y < 38; y++) { const hw = Math.round(5.5 * Math.sqrt(1 - Math.pow((y - 19) / 19.5, 2))); R(c, y % 12 < 6 ? "#3fb5c9" : "#f4f0e4", 7 - hw, y, hw * 2, 1); R(c, "#e0584f", 6, y, 2, 1); } R(c, "#2b6f7a", 6, 33, 2, 4); R(c, "#0000002a", 7, 2, 4, 30); })), 7, 38, 6);
     S.kale = golge(kon(mk(26, 22, c => { R(c, "#e6c984", 2, 11, 22, 9); R(c, "#d2b46c", 2, 17, 22, 3); R(c, "#e6c984", 2, 5, 7, 8); R(c, "#e6c984", 17, 5, 7, 8); R(c, "#e6c984", 9, 8, 8, 6); for (const x of [2, 5, 17, 20]) R(c, "#c9a85a", x, 3, 2, 3); R(c, "#6e4526", 12, 1, 1, 8); R(c, "#d9534f", 13, 1, 5, 3); R(c, "#6e4526", 11, 14, 4, 6); })), 13, 20, 11);
   };
@@ -881,13 +1019,22 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     if (d < .45) L.push([1e9, () => { for (const b of kel) { const X = Q(b.x + Math.sin(t * .7 + b.ph) * 46 + ox), Y = Q(b.y + Math.cos(t * .9 + b.ph * 1.3) * 26 + Math.sin(t * 6 + b.ph) * 1.5 + oy); if (X > -6 && X < W + 6 && Y > -6 && Y < H + 6) { const fl = ((t * 9 + b.ph) | 0) % 2; R(c, b.c, X - 2, Y - fl, 2, 2 + fl); R(c, b.c, X + 1, Y - fl, 2, 2 + fl); R(c, "#2a1d14", X, Y, 1, 2); } } }]);
     for (const v of pazarci) if (gor(v.x, v.y, 30)) L.push([v.y, () => c.drawImage(kare(v.o, v.m ? v.yon : Math.abs(p.x - v.x) < 40 && Math.abs(p.y - v.y) < 30 ? (p.x < v.x ? 1 : 2) : 0, v.m ? v.f : 0), v.x + ox - 12, v.y + oy - 28)]);
     // Voleybol oyuncuları ve file, ana dünyanın derinlik sırasına eklenir.
-    for (const bot of beachVolley.bots) if (gor(bot.x, bot.y, 30)) L.push([bot.y, () => {
+    for (const bot of beachVolley.bots) if (!bot.occupant && gor(bot.x, bot.y, 30)) L.push([bot.y, () => {
       const lift = bot.jump > 0 ? Math.sin((1 - bot.jump / .22) * Math.PI) * 7 : 0;
       R(c, "rgba(25,35,24,.24)", bot.x + ox - 8, bot.y + oy - 1, 16, 3);
       c.drawImage(kare(bot.o, bot.yon, bot.moving ? bot.f : 0), Q(bot.x + ox - 12), Q(bot.y + oy - 28 - lift));
       if (bot.swing > 0) { c.fillStyle = "#fff4d8"; c.fillRect(Q(bot.x + ox + (bot.yon === 1 ? -13 : 10)), Q(bot.y + oy - 17 - lift), 3, 3); }
     }]);
     const vc = beachVolley.court;
+    if (gor(vc.cx, vc.netY, vc.width / 2 + 20)) L.push([vc.top + 1, () => {
+      const fx = Q(vc.left + ox), fy = Q(vc.top + oy), fw = Q(vc.width), fh = Q(vc.height);
+      R(c, "#9a784d", fx, fy, fw, 2); R(c, "#fff1c9", fx + 1, fy, fw - 2, 1);
+      R(c, "#9a784d", fx, fy + fh - 2, fw, 2); R(c, "#fff1c9", fx + 1, fy + fh - 2, fw - 2, 1);
+      R(c, "#9a784d", fx, fy, 2, fh); R(c, "#fff1c9", fx, fy + 1, 1, fh - 2);
+      R(c, "#9a784d", fx + fw - 2, fy, 2, fh); R(c, "#fff1c9", fx + fw - 2, fy + 1, 1, fh - 2);
+      R(c, "#d9534f", fx - 2, fy - 2, 4, 4); R(c, "#2f8f6b", fx + fw - 2, fy - 2, 4, 4);
+      R(c, "#3f6fb5", fx - 2, fy + fh - 2, 4, 4); R(c, "#e8a33d", fx + fw - 2, fy + fh - 2, 4, 4);
+    }]);
     if (gor(vc.cx, vc.netY, vc.width / 2 + 20)) L.push([vc.netY, () => {
       const nx = vc.left + ox, ny = vc.netY + oy, nw = vc.width;
       R(c, "rgba(20,25,28,.18)", nx, ny, nw, 3);
@@ -900,12 +1047,10 @@ function msBulutKaydet(fl) { try { if (!msFb || !msYuk) return; const yaz = () =
     }]);
     const vb = beachVolley.ball;
     if (gor(vb.x, vb.y, 30)) L.push([vb.y + 1, () => {
-      const bx = Q(vb.x + ox), by = Q(vb.y + oy), bz = Q(vb.z), r0 = 5;
-      R(c, "rgba(22,34,31,.25)", bx - 6, by + 2, 12, 3);
-      c.fillStyle = "#fffdf4"; c.beginPath(); c.arc(bx, by - bz, r0, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = "#d9534f"; c.lineWidth = 1.35; c.beginPath();
-      c.arc(bx - 1, by - bz, r0 - .7, vb.spin, vb.spin + 2.1); c.moveTo(bx - 4, by - bz - 2); c.quadraticCurveTo(bx, by - bz + 1, bx + 4, by - bz + 2); c.stroke();
-      c.fillStyle = "#ffffffaa"; c.fillRect(bx - 2, by - bz - 3, 2, 1);
+      const bx = Q(vb.x + ox), by = Q(vb.y + oy), bz = Q(vb.z);
+      const sh = Math.max(4, 14 - bz * .12);
+      R(c, "rgba(22,34,31,.28)", bx - sh / 2, by + 2, sh, 3);
+      c.drawImage(S.vbBall[((vb.spin * 1.25) | 0) & 3], bx - 12, by - bz - 12);
     }]);
     if (beachVolley.messageT > 0 && gor(vc.cx, vc.netY, vc.width)) L.push([vc.top - 8, () => {
       const tx = vc.cx + ox, ty = vc.top + oy - 26;
@@ -1723,8 +1868,8 @@ addEventListener("keydown", msKd, true);
 // ---------- Çok oyunculu: Firebase Realtime Database (oyuncular, çarpışma, bulut kayıt) ----------
 const msUz = new Map(), msRk = v => typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v);
 const msOK = str => { const r = {}; try { const o = JSON.parse(str); for (const a of ["sac", "gom", "ten", "pant"]) if (msRk(o[a])) r[a] = o[a]; for (const a of ["stil", "kiy", "sap", "cins", "sak"]) if (Number.isInteger(o[a]) && o[a] >= 0 && o[a] < 40) r[a] = o[a]; } catch (_) {} return { sac: "#5a3a22", stil: 1, gom: "#6c3df4", kiy: 0, sap: 0, ten: "#f1c9a0", pant: "#44558f", ...r }; };
-const msAl = sn => { const u = sn.key, v = sn.val(); if (u === kimlik || !v || typeof v.x !== "number" || typeof v.y !== "number") return; let r = msUz.get(u); if (!r) { r = { u, x: v.x, y: v.y, yon: 0, f: 0, ft: 0, o: msOK("{}"), ad: "", lt: 0 }; msUz.set(u, r); } r.tx = v.x; r.ty = v.y; r.yon = (v.d | 0) & 3; r.s = v.s | 0; r.fi = v.f | 0; r.ar = (v.r | 0) === 1 || (v.r | 0) === 2 ? v.r | 0 : 0; r.ad = String(v.a || "").slice(0, 24); if (typeof v.o === "string" && v.o !== r.os) { r.os = v.o; r.o = msOK(v.o); } r.lt = performance.now(); };
-const msUzak = dt => { const n = performance.now(); for (const [id, r] of msUz) { if (n - r.lt > 600000) { msUz.delete(id); continue; } const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy); if (d > 120 || r.s) { r.x = r.tx; r.y = r.ty; } else if (d > .3) { const st = Math.min(d, Math.max(66, d * 7) * dt); r.x += dx / d * st; r.y += dy / d * st; } if (d > 1.5) r.mt = n; if (n - (r.mt || 0) < 180) { r.ft += dt * 7.5; r.f = [0, 1, 0, 3][(r.ft | 0) % 4]; } else { r.f = 0; r.ft = 0; } } if (uzak.length !== msUz.size || !uzak.every(u => msUz.get(u.u) === u)) { uzak.length = 0; for (const r of msUz.values()) uzak.push(r); } };
+const msAl = sn => { const u = sn.key, v = sn.val(); if (u === kimlik || !v || typeof v.x !== "number" || typeof v.y !== "number") return; let r = msUz.get(u); if (!r) { r = { u, x: v.x, y: v.y, yon: 0, f: 0, ft: 0, o: msOK("{}"), ad: "", lt: 0, vh: 0, vbSwing: 0 }; msUz.set(u, r); } r.tx = v.x; r.ty = v.y; r.yon = (v.d | 0) & 3; r.s = v.s | 0; r.fi = v.f | 0; r.ar = (v.r | 0) === 1 || (v.r | 0) === 2 ? v.r | 0 : 0; r.ad = String(v.a || "").slice(0, 24); const vh = v.h | 0; if (vh !== (r.vh | 0)) r.vbSwing = .3; r.vh = vh; if (typeof v.o === "string" && v.o !== r.os) { r.os = v.o; r.o = msOK(v.o); } r.lt = performance.now(); };
+const msUzak = dt => { const n = performance.now(); for (const [id, r] of msUz) { if (n - r.lt > 600000) { msUz.delete(id); continue; } const dx = r.tx - r.x, dy = r.ty - r.y, d = Math.hypot(dx, dy); if (d > 120 || r.s) { r.x = r.tx; r.y = r.ty; } else if (d > .3) { const st = Math.min(d, Math.max(66, d * 7) * dt); r.x += dx / d * st; r.y += dy / d * st; } if (d > 1.5) r.mt = n; if (n - (r.mt || 0) < 180) { r.ft += dt * 7.5; r.f = [0, 1, 0, 3][(r.ft | 0) % 4]; } else { r.f = 0; r.ft = 0; } r.vbSwing = Math.max(0, (r.vbSwing || 0) - dt); } if (uzak.length !== msUz.size || !uzak.every(u => msUz.get(u.u) === u)) { uzak.length = 0; for (const r of msUz.values()) uzak.push(r); } };
 const uCarp = (x, y) => { for (const u of uzak) { if (u.ar) continue; const dn = Math.hypot(x - u.x, (y - u.y) * 1.3), dc = Math.hypot(p.x - u.x, (p.y - u.y) * 1.3); if (dn < 11 && dn < dc) return true; } return false; };
 const MSF = {}; ("A:.#.|#.#|###|#.#|#.#;B:##.|#.#|##.|#.#|##.;C:.##|#..|#..|#..|.##;D:##.|#.#|#.#|#.#|##.;E:###|#..|##.|#..|###;F:###|#..|##.|#..|#..;G:.##|#..|#.#|#.#|.##;H:#.#|#.#|###|#.#|#.#;I:###|.#.|.#.|.#.|###;J:..#|..#|..#|#.#|.#.;K:#.#|#.#|##.|#.#|#.#;L:#..|#..|#..|#..|###;M:#...#|##.##|#.#.#|#...#|#...#;N:#..#|##.#|#.##|#..#|#..#;O:.#.|#.#|#.#|#.#|.#.;P:##.|#.#|##.|#..|#..;Q:.#.|#.#|#.#|##.|.##;R:##.|#.#|##.|#.#|#.#;S:.##|#..|.#.|..#|##.;T:###|.#.|.#.|.#.|.#.;U:#.#|#.#|#.#|#.#|###;V:#.#|#.#|#.#|#.#|.#.;W:#...#|#...#|#.#.#|##.##|#...#;X:#.#|#.#|.#.|#.#|#.#;Y:#.#|#.#|.#.|.#.|.#.;Z:###|..#|.#.|#..|###;0:###|#.#|#.#|#.#|###;1:.#.|##.|.#.|.#.|###;2:##.|..#|.#.|#..|###;3:##.|..#|.#.|..#|##.;4:#.#|#.#|###|..#|..#;5:###|#..|##.|..#|##.;6:.##|#..|###|#.#|###;7:###|..#|.#.|.#.|.#.;8:###|#.#|###|#.#|###;9:###|#.#|###|..#|##.;.:.|.|.|.|#;-:...|...|###|...|...;_:...|...|...|...|###;?:##.|..#|.#.|...|.#.").split(";").forEach(s => { MSF[s[0]] = s.slice(2).split("|"); });
 const MSD = { "Ç": ["C", "b"], "Ş": ["S", "b"], "Ğ": ["G", "g"], "İ": ["I", "d"], "Ö": ["O", "u"], "Ü": ["U", "u"] };
@@ -1740,6 +1885,7 @@ const msUzCiz = (u, t, ox, oy, Q) => { const X = Q(u.x) + ox, Y = Q(u.y) + oy; m
   if (u.s >= 2) { const ham = u.s === 3, XX = Math.round(u.x + ox), YY = Math.round(u.y + 2 + oy), sw = Math.round(Math.sin(t * (ham ? 1.4 : .9)) * (ham ? 1.5 : .6)), cy = (ham ? YY - 13 : YY - 12) + sw, zz = ((t * 5) | 0) % 20;
     c.drawImage(yatKare(u.o), XX - 16, cy - 13); msEt(u.ad, XX, cy - 17); c.globalAlpha = 1 - zz / 20; msTx(c, "Z", Math.round(XX - 15 - zz * .3), Math.round(cy - 24 - zz * .8), "#f4f0e4"); c.globalAlpha = 1; return; }
   c.drawImage(kare(u.o, u.yon, u.f), X - 12, Y - 28); msEt(u.ad, X, Y - 31);
+  if (u.vbSwing > 0) { c.strokeStyle = "#fff4d8"; c.lineWidth = 1.5; c.beginPath(); c.arc(X + (u.yon === 1 ? -9 : 9), Y - 20, 8, -.8, .8); c.stroke(); }
   if (u.fi) { const D = [[0, 26], [-28, 4], [28, 4], [0, -26]][(u.fi - 1) & 3], hx = u.x + (D[0] > 0 ? 9 : D[0] < 0 ? -9 : 0), hy = u.y - 14, bx = u.x + D[0], by = u.y + D[1] + Math.sin(t * 3);
     for (let i = 0; i <= 14; i++) { const q = i / 14; R(c, "#f4f0e4", Math.round(hx + (bx - hx) * q + ox), Math.round(hy + (by - hy) * q + Math.sin(q * 3.14) * -5 + oy), 1, 1); } R(c, "#f4f0e4", Math.round(bx + ox) - 1, Math.round(by + oy) - 3, 3, 2); R(c, "#d9534f", Math.round(bx + ox) - 1, Math.round(by + oy) - 1, 3, 2); } };
 // ---------- Mini harita ----------
@@ -1759,6 +1905,7 @@ const msMmYap = a => { const off = a ? 80 : 0, rows = a ? 112 : 76; return mk(12
     if (t === "ag" || t === "cam" || t === "cinar" || t === "palm" || t === "calı") R(g, t === "palm" ? "#3f9a5a" : "#2f7a3d", x, y, 1, 1); else if (t === "kaya" || t === "dag") R(g, "#8f8f98", x, y, 1, 1);
     else if (t === "cesme" || t === "bcesme") R(g, "#a8e0f4", x, y, 1, 1); else if (t === "fener") R(g, "#ffd257", x, y, 1, 1); else if (t === "tekne" || t === "yelken") R(g, "#f4f0e4", x, y, 1, 1); }
   for (const e of evler) { const y = e.y - off; if (y < 1 || y > rows - 4) continue; R(g, "#10231b", e.x - 1, y - 1, 7, 6); R(g, e.cati || "#b4453e", e.x, y, 5, 2); R(g, e.duvar || "#e9d9b0", e.x, y + 2, 5, 2); }
+  if (a) { R(g, "#1d3a2f", 91, 54, 18, 10); R(g, "#f4f0e4", 92, 55, 16, 8); R(g, "#e6cf98", 93, 56, 14, 6); R(g, "#d9534f", 99, 56, 1, 6); R(g, "#2f8f6b", 92, 55, 1, 1); }
   if (a) { const y = 45; R(g, "#10231b", 45, y - 1, 10, 8); R(g, "#c9453f", 46, y, 8, 3); R(g, "#f4f0e4", 46, y + 3, 8, 1); R(g, "#d2a46a", 46, y + 4, 8, 2); } }); };
 const msHead = o => { const key = (o.sac || "") + (o.ten || "") + (o.sap | 0); return msHC[key] || (msHC[key] = mk(7, 7, g => { const sh = [".HHH.", "HHHHH", "HSSSH", "SESES", ".SSS."], pk = { H: o.sac || "#5a3a22", S: o.ten || "#f1c9a0", E: "#2a1d14" };
   for (const [dx, dy] of [[0, 1], [2, 1], [1, 0], [1, 2], [0, 0], [2, 0], [0, 2], [2, 2]]) sh.forEach((r, j) => { for (let i = 0; i < 5; i++) if (r[i] !== ".") R(g, "#10231b", i + dx, j + dy, 1, 1); });
@@ -1812,7 +1959,7 @@ const msHarAc = () => {
 const msSade = o => { const r = {}; for (const a of ["sac", "gom", "ten", "pant", "stil", "kiy", "sap", "cins", "sak"]) if (o[a] != null) r[a] = o[a]; return r; }, msHt = e => { msHata++; msOd = 0; msSon = ""; console.error("MH yazma hatası", e); const n = performance.now(); if (!msHt.t || n - msHt.t > 8000) { msHt.t = n;  } }, msOk = () => { if (!window.__mhOk) { window.__mhOk = 1;  } };
 const msUygula = nk => { for (const a of Object.keys(k)) delete k[a]; Object.assign(k, nk); if (!k.env) k.env = {}; k.para = k.para | 0; if (typeof k.tok !== "number") k.tok = 80; benO = null; msHud(); msTok(); try { localStorage.setItem(KEY, JSON.stringify(k)); } catch (_) {} };
 let msSon = "", msHb = 0;
-const msGonder = () => { try { if (svAktif || !msFb || !msKat || !basladi || (msHata > 6 && performance.now() - msHb < 15000) || kok.isConnected === false) return; const n = performance.now(), x = Math.round(p.x), y = Math.round(p.y), ar = arSur ? 1 : arYol ? 2 : 0, d = ar === 1 ? (p.arYn == null ? 2 : p.arYn) : p.yon | 0, m = (p.sp || 0) > .05 ? 1 : 0, j = k.job || "", ss = yat ? (yat.n.t === "hamak" ? 3 : 2) : otur ? 1 : 0, fi = (msMg && msMg.d) ? (p.yon | 0) + 1 : 0, key = x + "," + y + "," + d + m + j + ss + fi + ar; if (key === msSon && n - msHb < 12000) return; msSon = key; msHb = n; const r = msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik); if (!msOd) { msOd = 1; msFb.set(r, { a: adim, x, y, d, m, j, s: ss, f: fi, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); msFb.onDisconnect(r).remove(); } else msFb.update(r, { a: adim, x, y, d, m, j, s: ss, f: fi, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); } catch (_) {} };
+const msGonder = () => { try { if (svAktif || !msFb || !msKat || !basladi || (msHata > 6 && performance.now() - msHb < 15000) || kok.isConnected === false) return; const n = performance.now(), x = Math.round(p.x), y = Math.round(p.y), ar = arSur ? 1 : arYol ? 2 : 0, d = ar === 1 ? (p.arYn == null ? 2 : p.arYn) : p.yon | 0, m = (p.sp || 0) > .05 ? 1 : 0, j = k.job || "", ss = yat ? (yat.n.t === "hamak" ? 3 : 2) : otur ? 1 : 0, fi = (msMg && msMg.d) ? (p.yon | 0) + 1 : 0, h = p.vbHitSeq | 0, key = x + "," + y + "," + d + m + j + ss + fi + ar + "," + h; if (key === msSon && n - msHb < 12000) return; msSon = key; msHb = n; const r = msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik); if (!msOd) { msOd = 1; msFb.set(r, { a: adim, x, y, d, m, j, s: ss, f: fi, h, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); msFb.onDisconnect(r).remove(); } else msFb.update(r, { a: adim, x, y, d, m, j, s: ss, f: fi, h, r: ar || null, o: JSON.stringify(msSade(ben())), t: msFb.serverTimestamp() }).then(msOk).catch(msHt); } catch (_) {} };
 const msKapat = () => { clearInterval(msIv); msUnsub.splice(0).forEach(f => { try { f(); } catch (_) {} }); try { if (msFb && msOd) msFb.remove(msFb.ref(msFb.db, "mahalle/" + msOda + "/" + kimlik)).catch(() => {}); } catch (_) {} msBulutKaydet(1); uzak.length = 0; msUz.clear(); arYolcuEs.clear(); msKat = false; };
 const msEvRef = i => msFb.ref(msFb.db, "mahalleEvler/" + msOda + "/" + i);
 const msEvAl = async (i, si) => { if (!msFb) { bil("Sunucuya bağlanılamadı: " + (window.__mhErr || "?")); return true; } try { const r = await msFb.runTransaction(msEvRef(i), cur => { if (cur && cur.u && cur.u !== kimlik) return; return { u: kimlik, a: adim, s: si, t: Date.now() }; }); return !!r.committed; } catch (er) { console.error("MH ev kayıt hatası", er); window.__mhEvErr = String(er && (er.code || er.message) || "hata"); bil("Ev sunucuya yazılamadı: " + window.__mhEvErr); return false; } };
@@ -1825,7 +1972,7 @@ const msEvDinle = () => { crBasla(); const ev = msFb.ref(msFb.db, "mahalleEvler/
     evKur(a, v.s, ben2 ? adim : v.a, ben2 ? 1 : 0); } catch (_) {} };
   msUnsub.push(msFb.onChildAdded(ev, al, er => { console.error("MH ev okuma hatası", er); bil("Evler okunamadı: " + (er && (er.code || er.message))); }), msFb.onChildChanged(ev, al), msFb.onChildRemoved(ev, sn => { try { const a = ARSA[+sn.key]; if (a && a.ev) { if (a.ev.mine && k.evlerim) delete k.evlerim[+sn.key]; evSil(a); } } catch (_) {} }));
   msFb.get(ev).then(sn => { const v = sn.val() || {}; for (const [i, si] of Object.entries(k.evlerim || {})) if (!v[i]) msEvAl(+i, si); }).catch(er => { console.error("MH ev okuma hatası", er); bil("Evler okunamadı: " + (er && (er.code || er.message))); }); };
-const msKatil = () => { if (msKat) return; if (!msFb) return void msHaz.then(() => { if (msFb) msKatil(); }); msKat = true; setTimeout(() => { if (!msBag) { try { localStorage.setItem("mh_tr", msMod === "auto" ? "lp" : msMod === "lp" ? "ws" : "lp"); } catch (_) {}  } }, 10000); try { const od = msFb.ref(msFb.db, "mahalle/" + msOda); msUnsub.push(msFb.onChildAdded(od, msAl, e => console.error("MH okuma hatası", e)), msFb.onChildChanged(od, msAl), msFb.onChildRemoved(od, sn => { msUz.delete(sn.key); }), msFb.onValue(msFb.ref(msFb.db, ".info/connected"), s => { msBag = s.val() === true; if (msBag) msYenile(); }));
+const msKatil = () => { if (msKat) return; if (!msFb) return void msHaz.then(() => { if (msFb) msKatil(); }); msKat = true; setTimeout(() => { if (!msBag) { try { localStorage.setItem("mh_tr", msMod === "auto" ? "lp" : msMod === "lp" ? "ws" : "lp"); } catch (_) {}  } }, 10000); try { const od = msFb.ref(msFb.db, "mahalle/" + msOda); msUnsub.push(msFb.onChildAdded(od, msAl, e => console.error("MH okuma hatası", e)), msFb.onChildChanged(od, msAl), msFb.onChildRemoved(od, sn => { msUz.delete(sn.key); }), msFb.onValue(msFb.ref(msFb.db, ".info/connected"), s => { msBag = s.val() === true; if (msBag) msYenile(); }), vbSyncStart());
   msFb.get(od).then(sn => { let n = 0; sn.forEach(ch => { if (ch.key !== kimlik) n++; }); if (n) bil("Mahallede şu an " + n + " komşun çevrimiçi"); }).catch(() => {}); msIv = setInterval(msGonder, 120); msSohbetBaslat(); msEvDinle(); if (false) { const dbg = document.createElement("div"); dbg.style.cssText = "position:absolute;left:8px;top:56px;z-index:9;background:#000b;color:#fff;font:11px monospace;padding:3px 6px;pointer-events:none;max-width:70%"; kok.append(dbg); setInterval(() => { msFb.get(od).then(sn => { const l = []; sn.forEach(c => { const v = c.val() || {}; l.push((c.key === kimlik ? "BEN:" : "") + String(v.a || "?").slice(0, 6) + "/" + Math.round((Date.now() - v.t) / 1000) + "s"); }); dbg.textContent = "DB:" + l.length + " ekran:" + msUz.size + " " + l.join(" "); }).catch(e => { dbg.textContent = "DB hata " + (e && e.code); }); }, 4000); } ctx.leave && ctx.leave(msKapat); addEventListener("pagehide", msPh); } catch (_) {} };
 const msYenile = oku => { if (!msKat || !msFb) return; msOd = 0; msSon = ""; msHata = 0; if (!oku) return; const n = performance.now(); for (const r of msUz.values()) r.lt = n; msFb.get(msFb.ref(msFb.db, "mahalle/" + msOda)).then(sn => { const v = new Set(); sn.forEach(ch => { v.add(ch.key); msAl(ch); }); for (const id of [...msUz.keys()]) if (!v.has(id)) msUz.delete(id); }).catch(() => {}); };
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") msYenile(true); else msBulutKaydet(1); }); addEventListener("pageshow", () => msYenile(true)); addEventListener("online", () => msYenile(true));
