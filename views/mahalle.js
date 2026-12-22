@@ -1,4 +1,4 @@
-ac// ARABA: dikey sürüş çizimi yeniden yapıldı, at yan görünüşü detaylandırıldı, araba üstündeki ünlem kaldırıldı (2026-12-20)
+// ARABA: dikey sürüş çizimi yeniden yapıldı, at yan görünüşü detaylandırıldı, araba üstündeki ünlem kaldırıldı (2026-12-20)
 // BUILD 2026-12-20 (SAVAŞ: kılıçlar, Canavar Avcısı, Gölge Orman) | önceki: ONLINE KAPALI uyarısı
 // Salvea Mahallesi v3: piksel çiftlik köyü. Normal yükleme → cızırtı → piksel yükleme, çiftlik müziği, detaylı karakterler, piksel tuşlar.
 // Çok oyunculu katman sonraki adımda `uzak` listesine oyuncu ekleyerek bağlanacak. Metinler sabit; ad hesaptaki takma addan gelir.
@@ -52,7 +52,7 @@ const CSS = `.mh{--k:${PX(4)};--k8:${PX(8)};position:fixed;left:0;top:0;z-index:
 @media(prefers-reduced-motion:reduce){.mh *{animation:none!important}}`;
 // ---------- Ses ve müzik ----------
 // ---------- Ses (efekt) ve müzik: iki ayrı kanal ----------
-let ac, ana, sfxG, musG, sfxD, musD, nz, getD = () => 0, getZ = () => "köy"; const SV = [0, .35, .7, 1], LBL = ["Kapalı", "%35", "%70", "%100"]; let sfxL = 3, musL = 2; const mus = { on: false, nx: 0, h: 0, a: 0, P: null, bar: 0, last: "", lroot: 0, had: 0 };
+var ac, ana, sfxG, musG, sfxD, musD, nz, getD = () => 0, getZ = () => "köy"; const SV = [0, .35, .7, 1], LBL = ["Kapalı", "%35", "%70", "%100"]; let sfxL = 3, musL = 2; const mus = { on: false, nx: 0, h: 0, a: 0, P: null, bar: 0, last: "", lroot: 0, had: 0 };
 try { const a = localStorage.getItem("mh_sfx"), b = localStorage.getItem("mh_mus"), o = localStorage.getItem("mh_ses"); if (a != null && SV[+a] != null) sfxL = +a; else if (o === "0") sfxL = 0; if (b != null && SV[+b] != null) musL = +b; else if (o === "0") musL = 0; } catch (_) {}
 const seviye = () => { try { localStorage.setItem("mh_sfx", sfxL); localStorage.setItem("mh_mus", musL); } catch (_) {} if (ac) { const t = ac.currentTime; sfxG.gain.setTargetAtTime(SV[sfxL] * .9, t, .05); musG.gain.setTargetAtTime(SV[musL] * .8, t, .05); } };
 document.addEventListener("visibilitychange", () => { if (ac) (document.hidden ? ac.suspend() : ac.resume()).catch(() => {}); });
@@ -1167,7 +1167,7 @@ const msIk = (id, n, al) => { const d = document.createElement("div"); d.classNa
 const msYem = { sazan: 12, alabalik: 18, yayin: 35, domates: 8, havuc: 8, elma: 10, armut: 10, uzum: 8, simit: 20, ekmek: 25, sut: 15, yumurta: 12 };
 if (typeof k.tok !== "number") k.tok = 80;
 const msTok = () => { const nn = kok.querySelector("#mh-acn"); if (nn) nn.textContent = Math.round(k.tok) + "%"; const b = kok.querySelector("#mh-acb"); if (b) { b.style.width = Math.max(0, k.tok) + "%"; b.style.background = k.tok < 20 ? "#d9534f" : k.tok < 45 ? "#e8a33d" : "#6fbf4a"; } };
-{ const ac = document.createElement("span"); ac.className = "mh-c"; ac.id = "mh-ac"; ac.innerHTML = '<canvas class="mh-ci" width="14" height="14"></canvas><i style="display:inline-block;width:54px;height:10px;border:2px solid #1d3a2f;background:#3a3a44;vertical-align:middle;margin:0 4px"><i id="mh-acb" style="display:block;height:100%"></i></i><b id="mh-acn" style="font-size:12px"></b>'; ac.querySelector("canvas").getContext("2d").drawImage(msI("simit"), 0, 0); ac.title = "Tokluk"; $("mh-u").append(ac); msTok();
+{ const toklukEl = document.createElement("span"); toklukEl.className = "mh-c"; toklukEl.id = "mh-ac"; toklukEl.innerHTML = '<canvas class="mh-ci" width="14" height="14"></canvas><i style="display:inline-block;width:54px;height:10px;border:2px solid #1d3a2f;background:#3a3a44;vertical-align:middle;margin:0 4px"><i id="mh-acb" style="display:block;height:100%"></i></i><b id="mh-acn" style="font-size:12px"></b>'; toklukEl.querySelector("canvas").getContext("2d").drawImage(msI("simit"), 0, 0); toklukEl.title = "Tokluk"; $("mh-u").append(toklukEl); msTok();
   let sa = 0; const id = setInterval(() => { if (!kok.isConnected) return clearInterval(id); if (!basladi || dur || geciste) return; const o = k.tok; k.tok = Math.max(0, k.tok - .06); if (o >= 20 && k.tok < 20) bil("Karnın acıkıyor…"); if (o > 0 && k.tok === 0) bil("Çok açsın! Yavaş yürüyorsun, bir şeyler ye"); msTok(); if (++sa % 20 === 0) kaydet(); }, 1000); }
 let msMg = null;
 Object.defineProperty(ETIKET, "is", { get: () => msMg ? msMg.lb : (msJb() || {}).ey || "Çalış" });
