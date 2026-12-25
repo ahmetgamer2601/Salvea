@@ -10,6 +10,10 @@ import { onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-
 const $g = id => document.getElementById(id);
 const splashKapat = () => { if (window.Acilis) Acilis.tamam(); const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
+// Mahalle büyük bir dosya: canlı bağlantı kütüphanesi yanında istenir, indirme yarıda koparsa bir kez daha denenir
+const mahalleAl = () => { const u = "./views/mahalle.js?v=46", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+  if (!document.querySelector(`link[href="${s}"]`)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = s; document.head.append(l); }
+  return import(u).catch(() => new Promise(r => setTimeout(r, 900)).then(() => import(u + "&d=1"))); };
 const ROTA = {
   home: { key: "home", mod: me => me.role === "teacher" ? import("./views/teacher.js") : import("./views/student.js") },
   akis: { key: "akis", baslik: "Keşfet", mod: () => import("./views/akis.js") },
@@ -21,7 +25,7 @@ const ROTA = {
   kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
   oyunlar: { key: "oyunlar", baslik: "Ortak Oyunlar", mod: () => import("./views/oyunlar.js") },
   bahce: { key: "oyunlar", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
-  mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: () => import("./views/mahalle.js?v=45") },
+  mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: mahalleAl },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
@@ -88,7 +92,8 @@ async function render() {
   durdur(); bar.hidden = false;
   const m = $g("msg"); m.className = "msg"; m.textContent = "";
   let mod;
-  try { mod = await r.mod(me); } catch (e) { if (t === tok) { bar.hidden = true; hataSayfasi("yukleme", e.code || e.message || ""); } return; }
+  const bekleT = rota === "mahalle" ? setTimeout(() => { if (t !== tok) return; const d = document.createElement("div"); d.className = "empty"; d.setAttribute("role", "status"); d.textContent = "Mahalle indiriliyor…"; view.replaceChildren(d); splashKapat(); }, 350) : 0;
+  try { mod = await r.mod(me); } catch (e) { if (t === tok) { bar.hidden = true; hataSayfasi("yukleme", e.code || e.message || ""); } return; } finally { clearTimeout(bekleT); }
   if (t !== tok) return;
   const root = document.createElement("div"); root.className = "view v-" + rota; root.innerHTML = mod.html;
   view.replaceChildren(root);
@@ -96,13 +101,14 @@ async function render() {
   document.body.classList.toggle("chatmode", rota === "sohbet");
   document.title = "Salvea · " + (r.baslik || (me.role === "teacher" ? "Panel" : "Ana sayfa"));
   window.__route = rota; setActive(r.key); window.scrollTo(0, 0);
-  setTimeout(() => { if (t === tok) splashKapat(); }, 2500);   // veri geç gelse de logo ekranı sayfayı örtmesin
+  setTimeout(() => { if (t === tok) splashKapat(); }, rota === "mahalle" ? 200 : 2500);   // veri geç gelse de logo ekranı sayfayı örtmesin
   try { await mod.default(baglam(root, query, t)); }
   catch (e) { console.error(e); if (t === tok) S.show("Sayfa tam yüklenemedi: " + (e.code || e.message)); }
   if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
   if (t === tok) bar.hidden = true;
   uyariDene();
   splashKapat();
+  if (rota === "oyunlar" && !cokYavas) bosta(() => onyukle("mahalle"));   // oyun listesindeyken mahalle arkada iner
 }
 
 // Bildirimler kapalıysa (3 günde bir) ince bir hatırlatma çubuğu göster
