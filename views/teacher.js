@@ -1,6 +1,7 @@
 // Görünüm: teacher (app.js yönlendiricisi tarafından yüklenir)
 import { auth, db } from "../firebase.js";
 import { bellekten, unut, DK } from "../okuma.js";
+import { sonCevaplar, tumCevaplar } from "../checkin-ozet.js";
 import { warnBanner } from "../eposta.js";
 import { generate, historyOf, takimAdlari } from "../takim.js";
 import { resize, avatar } from "../foto.js";
@@ -82,7 +83,7 @@ export default async function mount(ctx) {
 
   async function loadExtra() {
     const q = (c, ...w) => query(collection(db, c), where("okulId", "==", me.okulId), ...w);
-    try { checks = (await bellekten("checkinler", 10 * DK, q("checkinler"))).docs.map(d => d.data()); } catch (_) { checks = []; }
+    try { checks = await sonCevaplar(me.okulId); } catch (_) { checks = []; }
     try { yardim = (await getDocs(q("yardim", where("durum", "==", "yeni")))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (_) { yardim = []; }
   }
   const hatirlat = ak => { if (!ak) return []; const t = today(); const n = t > ak.bitis ? "Aktif dönemin süresi doldu. Yeni bir dönem kurup yayınlamanın zamanı." : days(t, ak.bitis) <= 3 ? "Dönem " + days(t, ak.bitis) + " gün içinde bitiyor. Yeni takımları hazırlamaya başlayabilirsin." : ""; return n ? [el("p", "note", n)] : []; };
@@ -132,8 +133,9 @@ export default async function mount(ctx) {
       btn.onclick = () => { $("q").value = nm(s); ctx.root.querySelector('[data-tab="ogr"]').click(); renderStudents(); };
       row.append(a, ch, btn); parts.push(row); });
     const csv = el("button", "btn ghost sm", "Check-in verilerini indir (CSV)"); csv.type = "button"; csv.style.marginTop = "18px";
-    csv.onclick = () => { const rows = [["kod", "sinif", "etiket", "hafta", "ruh_1_5", "yalnizlik_0_10", "konusma"]];
-      checks.forEach(c => { const s = byId[c.uid] || {}; rows.push([c.uid.slice(0, 6), s.sinif || "", labels[c.uid] || "yok", c.hafta, c.ruh, c.yalniz, c.konusma]); });
+    csv.onclick = async () => { csv.disabled = true; let tum; try { tum = await tumCevaplar(me.okulId); } catch (e) { return show("Cevaplar okunamadı: " + (e.code || e.message)); } finally { csv.disabled = false; }
+      const rows = [["kod", "sinif", "etiket", "hafta", "ruh_1_5", "yalnizlik_0_10", "konusma"]];
+      tum.forEach(c => { const s = byId[c.uid] || {}; rows.push([c.uid.slice(0, 6), s.sinif || "", labels[c.uid] || "yok", c.hafta, c.ruh, c.yalniz, c.konusma]); });
       // Excel'de =, +, -, @ ile başlayan hücreler formül sayılır; başına ' koyarak metne çeviririz
       const csvHucre = v => { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
       const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + rows.map(r => r.map(csvHucre).join(",")).join("\n")], { type: "text/csv" })); a.download = "salvea-checkin.csv"; a.click(); };

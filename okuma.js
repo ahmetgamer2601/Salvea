@@ -3,10 +3,10 @@
 import { getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 export const DK = 60e3;
 const H = new Map();
-// sure = 0: her zaman sunucudan okur, sonucu diğer sayfalar için saklar. Hatalı sonuç saklanmaz.
+// sure = 0: her zaman sunucudan okur, sonucu diğer sayfalar için saklar. Hatalı sonuç saklanmaz. sorgu yerine işlev de verilebilir.
 export function bellekten(anahtar, sure, sorgu) {
   const x = H.get(anahtar); if (x && Date.now() - x.t < sure) return x.p;
-  const y = { t: Date.now(), p: getDocs(sorgu) }; H.set(anahtar, y);
+  const y = { t: Date.now(), p: typeof sorgu === "function" ? sorgu() : getDocs(sorgu) }; H.set(anahtar, y);
   y.p.catch(() => { if (H.get(anahtar) === y) H.delete(anahtar); });
   return y.p;
 }

@@ -2,6 +2,7 @@
 import { auth, db } from "../firebase.js";
 import { bildir } from "../push.js";
 import { bellekten, unut, DK } from "../okuma.js";
+import { cevabimiYaz } from "../checkin-ozet.js";
 import { warnBanner } from "../eposta.js";
 import { ILGILER, AKTIVITELER, SORULAR, isoWeek } from "../veri.js";
 import { signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
@@ -163,7 +164,7 @@ export default async function mount(ctx) {
       if (ci.ruh === null || ci.yalniz === null || ci.konusma === null) return show("Lütfen üç soruyu da cevapla.");
       go.disabled = true;
       try { await setDoc(doc(db, "checkinler", me.uid + "_" + WEEK), { uid: me.uid, okulId: me.okulId || null, hafta: WEEK, gun: today(), ruh: ci.ruh, yalniz: ci.yalniz, konusma: ci.konusma, tarih: serverTimestamp() }); unut("checkinlerim");
-        chk = chk.filter(c => c.hafta !== WEEK).concat({ hafta: WEEK, ...ci }); show("Teşekkürler, cevabın kaydedildi.", true); renderNasil(); }
+        chk = chk.filter(c => c.hafta !== WEEK).concat({ hafta: WEEK, gun: today(), ...ci }); cevabimiYaz(me, chk); show("Teşekkürler, cevabın kaydedildi.", true); renderNasil(); }
       catch (e) { show("Kaydedilemedi: " + (e.code || e.message)); go.disabled = false; }
     };
     card.append(go);
