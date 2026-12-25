@@ -214,7 +214,106 @@ async function kuyrukIsle(env, q, n) {
   for (let k = 0; k < n; k++) { const dilim = (q.alicilar || []).slice(parti * DILIM, (parti + 1) * DILIM); if (!dilim.length) { await sil(env, "pushKuyruk/" + q.id); return; } await gonderDilim(env, dilim, q); parti++; }
   if (parti * DILIM >= (q.alicilar || []).length) await sil(env, "pushKuyruk/" + q.id); else await yaz(env, "pushKuyruk/" + q.id, { parti }, ["parti"]);
 }
+/* SORU ARKADAŞI: 16.00-18.59 (TR) arasında bekleyenleri eşler. Çalışma başına en çok 7 grup (alt istek sınırı). */
+export function grupla(liste) {
+  const k = [...liste], g = [], r = new Uint32Array(1);
+  for (let i = k.length - 1; i > 0; i--) { crypto.getRandomValues(r); const j = r[0] % (i + 1); [k[i], k[j]] = [k[j], k[i]]; }
+  while (k.length > 1) {
+    const a = k.shift(), yeni = x => !(a.gecmis || []).includes(x.id) && !(x.gecmis || []).includes(a.id);
+    let i = k.findIndex(x => yeni(x) && x.sinif !== a.sinif);
+    if (i < 0) i = k.findIndex(yeni);
+    const grup = [a, k.splice(Math.max(i, 0), 1)[0]];
+    if (k.length === 1) grup.push(k.pop());   // kimse açıkta kalmaz
+    g.push(grup);
+  }
+  return g;
+}
+async function soruEsiEslestir(env) {
+  const saat = new Date(Date.now() + 3 * 36e5).getUTCHours();
+  if (saat < 8 || saat > 21) return 0;   // 08.00-21.59 (TR)
+  const bekleyen = await sorgu(env, "soruEsiKatilim", [["bekliyor", "EQUAL", true]], 400); console.log("soruEsi bekleyen:", bekleyen.length);
+  const okullar = {}; for (const x of bekleyen) (okullar[x.okulId] ||= []).push(x);
+  let n = 0;
+  for (const [okulId, liste] of Object.entries(okullar)) {
+    for (const grup of grupla(liste)) {
+      if (n >= 7) return n;
+      n++;
+      const uygun = [];
+      for (const x of grup) {
+        const u = await oku(env, "users/" + x.id);
+        if (u && u.role === "student" && u.okulId === okulId && u.sinifOnay === true && u.engelli !== true) uygun.push(x);
+        else await yaz(env, "soruEsiKatilim/" + x.id, { bekliyor: false }, ["bekliyor"]);
+      }
+      if (uygun.length < 2) continue;
+      const id = crypto.randomUUID(), bit = new Date(Date.now() + 48 * 36e5), uyeler = uygun.map(x => x.id);
+      const harita = f => Object.fromEntries(uygun.map(x => [x.id, f(x)]));
+      await yaz(env, "soruEsi/" + id, { okulId, uyeler, kisi: harita(x => ({ ad: x.ad, sinif: x.sinif, tanisma: x.tanisma || {} })), bas: new Date(), bit, hedef: 20 * uyeler.length, say: harita(() => 0), mesajlar: [], paylas: [], engel: {}, sayildi: false });
+      for (const x of uygun) await yaz(env, "soruEsiKatilim/" + x.id, { bekliyor: false, esId: id, bit, gecmis: [...(x.gecmis || []), ...uyeler.filter(u => u !== x.id)].slice(-10) }, ["bekliyor", "esId", "bit", "gecmis"]);
+    }
+  }
+  return n;
+}
+/* SINIF ROZETLERİ: biten eşleşmeleri gece 03.00-05.59 (TR) arasında sınıf sayaçlarına işler (çalışma başına en çok 5 eşleşme). Eşikler istemcideki SINIF_ROZET ile aynı olmalı. */
+const SINIF_ROZET = [["sinifisinma", "toplam", 100], ["sinifruhu", "toplam", 500], ["gurur", "toplam", 2000], ["altin", "toplam", 5000], ["hedefavci", "tamam", 5], ["fabrika", "tamam", 20], ["capraz", "capraz", 3], ["kardes", "capraz", 8], ["kadro", "kadro", 20], ["aile", "kadro", 30]];
+async function sinifIsle(env) {
+  const saat = new Date(Date.now() + 3 * 36e5).getUTCHours(); if (saat < 3 || saat > 5) return 0;
+  const L = (await sorgu(env, "soruEsi", [["sayildi", "EQUAL", false]], 100)).filter(x => x.bit < Date.now()).slice(0, 5);
+  for (const e of L) {
+    const say = e.say || {}, kisi = e.kisi || {}, top = Object.values(say).reduce((a, b) => a + b, 0), siniflar = [...new Set(Object.values(kisi).map(k => k.sinif).filter(Boolean))];
+    await yaz(env, "soruEsi/" + e.id, { sayildi: true }, ["sayildi"]);   // önce işaretle: çift sayım olmasın
+    for (const k of siniflar) {
+      const yol = "sinifRozet/" + e.okulId + "_" + k, d = (await oku(env, yol)) || {}; d.toplam = d.toplam || 0; d.tamam = d.tamam || 0; d.eslesme = d.eslesme || 0; d.diger = d.diger || {}; d.kisiler = d.kisiler || {};
+      d.toplam += Object.keys(say).filter(u => (kisi[u] || {}).sinif === k).reduce((a, u) => a + say[u], 0); if (top >= e.hedef) d.tamam++; d.eslesme++;
+      siniflar.filter(x => x !== k).forEach(x => { d.diger[x] = 1; }); Object.keys(say).forEach(u => { if ((kisi[u] || {}).sinif === k) d.kisiler[u] = 1; });
+      d.capraz = Object.keys(d.diger).length; d.kadro = Object.keys(d.kisiler).length; d.rozet = SINIF_ROZET.filter(([, a, m]) => (d[a] || 0) >= m).map(r => r[0]);
+      await yaz(env, yol, { okulId: e.okulId, sinif: k, toplam: d.toplam, tamam: d.tamam, eslesme: d.eslesme, diger: d.diger, kisiler: d.kisiler, capraz: d.capraz, kadro: d.kadro, rozet: d.rozet, ts: new Date() }, ["okulId", "sinif", "toplam", "tamam", "eslesme", "diger", "kisiler", "capraz", "kadro", "rozet", "ts"]);
+    }
+  }
+  return L.length;
+}
+/* CANLI DESTEK bildirimi: öğrenci yazınca okulun öğretmenlerine, ekip yanıtlayınca öğrenciye. 22.00-08.00 (TR) sessiz, her yönde 10 dakikada en çok bir bildirim */
+async function destekBildir(env, uid, g) {
+  gerekli(g.id); const id = g.id, th = await oku(env, "destek/" + id);
+  if (!th || !(th.sonTs > Date.now() - 12e4)) return { gonderilen: 0 };
+  const saat = new Date(Date.now() + 3 * 36e5).getUTCHours(); if (saat >= 22 || saat < 8) return { gonderilen: 0, sessiz: true };
+  let hedef = [], baslik = "", onizleme = "", alan = "";
+  if (uid === id && th.sonRol === "ogr") {
+    alan = "bildYon"; if (Date.now() - (th[alan] || 0) < 6e5) return { gonderilen: 0 };
+    const ek = await sorgu(env, "users", [["okulId", "EQUAL", th.okulId], ["role", "EQUAL", "teacher"]], 60);
+    hedef = ek.filter(x => x.onayli === true && x.engelli !== true).map(x => x.id).slice(0, 15); baslik = "Yeni destek mesajı"; onizleme = th.ad + ": " + th.son;
+  } else if (th.sonRol === "yon") {
+    const u = await oku(env, "users/" + uid); if (!u || u.role !== "teacher" || u.onayli !== true || u.engelli === true || (u.okulId !== th.okulId && u.admin !== true)) return { gonderilen: 0 };
+    alan = "bildOgr"; if (Date.now() - (th[alan] || 0) < 6e5) return { gonderilen: 0 };
+    hedef = [id]; baslik = "Destek ekibinden yanıt"; onizleme = th.son;
+  } else return { gonderilen: 0 };
+  if (!hedef.length) return { gonderilen: 0 };
+  const r = await gonderDilim(env, hedef, { tur: "destek", baslik, metin: "Salvea'da yeni bir destek mesajın var", metinOnizleme: onizleme, url: uid === id ? "#/destekler" : "#/merkez?sekme=destek", tag: "destek" });
+  await yaz(env, "destek/" + id, { [alan]: Date.now() }, [alan]);
+  return { gonderilen: r.gonderilen };
+}
+/* SORU ARKADAŞI bildirimi: 22.00-08.00 (TR) sessiz, aynı kişiye 3 saatte en çok bir kez */
+async function soruEsiBildir(env, uid, g) {
+   gerekli(g.id); const es = await oku(env, "soruEsi/" + g.id);
+  if (!es || !(es.uyeler || []).includes(uid) || !(es.bit > Date.now())) return { gonderilen: 0 };
+  const saat = new Date(Date.now() + 3 * 36e5).getUTCHours(); if (saat >= 22 || saat < 8) return { gonderilen: 0, sessiz: true };
+  const diger = es.uyeler.filter(u => u !== uid && Date.now() - ((es.bild || {})[u] || 0) > 3 * 36e5); if (!diger.length) return { gonderilen: 0 };
+  const ad = ((es.kisi || {})[uid] || {}).ad || "Eşin", n = (es.say || {})[uid] || 0;
+  const r = await gonderDilim(env, diger, { tur: "soruEsi", baslik: "Soru arkadaşın çalışıyor", metin: "Soru arkadaşından haber var", metinOnizleme: ad + " şimdiye kadar " + n + " soru çözdü. Sıra sende!", url: "#/soruesi", tag: "soruesi" });
+  for (const u of diger) await yaz(env, "soruEsi/" + es.id, { bild: { [u]: Date.now() } }, ["bild.`" + u + "`"]);
+  return { gonderilen: r.gonderilen };
+}
+/* Ortak hedef tamamlanınca üyelerin sınıf hayvanlarına +5 (bir eşleşme için bir kez) */
+async function soruEsiBitir(env, uid, g) {
+  gerekli(g.id); const es = await oku(env, "soruEsi/" + g.id);
+  if (!es || !(es.uyeler || []).includes(uid) || es.odul) return { eklenen: 0 };
+  if (Object.values(es.say || {}).reduce((a, b) => a + b, 0) < es.hedef) return { eklenen: 0 };
+  await yaz(env, "soruEsi/" + es.id, { odul: true }, ["odul"]);   // önce işaretle: çift ödül olmasın
+  let n = 0; for (const k of new Set(Object.values(es.kisi || {}).map(x => x.sinif))) if (await petPuanVer(env, es.okulId, k, 1)) n++;
+  return { eklenen: n };
+}
 export async function zamanla(env) {
+  if (await sinifIsle(env).catch(e => { console.log("sinif HATA:", String(e && e.message || e)); return 0; })) return { is: "sinif" };
+  if (await soruEsiEslestir(env).catch(e => { console.log("soruEsi HATA:", String(e && e.message || e)); return 0; })) return { is: "soruEsi" };
   const { saat, gun } = trt(), kuyruk = await sorgu(env, "pushKuyruk", [], 3);
   if (kuyruk.length) { await kuyrukIsle(env, kuyruk[0], 2); return { is: "kuyruk" }; }   // her çalışmada tek tür iş (alt istek sınırı)
   const siniflar = await sorgu(env, "siniflar", [], 200), simdi = Date.now();
@@ -241,7 +340,7 @@ const LIMIT = { sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], go
 const sayac = new Map(), yinelen = new Map();
 export const __sifirla = () => { sayac.clear(); yinelen.clear(); };   // yalnızca testler için
 function sinir(uid, tur) { const [lim, pen] = LIMIT[tur] || [30, 60e3], n = Date.now(), k = uid + "|" + tur, a = (sayac.get(k) || []).filter(t => n - t < pen); if (a.length >= lim) return false; a.push(n); sayac.set(k, a); return true; }
-const cevap = (env, govde, durum = 200) => new Response(JSON.stringify(govde), { status: durum, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": env.IZIN_KOKEN || "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", Vary: "Origin" } });
+const cevap = (env, govde, durum = 200) => new Response(durum === 204 ? null : JSON.stringify(govde), { status: durum, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": env.IZIN_KOKEN || "*", "Access-Control-Allow-Headers": "Authorization, Content-Type", Vary: "Origin" } });
 async function sinifYetkisi(env, uid, g) {
   gerekli(g.sinif); const me = await oku(env, "users/" + uid), s = await oku(env, "siniflar/" + g.sinif); if (!me || !s) throw new Error("sınıf yok");
   if (!(me.admin === true || (me.role === "teacher" && me.onayli === true && me.okulId === s.okulId && [...(s.sinifOgretmenleri || []), ...(s.rehberOgretmenleri || [])].includes(uid)))) throw new Error("yetkin yok"); return s;
@@ -292,6 +391,9 @@ export default {
       const g = await istek.json(); if (typeof g.tur !== "string") throw new Error("tür yok"); if (!sinir(uid, g.tur)) return cevap(env, { hata: "çok fazla istek" }, 429);
       if (g.tur === "kapsama") return cevap(env, await kapsama(env, uid, g));
       if (g.tur === "salvionBitir") return cevap(env, await salvionBitir(env, uid, g));
+      if (g.tur === "soruEsi") return cevap(env, await soruEsiBildir(env, uid, g));
+      if (g.tur === "destekBildir") return cevap(env, await destekBildir(env, uid, g));
+      if (g.tur === "soruEsiBitir") return cevap(env, await soruEsiBitir(env, uid, g));
       if (g.tur === "sinifSohbet") return cevap(env, await sohbetSenkronla(env, await sinifYetkisi(env, uid, g)));
       if (g.tur === "soruGonder") { const s = await sinifYetkisi(env, uid, g); if (!s.sohbetId) { await sohbetSenkronla(env, s); s.sohbetId = "sinif_" + s.id; } return cevap(env, await soruGonder(env, s)); }
       const parti = Math.max(0, Math.min(500, +g.parti || 0)), yk = uid + "|" + g.tur + "|" + (g.id || g.sohbet || "") + "|" + (g.mesaj || "") + "|" + parti;
