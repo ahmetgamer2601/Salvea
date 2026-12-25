@@ -11,7 +11,12 @@ export function guard(role) {
   return new Promise(resolve => {
     let started = false;
     onAuthStateChanged(auth, async user => {
-      if (!user) return location.replace("index.html");   // başka sekmede çıkış yapılırsa da buraya düşer
+      if (!user) {   // başka sekmede çıkış yapılırsa da buraya düşer
+        // Bazı telefonlarda oturum deposu anlık okunamaz; açık sayfa hemen atılmaz, 3 sn sonra yeniden bakılır
+        if (started) await new Promise(r => setTimeout(r, 3000));
+        if (!auth.currentUser) location.replace("index.html");
+        return;
+      }
       if (started) return; started = true;
       try {
         const ref = doc(db, "users", user.uid), snap = await oku(ref), me = snap.data();
