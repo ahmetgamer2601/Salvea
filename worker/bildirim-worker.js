@@ -5,7 +5,9 @@ const b64u = { enc: b => { let s = ""; for (const x of new Uint8Array(b)) s += S
   dec: s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; } };
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 // İstemciden gelen kimlikler Firestore yoluna girmeden doğrulanır (yol enjeksiyonunu önler)
-const kimlikOk = s => typeof s === "string" && /^[A-Za-z0-9_-]{1,120}$/.test(s);
+// Sınıf kimlikleri Türkçe harf içerebilir ("..._Hazırlık-C"); "/" ve "." hiçbir zaman kabul edilmez
+const kimlikOk = s => typeof s === "string" && /^[\p{L}\p{N} _-]{1,120}$/u.test(s);
+const yolKod = yol => yol.split("/").map(encodeURIComponent).join("/");
 const gerekli = (...a) => { for (const x of a) if (!kimlikOk(x)) throw new Error("geçersiz kimlik"); };
 
 /* Web Push şifreleme (RFC 8291 / 8188, aes128gcm) */
@@ -64,7 +66,7 @@ const alan = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k,
 const tv = v => v == null ? { nullValue: null } : typeof v === "boolean" ? { booleanValue: v } : typeof v === "number" ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === "string" ? { stringValue: v } : v instanceof Date ? { timestampValue: v.toISOString() } : Array.isArray(v) ? { arrayValue: { values: v.map(tv) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tv(x)])) } };
 const kok = env => "https://firestore.googleapis.com/v1/projects/" + env.PROJE_ID + "/databases/(default)/documents";
 const baslik = async (env, ek = {}) => ({ Authorization: "Bearer " + await jeton(env), ...ek });
-async function oku(env, yol) { const r = await fetch(kok(env) + "/" + yol, { headers: await baslik(env) }); if (r.status === 404) return null; if (!r.ok) throw new Error("firestore " + r.status); return { id: yol.split("/").pop(), ...alan((await r.json()).fields) }; }
+async function oku(env, yol) { const r = await fetch(kok(env) + "/" + yolKod(yol), { headers: await baslik(env) }); if (r.status === 404) return null; if (!r.ok) throw new Error("firestore " + r.status); return { id: yol.split("/").pop(), ...alan((await r.json()).fields) }; }
 async function sorgu(env, koleksiyon, filtreler, limit = 300, sadeceId = false) {
   const f = filtreler.map(([yol, op, v]) => ({ fieldFilter: { field: { fieldPath: yol }, op, value: Array.isArray(v) ? { arrayValue: { values: v.map(x => ({ stringValue: x })) } } : typeof v === "boolean" ? { booleanValue: v } : { stringValue: v } } }));
   const parca = koleksiyon.split("/"), ad = parca.pop(), ust = parca.join("/");
@@ -72,9 +74,9 @@ async function sorgu(env, koleksiyon, filtreler, limit = 300, sadeceId = false) 
   if (!r.ok) throw new Error("sorgu " + r.status); return (await r.json()).filter(x => x.document).map(x => ({ id: x.document.name.split("/").pop(), ...alan(x.document.fields) }));
 }
 const govdeAlanlari = a => JSON.stringify({ fields: Object.fromEntries(Object.entries(a).map(([k, v]) => [k, tv(v)])) });
-async function yaz(env, yol, alanlar, maske) { const r = await fetch(kok(env) + "/" + yol + (maske ? "?" + maske.map(m => "updateMask.fieldPaths=" + encodeURIComponent(m)).join("&") : ""), { method: "PATCH", headers: await baslik(env, { "Content-Type": "application/json" }), body: govdeAlanlari(alanlar) }); if (!r.ok) throw new Error("yazma " + r.status); }
-async function ekle(env, kol, alanlar) { const r = await fetch(kok(env) + "/" + kol, { method: "POST", headers: await baslik(env, { "Content-Type": "application/json" }), body: govdeAlanlari(alanlar) }); if (!r.ok) throw new Error("ekleme " + r.status); return (await r.json()).name.split("/").pop(); }
-async function sil(env, yol) { await fetch(kok(env) + "/" + yol, { method: "DELETE", headers: await baslik(env) }); }
+async function yaz(env, yol, alanlar, maske) { const r = await fetch(kok(env) + "/" + yolKod(yol) + (maske ? "?" + maske.map(m => "updateMask.fieldPaths=" + encodeURIComponent(m)).join("&") : ""), { method: "PATCH", headers: await baslik(env, { "Content-Type": "application/json" }), body: govdeAlanlari(alanlar) }); if (!r.ok) throw new Error("yazma " + r.status); }
+async function ekle(env, kol, alanlar) { const r = await fetch(kok(env) + "/" + yolKod(kol), { method: "POST", headers: await baslik(env, { "Content-Type": "application/json" }), body: govdeAlanlari(alanlar) }); if (!r.ok) throw new Error("ekleme " + r.status); return (await r.json()).name.split("/").pop(); }
+async function sil(env, yol) { await fetch(kok(env) + "/" + yolKod(yol), { method: "DELETE", headers: await baslik(env) }); }
 
 /* Yardımcılar */
 const adOf = u => u ? (u.role === "teacher" ? u.ad + " " + u.soyad : u.takmaAd || u.ad) : "Birisi";
@@ -235,7 +237,7 @@ export async function zamanla(env) {
   return { is: "yok" };
 }
 /* İstek yöneticisi */
-const LIMIT = { sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [10, 3600e3], test: [10, 60e3] };
+const LIMIT = { sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [120, 3600e3], test: [10, 60e3] };
 const sayac = new Map(), yinelen = new Map();
 export const __sifirla = () => { sayac.clear(); yinelen.clear(); };   // yalnızca testler için
 function sinir(uid, tur) { const [lim, pen] = LIMIT[tur] || [30, 60e3], n = Date.now(), k = uid + "|" + tur, a = (sayac.get(k) || []).filter(t => n - t < pen); if (a.length >= lim) return false; a.push(n); sayac.set(k, a); return true; }
