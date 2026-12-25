@@ -1,7 +1,7 @@
 // Mahalle çizimlerinin ortak temeli ve yükleme sahnesi. Ağa ya da kullanıcı verisine erişmez.
 const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
-const mk = (w, h, f) => { const c = tuval(w, h); if (f) f(c.getContext("2d")); return c; };
+const mk = (w, h, f) => { const c = tuval(w, h); if (w * h <= 65536) c.getContext("2d", { willReadFrequently: true }); if (f) f(c.getContext("2d")); return c; };
 const yumusak = new WeakSet(), ikiz = new WeakMap();
 // Pikselleri okunacak sprite'lar işlemci belleğinde hazırlanır; GPU'dan geri okuma takılması olmaz.
 const mkS = (w, h, f) => { const c = tuval(w, h); const g = c.getContext("2d", { willReadFrequently: true }); yumusak.add(c); if (f) f(g); return c; };

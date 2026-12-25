@@ -11,7 +11,7 @@ const $g = id => document.getElementById(id);
 const splashKapat = () => { if (window.Acilis) Acilis.tamam(); const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
 // Mahalle büyük bir dosya: canlı bağlantı kütüphanesi yanında istenir, indirme yarıda koparsa bir kez daha denenir
-const mahalleAl = () => { const u = "./views/mahalle.js?v=57", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+const mahalleAl = () => { const u = "./views/mahalle.js?v=58", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
   if (!document.querySelector(`link[href="${s}"]`)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = s; document.head.append(l); }
   return import(u).catch(() => new Promise(r => setTimeout(r, 900)).then(() => import(u + "&d=1"))); };
 const ROTA = {
