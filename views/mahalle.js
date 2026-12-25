@@ -3501,7 +3501,8 @@ const msChGel = sn => { const v = sn.val(); if (!v || typeof v.m !== "string" ||
   if (!gizli) { const b = { l: msWrap(m), till: performance.now() + 6000, u: v.u }; EB8[v.u] = b; if (ben) msBubL = b; else { const r = msUz.get(v.u); if (r) r.bub = b; } }
   if (!ben && !msChAcik && msChHaz) { kok.querySelector(".ms-nk").style.display = "block"; nota(700, .05, .02, "sine", .004, false); } };
 const msSohbetBaslat = () => { try { const od = msFb.ref(msFb.db, "mahalleSohbet/" + msOda); msUnsub.push(msFb.onChildAdded(msFb.query(od, msFb.limitToLast(30)), msChGel)); setTimeout(() => { msChHaz = true; }, 2500);
-  msFb.get(msFb.query(od, msFb.orderByChild("t"), msFb.endAt(Date.now() - 11 * 60000), msFb.limitToFirst(25))).then(sn => sn.forEach(ch => { msFb.remove(ch.ref).catch(() => {}); })).catch(() => {}); } catch (_) {} };
+  // Eski mesajlar tek istekte silinir. Rastgele bekleme, aynı anda giren cihazların aynı mesajları silmeye çalışmasını önler.
+  setTimeout(() => { if (!kok.isConnected) return; msFb.get(msFb.query(od, msFb.orderByChild("t"), msFb.endAt(simdi8() - 11 * 60000), msFb.limitToFirst(50))).then(sn => { const o = {}; sn.forEach(ch => { o[ch.key] = null; }); return Object.keys(o).length ? msFb.update(od, o) : null; }).catch(() => {}); }, 4000 + Math.random() * 26000); } catch (_) {} };
 msChI.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); msChYolla(msChI.value); } else if (e.key === "Escape") msChKapa(); }); msChI.addEventListener("keyup", e => e.stopPropagation()); msChI.addEventListener("keypress", e => e.stopPropagation());
 msChEl.querySelector(".ms-chi .mh-bt").onclick = () => msChYolla(msChI.value);
 for (const q of []) { const b = document.createElement("button"); b.textContent = q; b.onclick = () => msChYolla(q); msChEl.querySelector(".ms-chq").append(b); }
