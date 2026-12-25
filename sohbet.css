@@ -159,3 +159,13 @@ body.chatmode:has(.app.inchat) .dock{display:none}
   .v-sohbet .app .main{display:flex;position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);z-index:70;transform:translate3d(100%,0,0);visibility:hidden;transition:transform .34s cubic-bezier(.22,.8,.2,1),visibility 0s linear .34s;will-change:transform;box-shadow:-14px 0 40px rgba(0,0,0,.2);overflow:hidden}
   .v-sohbet .app.inchat .main{display:flex;transform:none;visibility:visible;transition:transform .34s cubic-bezier(.22,.8,.2,1),visibility 0s}
 }
+/* ================= Uzun listelerde kaydırma ================= */
+.v-sohbet .app{grid-template-rows:minmax(0,1fr)}   /* satır içerik kadar uzamasın, liste kendi içinde kaysın */
+.v-sohbet .clist,.v-sohbet .msgs{-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}
+.v-sohbet .citem,.v-sohbet .msgs>*{flex-shrink:0}
+/* Alt menü yüzer: liste menünün altından kayar, son sohbet menünün üstünde durur */
+@media(max-width:760px){
+  .v-sohbet .app,.v-sohbet .app.inchat{height:100vh;height:100dvh}
+  .v-sohbet .clist{padding-bottom:calc(var(--dockh) + 40px + env(safe-area-inset-bottom))}
+}
+@media(min-width:761px) and (max-width:899px){.v-sohbet .app:not(.inchat){height:calc(var(--vvh,100dvh) - var(--dockh) - 28px - env(safe-area-inset-bottom))}.v-sohbet .app.inchat{height:var(--vvh,100dvh)}}

@@ -149,20 +149,36 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     if (c.son.foto) f.append(I("image", "mini"));
     const t = (c.son.metin || "").replace(/^💡 /, ""); if (c.son.metin && c.son.metin.startsWith("💡 ")) f.append(I("bulb", "mini")); f.append(c.son.foto && !c.son.metin ? "Fotoğraf" : t); return f;
   }
+  // Liste parmak altındayken yeniden çizilmez (dokunulan satır silinince telefonda kaydırma takılıyordu); kaydırma durunca güncellenir
+  let parmakListede = false, listeMesgul = false, listeBekliyor = false, listeZ = 0;
+  const listeBirak = () => { clearTimeout(listeZ); listeZ = setTimeout(() => { listeMesgul = false; if (listeBekliyor) renderList(); }, 250); };
+  { const cl = $("clist"), bit = () => { parmakListede = false; listeBirak(); };
+    cl.addEventListener("touchstart", () => { clearTimeout(listeZ); parmakListede = listeMesgul = true; }, { passive: true });
+    cl.addEventListener("touchend", bit, { passive: true }); cl.addEventListener("touchcancel", bit, { passive: true });
+    cl.addEventListener("scroll", () => { if (listeMesgul && !parmakListede) listeBirak(); }, { passive: true });
+    ctx.leave(() => clearTimeout(listeZ)); }
+  // Yalnızca değişen satırlar yenilenir, diğerleri yerinde kalır
+  function listeYaz(yeni) {
+    const cl = $("clist"), eski = new Map([...cl.children].filter(x => x.dataset.id).map(x => [x.dataset.id, x]));
+    const son = yeni.map(n => { const e = eski.get(n.dataset.id); return e && e.outerHTML === n.outerHTML ? e : n; }), kalan = new Set(son);
+    [...cl.children].forEach(x => { if (!kalan.has(x)) x.remove(); });
+    son.forEach((n, i) => { if (cl.children[i] !== n) cl.insertBefore(n, cl.children[i] || null); });
+  }
   function renderList() {
     rozet();
+    if (listeMesgul) { listeBekliyor = true; return; } listeBekliyor = false;
     // Kendi "sil / listemden kaldır" tercihim: özel mesaj ve takım sohbetlerinde, yeni mesaj gelene kadar listeden kalkar (sınıf sohbeti hiç kalkmaz; öğretmenin herkes için temizlemesi listeyi etkilemez)
     const benGizli = c => (c.tur === "dm" || c.tur === "takim") && T(c.gizli && c.gizli[me.uid]) && T(c.gizli[me.uid]) >= T(c.sonTs);
     const list = Object.values(chats).filter(c => !benGizli(c)).sort((a, b) => (T(b.sonTs) || T(b.olusturma)) - (T(a.sonTs) || T(a.olusturma)));
     if (!list.length) return $("clist").replaceChildren(el("div", "emptym kucuk", "Henüz sohbetin yok. Artı düğmesiyle rehber öğretmenine yazabilirsin."));
-    $("clist").replaceChildren(...list.map(c => {
+    listeYaz(list.map(c => {
       const b = el("button", "citem" + (c.id === curId ? " on" : "") + (unread(c) ? " un" : "")), mid = el("div", "cm"), nm = el("div", "t", title(c)), tm = el("div", "tm"), p = el("div", "p");
       b.type = "button"; if (closed(c)) nm.append(el("span", "clo", "kapandı"));
       p.append(onizleme(c)); mid.append(nm, p);
       if (c.sonTs && c.son) tm.append(el("div", "", hm(T(c.sonTs)))); if (unread(c)) tm.append(el("span", "udot")); { const sr = seriHesapla(c); if (sr.n >= 2) tm.append(seriChip(sr.n, sr.tehlike)); }
       if (unread(c) && seen[c.id] && seen[c.id] !== T(c.sonTs) && c.id !== curId) b.classList.add("flash");
       seen[c.id] = T(c.sonTs);
-      b.append(avc(c), mid, tm); b.onclick = () => open(c.id); return b;
+      b.dataset.id = c.id; b.append(avc(c), mid, tm); b.onclick = () => open(c.id); return b;
     }));
   }
 
@@ -278,9 +294,9 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   }
   function yenidenCiz() {
     const box = $("msgs"), h0 = box.scrollHeight, t0 = box.scrollTop;
-    box.replaceChildren(); nodes = new Map(); lastDay = ""; firstLoad = true;
-    paint(); eskiDugme();
-    box.scrollTop = t0 + (box.scrollHeight - h0);   // okuduğun yerde kal
+    hazir = nodes; box.replaceChildren(); nodes = new Map(); lastDay = ""; firstLoad = true;   // çizilmiş mesajlar aynen kullanılır, fotoğraflar yeniden yüklenmez
+    paint(); hazir = null; eskiDugme();
+    altta = false; box.scrollTop = t0 + (box.scrollHeight - h0);   // okuduğun yerde kal
   }
   async function eskiYukle() {
     const cid = curId; if (!cid || !ank || eskiYukleniyor) return;
@@ -302,6 +318,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     return n === o.length && n > 0 ? "r" : n > 0 ? "h" : "s";
   }
   const sigOf = m => [m.silindi, T(m.ts), m.pending, readState(m), m.foto ? 1 : 0, ayar().okunduGizle].join("|");
+  let hazir = null, altta = true;   // altta: kullanıcı en son mesajları mı okuyor
   function paint() {
     const box = $("msgs"), first = firstLoad, near = box.scrollHeight - box.scrollTop - box.clientHeight < 150, ids = new Set(msgs.map(m => m.id));
     nodes.forEach((n, id) => { if (!ids.has(id)) { n.remove(); nodes.delete(id); } });
@@ -310,11 +327,12 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
       let n = nodes.get(m.id);
       if (!n) {
         const d = dayLabel(T(m.ts) || Date.now()); if (d !== lastDay) { box.append(el("div", "sep", d)); lastDay = d; }
-        n = el("div", "row " + (m.uid === me.uid ? "me" : "them") + (first ? "" : " anim")); n.dataset.id = m.id; nodes.set(m.id, n); box.append(n); added = true; if (m.uid === me.uid) mine = true;
+        n = (hazir && hazir.get(m.id)) || el("div", "row " + (m.uid === me.uid ? "me" : "them") + (first ? "" : " anim")); n.dataset.id = m.id; nodes.set(m.id, n); box.append(n); added = true; if (m.uid === me.uid) mine = true;
       }
       const sig = sigOf(m); if (n._sig !== sig) { n._sig = sig; fill(n, m); }
     });
     firstLoad = false;
+    if (first) altta = true;
     if (added && (first || near || mine)) box.scrollTo({ top: box.scrollHeight, behavior: first ? "auto" : "smooth" });
   }
   function updTicks() { msgs.forEach(m => { const n = nodes.get(m.id); if (!n) return; const sig = sigOf(m); if (n._sig !== sig) { n._sig = sig; fill(n, m); } }); }
@@ -341,8 +359,10 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     }
   }
   function jump(id) { const n = nodes.get(id); if (!n) return toast("Yanıtlanan mesaj artık listede yok."); n.scrollIntoView({ behavior: "smooth", block: "center" }); n.classList.remove("flash"); void n.offsetWidth; n.classList.add("flash"); setTimeout(() => n.classList.remove("flash"), 1500); }
-  const box0 = $("msgs"), jb = $("jb");
-  box0.onscroll = () => { jb.hidden = box0.scrollHeight - box0.scrollTop - box0.clientHeight < 320; };
+  const box0 = $("msgs"), jb = $("jb"); let sonTop = 0;   // içerik uzaması değil, yalnız yukarı kaydırma "altta" durumunu bozar
+  box0.onscroll = () => { const k = box0.scrollHeight - box0.scrollTop - box0.clientHeight; if (k < 60) altta = true; else if (box0.scrollTop < sonTop - 1) altta = false; sonTop = box0.scrollTop; jb.hidden = k < 320; };
+  // Fotoğraf sonradan yüklenip sohbeti uzatınca, en alttaki kullanıcı en altta kalır
+  box0.addEventListener("load", () => { if (altta) box0.scrollTop = box0.scrollHeight; }, true);
   jb.onclick = () => box0.scrollTo({ top: box0.scrollHeight, behavior: "smooth" });
 
   /* ---------- Mesaj işlemleri: basılı tut, sağ tık ya da (bilgisayarda) ok düğmesi ---------- */
@@ -503,18 +523,18 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   }
 
   /* ---------- Klavye/ekran kayması: görünür alanı CSS'e yaz, alt kısım (yazı alanı + gönder) yerinde dursun ---------- */
-  { const vv = window.visualViewport, kok = document.documentElement; let raf = 0;
+  { const vv = window.visualViewport, kok = document.documentElement; let raf = 0, sonH = 0;
     const guncelle = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      const box = $("msgs"), alta = box ? box.scrollHeight - box.scrollTop - box.clientHeight < 160 : false;
-      kok.style.setProperty("--vvh", (vv ? vv.height : innerHeight) + "px"); kok.style.setProperty("--vvt", (vv ? vv.offsetTop : 0) + "px");
-      if (alta && box) box.scrollTop = box.scrollHeight;
+      const box = $("msgs"), h = vv ? vv.height : innerHeight, sabitle = altta && Math.abs(h - sonH) > 1; sonH = h;   // yalnız ekran boyu değişince ve zaten en alttaysa; yukarı bakanı aşağı atmaz
+      kok.style.setProperty("--vvh", h + "px"); kok.style.setProperty("--vvt", (vv ? vv.offsetTop : 0) + "px");
+      if (sabitle && box) box.scrollTop = box.scrollHeight;
     }); };
     guncelle();
     if (vv) { ctx.on(vv, "resize", guncelle); ctx.on(vv, "scroll", guncelle); }
     ctx.on(window, "resize", guncelle); ctx.on(window, "orientationchange", guncelle);
     const t = $("txt");
     ctx.on(t, "focus", () => { $("app").classList.add("klavye"); guncelle(); });
-    ctx.on(t, "blur", () => setTimeout(() => { if (document.activeElement !== t) { $("app").classList.remove("klavye"); guncelle(); } }, 120));
+    ctx.on(t, "blur", () => setTimeout(() => { if (document.activeElement !== t) { $("app").classList.remove("klavye"); guncelle(); setTimeout(guncelle, 350); } }, 120));   // iPhone klavyesi kapanışını geç bildirir
     ctx.leave(() => { cancelAnimationFrame(raf); kok.style.removeProperty("--vvh"); kok.style.removeProperty("--vvt"); }); }
 
   listeAl();   // nav.js'ten hazır liste varsa hemen çiz (tüm değişkenler tanımlandıktan sonra, her rol için)
