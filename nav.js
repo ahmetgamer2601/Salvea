@@ -106,7 +106,7 @@ export function mountNav(me, active) {
   scrim.onclick = () => close(false);
   sheet.addEventListener("click", e => { if (e.target.closest("a")) close(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(true); });
-  out.onclick = async () => { out.disabled = true; try { await pushKapat(me); } catch (_) {} try { await signOut(auth); } catch (_) {}   // bu cihazın bildirim aboneliği de kapanır (ortak cihazlarda başkası görmesin)
+  out.onclick = async () => { out.disabled = true; try { await Promise.race([pushKapat(me), new Promise(r => setTimeout(r, 5000))]); } catch (_) {} try { await signOut(auth); } catch (_) {}   // bu cihazın bildirim aboneliği de kapanır (ortak cihazlarda başkası görmesin)
     location.replace("index.html"); };
 
   dock.append(mb);

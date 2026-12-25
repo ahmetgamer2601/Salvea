@@ -10,9 +10,13 @@ const u8 = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length %
 const kisa = async s => { const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s))); return btoa(String.fromCharCode(...h.slice(0, 12))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 export const VARSAYILAN_TUR = { sohbet: true, program: true, gorev: true, randevu: true, yardim: true, duyuru: true };
 
+// Service worker kurulamadıysa (uygulama içi tarayıcı, gizli sekme) .ready hiç sonuçlanmaz; sayfa ve çıkış takılmasın diye süre sınırı var
+const swHazir = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, red) => setTimeout(() => red(new Error("Bildirim servisi bu tarayıcıda başlatılamadı.")), 4000))]);
+
 async function mevcut() {
   if (!destek()) return null;
-  const reg = await navigator.serviceWorker.ready, s = await reg.pushManager.getSubscription(); if (!s) return null;
+  const reg = await navigator.serviceWorker.getRegistration(); if (!reg) return null;   // kayıt yoksa hemen döner, sayfayı bekletmez
+  const s = await reg.pushManager.getSubscription(); if (!s) return null;
   return { reg, s, id: null };
 }
 // Bu cihazın durumu: { abone, doc } — doc: abonelikler/{id}
@@ -31,7 +35,7 @@ export async function ac(me, tercih = {}) {
   if (!destek()) throw new Error("Bu tarayıcı bildirimleri desteklemiyor.");
   const izin = await Notification.requestPermission();   // kullanıcı dokunuşuyla çağrılmalı (iPhone zorunlu kılar)
   if (izin !== "granted") throw new Error("Bildirim izni verilmedi.");
-  const reg = await navigator.serviceWorker.ready;
+  const reg = await swHazir();
   const s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(PUSH.vapid) });
   const j = s.toJSON(), id = me.uid + "_" + await kisa(j.endpoint);
   await setDoc(doc(db, "abonelikler", id), { uid: me.uid, okulId: me.okulId || null, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, onizleme: tercih.onizleme === true, turler: { ...VARSAYILAN_TUR, ...(tercih.turler || {}) }, ua: navigator.userAgent.slice(0, 150), ts: serverTimestamp() });
@@ -49,7 +53,7 @@ export async function guncelle(id, yama) { await updateDoc(doc(db, "abonelikler"
 export async function senkronla(me) {
   if (!hazir() || !destek() || Notification.permission !== "granted") return;
   try {
-    const reg = await navigator.serviceWorker.ready, s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(PUSH.vapid) });
+    const reg = await swHazir(), s = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(PUSH.vapid) });
     const j = s.toJSON(), id = me.uid + "_" + await kisa(j.endpoint), r = doc(db, "abonelikler", id), d = await getDoc(r);
     if (!d.exists()) await setDoc(r, { uid: me.uid, okulId: me.okulId || null, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, onizleme: false, turler: { ...VARSAYILAN_TUR }, ua: navigator.userAgent.slice(0, 150), ts: serverTimestamp() });
     else { const x = d.data(); if (x.p256dh !== j.keys.p256dh || x.auth !== j.keys.auth || (x.okulId || null) !== (me.okulId || null)) await updateDoc(r, { p256dh: j.keys.p256dh, auth: j.keys.auth, okulId: me.okulId || null, ts: serverTimestamp() }); }

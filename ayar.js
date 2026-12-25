@@ -48,7 +48,7 @@ export function temaUygula(kok, a = ayar()) {
   s.setProperty("--me", b.bg); s.setProperty("--me-fg", yaziRengi(b.bg)); s.setProperty("--me-meta", yaziRengi(b.bg) === "#ffffff" ? "rgba(255,255,255,.75)" : "#5b6b61");
 }
 // Okundu bilgisi kapalıyken "okudum" işaretini yalnızca bu cihazda tutarız (rozetler doğru kalsın diye)
-export const yerelOkundu = (uid, sohbet) => +(localStorage.getItem("salvea_ok_" + uid + "_" + sohbet) || 0);
+export const yerelOkundu = (uid, sohbet) => { try { return +(localStorage.getItem("salvea_ok_" + uid + "_" + sohbet) || 0); } catch (_) { return 0; } };
 export function yerelOkunduYaz(uid, sohbet, ms) {
   if (ms <= yerelOkundu(uid, sohbet)) return;
   try { localStorage.setItem("salvea_ok_" + uid + "_" + sohbet, String(ms)); } catch (_) {}

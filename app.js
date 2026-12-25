@@ -8,7 +8,7 @@ import { yoldasBaslat } from "./pet-yoldas.js";
 import { onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const $g = id => document.getElementById(id);
-const splashKapat = () => { const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
+const splashKapat = () => { if (window.Acilis) Acilis.tamam(); const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
 const ROTA = {
   home: { key: "home", mod: me => me.role === "teacher" ? import("./views/teacher.js") : import("./views/student.js") },
@@ -96,6 +96,7 @@ async function render() {
   document.body.classList.toggle("chatmode", rota === "sohbet");
   document.title = "Salvea · " + (r.baslik || (me.role === "teacher" ? "Panel" : "Ana sayfa"));
   window.__route = rota; setActive(r.key); window.scrollTo(0, 0);
+  setTimeout(() => { if (t === tok) splashKapat(); }, 2500);   // veri geç gelse de logo ekranı sayfayı örtmesin
   try { await mod.default(baglam(root, query, t)); }
   catch (e) { console.error(e); if (t === tok) S.show("Sayfa tam yüklenemedi: " + (e.code || e.message)); }
   if (rota === "home" && t === tok) import("./kulup-bant.js").then(m => m.kulupBant({ me, root })).catch(() => {});
@@ -140,7 +141,7 @@ const onyukle = k => { if (!ROTA[k] || onyuklenen.has(k) || k === ayir().rota) r
 for (const t of ["pointerdown", "touchstart", "mouseover"]) document.addEventListener(t, e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a) onyukle(a.getAttribute("href").replace(/^#\/?/, "").split("?")[0]); }, { passive: true, capture: true });
 const yavas = (navigator.connection || {}), cokYavas = yavas.saveData || /(^|-)2g$/.test(yavas.effectiveType || "");
 if (!cokYavas) setTimeout(() => { let i = 0; const sira = ["akis", "gorev", "sohbet", "kisi", "soru", "program", "salvion", "kulup", "oyunlar", "ayarlar"], adim = () => { if (i < sira.length) { onyukle(sira[i++]); bosta(adim); } }; bosta(adim); }, 2500);
-mountNav(me, (ROTA[ayir().rota] || ROTA[varsayilan]).key);
+try { mountNav(me, (ROTA[ayir().rota] || ROTA[varsayilan]).key); } catch (e) { console.error(e); }   // menü kurulamasa da sayfa açılsın
 import("./dokunus.js").then(m => m.baslat()).catch(() => {});
 render();
 try { yoldasBaslat(me); } catch (_) {}   // sınıf hayvanı sayfalar arasında seni takip eder (ayarlardan kapatılır)

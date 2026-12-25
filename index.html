@@ -19,8 +19,8 @@
 </div></main>
 <script src="ortak.js"></script>
 <script>
-document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); window.salveaLogin ? window.salveaLogin() : S.show('Sistem bağlantısı kurulamadı. Sayfayı sunucu üzerinden aç (Live Server).'); });
-document.getElementById('forgot').addEventListener('click', () => window.salveaForgot ? window.salveaForgot() : S.show('Sistem bağlantısı kurulamadı. Sayfayı sunucu üzerinden aç (Live Server).'));
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); window.salveaLogin ? window.salveaLogin() : S.show('Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.'); });
+document.getElementById('forgot').addEventListener('click', () => window.salveaForgot ? window.salveaForgot() : S.show('Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.'));
 </script>
 <script type="module">
 import { auth, db } from "./firebase.js";

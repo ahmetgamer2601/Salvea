@@ -1,17 +1,17 @@
 // Önce ağ, olmazsa önbellek (geliştirirken eski sürümde takılmaz) + telefon bildirimleri
-self.addEventListener("install", e => e.waitUntil(caches.open("salvea-v1").then(c => c.add("cevrimdisi.html")).catch(() => {}).then(() => self.skipWaiting())));
-self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-const K = "salvea-v1", MEDYA = /\.(png|jpe?g|svg|webp|gif|wav|mp3|woff2?)$/i;
+self.addEventListener("install", e => e.waitUntil(caches.open("salvea-v2").then(c => c.add("cevrimdisi.html")).catch(() => {}).then(() => self.skipWaiting())));
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith("salvea-") && x !== K).map(x => caches.delete(x)))).catch(() => {}).then(() => self.clients.claim())));
+const K = "salvea-v2", MEDYA = /\.(png|jpe?g|svg|webp|gif|wav|mp3|woff2?)$/i;
 self.addEventListener("fetch", e => {
   const q = e.request; if (q.method !== "GET" || !q.url.startsWith(self.location.origin)) return;
   const yaz = r => { if (r && r.status === 200) { const c = r.clone(); caches.open(K).then(x => x.put(q, c)).catch(() => {}); } return r; };
   const yedek = () => caches.match(q).then(r => r || (q.mode === "navigate" ? caches.match("cevrimdisi.html") : null) || Response.error());
   // görsel ve sesler: önce önbellek (anında açılır), arkada tazelenir
   if (MEDYA.test(new URL(q.url).pathname)) { e.respondWith(caches.match(q).then(c => c || fetch(q).then(yaz).catch(yedek)).then(r => { fetch(q).then(yaz).catch(() => {}); return r; })); return; }
-  // kod ve sayfalar: önce ağ (hep güncel); 2,5 sn içinde gelmezse önbellekten açılır (yavaş internette beklemez)
+  // kod ve sayfalar: önce ağ, sunucuya sorularak (hep güncel). Önbelleğe erken düşmek eski ve yeni dosyaları karıştırıp açılışı bozuyordu; bu yüzden yalnız ağ koparsa ya da 12 sn yanıt gelmezse kullanılır
   e.respondWith(new Promise(ok => { let bitti = false; const bitir = r => { if (!bitti) { bitti = true; ok(r); } };
-    const t = setTimeout(() => caches.match(q).then(r => r && bitir(r)), 2500);
-    fetch(q).then(yaz).then(r => { clearTimeout(t); bitir(r); }).catch(() => { clearTimeout(t); yedek().then(bitir); }); }));
+    const t = setTimeout(() => caches.match(q).then(r => r && bitir(r)), 12000);
+    fetch(q, { cache: "no-cache" }).then(yaz).then(r => { clearTimeout(t); bitir(r); }).catch(() => { clearTimeout(t); yedek().then(bitir); }); }));
 });
 
 // Sunucudan bildirim geldi. iPhone ve Chrome her push için görünür bildirim ister; bu yüzden hep gösteriyoruz.

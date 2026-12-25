@@ -6,7 +6,7 @@ const NS = "http://www.w3.org/2000/svg";
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const alevIk = c => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "28"); s.setAttribute("height", "28"); p.setAttribute("d", "M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-4-1-6 1-9.5z"); p.setAttribute("fill", c); s.append(p); return s; };
 export default async function mount(ctx) {
-  rcss(); const me = ctx.me, ana = ctx.$("rzAna"), ogr = me.role === "student", etiket = me.sinif + "-" + me.sube; await rozetHazir();
+  rcss(); const me = ctx.me, ana = ctx.$("rzAna"), ogr = me.role === "student", etiket = me.sinif ? me.sinif + "-" + me.sube : "Sınıf"; await rozetHazir();
   let liste = hesapla(istatistik([], me.uid, etiket)), sinifL = sinifListe(null, etiket);
   if (ogr && me.okulId) { try { const [t, sd] = await Promise.all([rozetTara(me), sinifDoc(me)]); liste = t.liste; sinifL = sinifListe(sd, etiket); } catch (_) {} }
   const kazan = liste.filter(r => r.ok), sk = sinifL.filter(r => r.ok);

@@ -3,6 +3,10 @@ import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import { doc, getDoc, updateDoc, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
+// Zayıf ağda istek sonsuza dek beklemesin: 8 sn sınır, bir kez daha dene
+const sinirli = (p, ms) => { let z; return Promise.race([p, new Promise((_, red) => { z = setTimeout(() => red(Object.assign(new Error("Sunucu yanıt vermedi"), { code: "zaman-asimi" })), ms); })]).finally(() => clearTimeout(z)); };
+const oku = async ref => { try { return await sinirli(getDoc(ref), 8000); } catch (e) { if (e.code === "permission-denied") throw e; await new Promise(r => setTimeout(r, 1000)); return sinirli(getDoc(ref), 8000); } };
+
 export function guard(role) {
   return new Promise(resolve => {
     let started = false;
@@ -10,7 +14,7 @@ export function guard(role) {
       if (!user) return location.replace("index.html");   // başka sekmede çıkış yapılırsa da buraya düşer
       if (started) return; started = true;
       try {
-        const ref = doc(db, "users", user.uid), snap = await getDoc(ref), me = snap.data();
+        const ref = doc(db, "users", user.uid), snap = await oku(ref), me = snap.data();
         if (!me) return location.replace("index.html");
         // Kullanıcı e-postasını doğrulayıp değiştirdiyse kayıt güncellenir ve yönetici uyarısı kalkar
         if (user.email && me.email !== user.email) {
@@ -26,7 +30,8 @@ export function guard(role) {
       } catch (e) {
         // Sayfa sessizce "Yükleniyor…" ile kalmasın: nedenini göster
         started = false;
-        if (window.S) S.show("Hesap bilgilerin okunamadı. Bağlantını kontrol edip sayfayı yenile. (" + (e.code || e.message) + ")");
+        if (window.Acilis) Acilis.hata(e.code || e.message, "Hesabın açılamadı", "Hesap bilgilerin okunamadı. Bağlantını kontrol edip yeniden dene.");
+        else if (window.S) S.show("Hesap bilgilerin okunamadı. Bağlantını kontrol edip sayfayı yenile. (" + (e.code || e.message) + ")");
       }
     });
   });

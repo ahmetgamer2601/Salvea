@@ -85,7 +85,7 @@ export default async function mount(ctx) {
     return card("tanis", "c-tanis", tag(ortak.length ? "Ortak noktanız var" : "Tanış"), av, el("h2", "", p.takmaAd || "Öğrenci"), el("p", "hint", p.sinif ? p.sinif + ". sınıf" : ""),
       ortak.length ? el("p", "", "Seninle " + ortak.length + " ortak ilgisi var: " + ortak.join(", ") + ".") : el("p", "", (p.tanitim || "").slice(0, 120)), ch, cta("Profile bak", "profil.html?u=" + p.uid));
   };
-  const davet = () => card("tanis", "c-davet", tag("Sen de görün"), el("h2", "", "Profilini paylaş, tanışmalar başlasın"), el("p", "", "Profilin sadece okulundaki öğrencilere, istediğin bilgilerle görünür. İstediğin an kapatabilirsin."), cta("Profilini düzenle", "student.html"));
+  const davet = () => card("tanis", "c-davet", tag("Sen de görün"), el("h2", "", "Profilini paylaş, tanışmalar başlasın"), el("p", "", "Profilin sadece okulundaki öğrencilere, istediğin bilgilerle görünür. İstediğin an kapatabilirsin."), cta("Profilini düzenle", "#/home"));
 
   /* ---------- Akışı kur ---------- */
   const P = { bilgi: shuffle(BILGILER), quiz: shuffle(QUIZ), kelime: shuffle(KELIMELER), atasozu: shuffle(ATASOZLERI), buya: shuffle(BUYA), ipucu: shuffle(IPUCLARI), cesaret: shuffle(CESARETLER), soru: shuffle(SORULAR) }, ptr = {};

@@ -157,7 +157,7 @@
     const s = score($('pw').value), c = ['', '#b5533f', '#c9a23c', '#7d9b84', '#1d3a2f'][s];
     document.querySelectorAll('.meter i').forEach((i, k) => i.style.background = k < s ? c : '');
   });
-  $('f').addEventListener('submit', e => { e.preventDefault(); window.salveaRegister ? window.salveaRegister() : S.show('Sistem bağlantısı kurulamadı. Sayfayı sunucu üzerinden aç (Live Server).'); });
+  $('f').addEventListener('submit', e => { e.preventDefault(); window.salveaRegister ? window.salveaRegister() : S.show('Bağlantı kurulamadı. İnternetini kontrol edip sayfayı yenile.'); });
 })();
 </script>
 <script type="module">
@@ -221,7 +221,7 @@ window.salveaRegister = async () => {
     $("dp").textContent = t ? "Öğretmen hesapları öğrenci verilerine erişebildiği için elle kontrol edilir. Onaylandığında panelin açılır; durumu bir sonraki ekrandan canlı takip edebilirsin."
                             : "Hesabın hazır. Takımını ve görevlerini görmek için devam et.";
     if (!profile.okulId) $("dp").textContent += " Okulunu listede bulamadık; yönetici eşleştirdiğinde okul bilgin güncellenecek.";
-    $("dgo").href = t ? "bekle.html" : "student.html";
+    $("dgo").href = t ? "bekle.html" : "app.html#/home";
     $("done").hidden = false; window.scrollTo(0, 0);
   } catch (err) {
     if (err.code === "auth/email-already-in-use") bad("email", errs[err.code]);
