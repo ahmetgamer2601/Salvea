@@ -10,11 +10,11 @@ const IK = {
   guven: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M60 8l38 12v24c0 22-16 36-38 44C38 80 22 66 22 44V20z" fill="#e9e3d0" stroke="#1d3a2f" stroke-width="2.6" stroke-linejoin="round"/><path d="M42 46l12 12 24-26" fill="none" stroke="#2f7a4a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>',
 };
 const SLAYT = [
-  { b: "Salvea nedir?", m: "Okulda kimsenin dışarıda kalmaması için yapılmış bir arkadaşlık ve dayanışma uygulaması.", l: ["Her hafta farklı arkadaşlarla karma takımlar", "Birlikte yapılan küçük görevler", "Sınıf sohbeti ve ortak bir sınıf hayvanı"], sanat: "ortak" },
+  { b: "Salvea nedir?", m: "Okulda herkes birlikte eğlensin diye yapılmış bir arkadaşlık ve dayanışma uygulaması.", l: ["Her hafta farklı arkadaşlarla karma takımlar", "Birlikte yapılan küçük görevler", "Sınıf sohbeti ve ortak bir sınıf hayvanı"], sanat: "ortak" },
   { b: "Haftalık karma takımlar", m: "Takımlarını öğretmenin kurar; böylece her hafta yeni arkadaşlarla tanışır, hiç konuşmadığın biriyle bile bir şey üretirsin.", l: ["Takım görevleri tanışmayı kolaylaştırır", "Fotoğraf ya da kısa bir kanıtla görevini gösterirsin", "Öğretmenin ve rehber öğretmenin her zaman yanında"], sanat: "takim" },
   { b: "Sohbet ve seriler", m: "Sınıfınla, takımınla ve öğretmenlerinle güvenli bir ortamda yazışırsın. Her gün konuştukça sınıf serisi büyür.", l: ["Sınıf, takım ve özel sohbetler", "Hafta sonu seriyi bozmaz", "İstemediğin birine yazmayı engelleyebilirsin"], sanat: "sohbet" },
   { b: "Sınıfın hayvanı", m: mk => "Merhaba, ben " + mk.ad + "! Sınıfınız birlikte oy verip bir hayvan seçer; yumurtadan çıkar ve sizinle birlikte büyür.", l: ["Mama ve suyu takım görevleri yaparak kazanırsınız", "Çamuru iki kişi birlikte temizler", "Hayvana iyi bakmak sınıfı birbirine yaklaştırır"], sanat: "maskot" },
-  { b: "Güvenlik ve gizlilik", m: "Mesajlarını yalnızca sınıf arkadaşların ve öğretmenin görür. Rahatsız edici bir şey olursa bildirebilir, kişiyi engelleyebilirsin.", l: ["Hesap okulun ve veli e-postanla açılır", "Rahatsız edici mesajı öğretmene bildirirsin", "Kimse listede geride bırakılmaz"], sanat: "guven", son: true },
+  { b: "Güvenlik ve gizlilik", m: "Mesajlarını yalnızca sınıf arkadaşların ve öğretmenin görür. Rahatsız edici bir şey olursa bildirebilir, kişiyi engelleyebilirsin.", l: ["Hesap okulun ve veli e-postanla açılır", "Rahatsız edici mesajı öğretmene bildirirsin", "Herkesin emeği görünür"], sanat: "guven", son: true },
 ];
 
 export function tanitimAc() {
