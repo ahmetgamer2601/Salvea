@@ -1,5 +1,6 @@
 // Görünüm: Sınıfım. Öğrenci: öğretmenler ve sınıf sohbeti. Öğretmen: sınıf yönetimi, onaylar, otomatik sorular, bildirilen mesajlar.
 import { db } from "../firebase.js";
+import { bellekten, DK } from "../okuma.js";
 import { sinifIslem, kapsama, hazir } from "../push.js";
 import { herkesIcinTemizle } from "../sohbet-sil.js";
 import { collection, query, where, getDocs, getDoc, doc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
@@ -9,7 +10,7 @@ export default async function mount(ctx) {
   const me = ctx.me, $ = ctx.$, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, bos = t => el("div", "empty", t), toast = (t, ok) => S.show(t, ok);
   $("sc").textContent = me.okul || ""; if (!me.okulId) return $("app").replaceChildren(bos("Okulun henüz yönetici tarafından eşleştirilmedi."));
   const kisi = (ad, alt) => { const k = el("div", "sn-kisi"), m = el("div"); m.append(el("b", "", ad), el("small", "", alt || "")); k.append(el("div", "sn-av", (ad || "?").trim().charAt(0).toLocaleUpperCase("tr")), m); return k; };
-  const ogrt = {}; try { (await getDocs(query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).forEach(d => ogrt[d.id] = d.data()); } catch (_) {}
+  const ogrt = {}; try { (await bellekten("ogretmenler", 30 * DK, query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).forEach(d => ogrt[d.id] = d.data()); } catch (_) {}
   const ad = u => (ogrt[u] && ogrt[u].ad) || "Öğretmen", link = (t, h, c = "btn ghost sm", st = "") => { const a = el("a", c, t); a.href = h; a.style.cssText = "text-decoration:none;" + st; return a; };
   async function ogrenci() {
     if (!me.sinif || !me.sube) return $("app").replaceChildren(bos("Sınıf bilgin bulunamadı."));
@@ -25,7 +26,7 @@ export default async function mount(ctx) {
   async function ogretmen() {
     let siniflar = [], ogrler = [], raporlar = [], kapali = new Set(), kv = false;
     try {
-      const [a, b, c] = await Promise.all([getDocs(query(collection(db, "siniflar"), where("okulId", "==", me.okulId))), getDocs(query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId))), getDocs(query(collection(db, "raporlar"), where("okulId", "==", me.okulId))).catch(() => ({ docs: [] }))]);
+      const [a, b, c] = await Promise.all([getDocs(query(collection(db, "siniflar"), where("okulId", "==", me.okulId))), bellekten("ogrenciler", 0, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId))), getDocs(query(collection(db, "raporlar"), where("okulId", "==", me.okulId))).catch(() => ({ docs: [] }))]);
       siniflar = a.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => me.admin === true || (s.sinifOgretmenleri || []).includes(me.uid) || (s.rehberOgretmenleri || []).includes(me.uid)).sort((x, y) => (x.sinif + x.sube).localeCompare(y.sinif + y.sube, "tr"));
       ogrler = b.docs.map(d => ({ uid: d.id, ...d.data() })); const m = x => x.ts && x.ts.toMillis ? x.ts.toMillis() : 0; raporlar = c.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => m(y) - m(x));
     } catch (e) { return toast("Veriler okunamadı: " + (e.code || e.message)); }

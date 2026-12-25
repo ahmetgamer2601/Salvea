@@ -1,5 +1,6 @@
 // Görünüm: sohbet (app.js yönlendiricisi tarafından yüklenir)
 import { db } from "../firebase.js";
+import { bellekten, sicakDinle, DK } from "../okuma.js";
 import { resizeFit } from "../foto.js";
 import { gunAnahtar, seriHesapla, petDurum, camurAdimim } from "../petmantik.js";
 import { petEkraniAc } from "../pet-ekran.js";
@@ -193,10 +194,10 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     const c = C(); $("ct").textContent = title(c); $("cavw").replaceChildren(avc(c));
     sub(); comp(); renderList();
     petBakim(c, me.uid).catch(() => {}); dur = {}; if (c.tur === "dm") unsubDur = ctx.snap(durRef(), s => { dur = s.exists() ? s.data() : {}; sub(); }, () => {});   // çevrimiçi/yazıyor yalnızca birebir sohbette (grupta her yazı herkese okuma olarak yansıyordu)
-    unsubMsg = ctx.snap(query(collection(db, "sohbetler", id, "mesajlar"), orderBy("ts", "desc"), limit(LIM)), snap => {
+    unsubMsg = sicakDinle(id, query(collection(db, "sohbetler", id, "mesajlar"), orderBy("ts", "desc"), limit(LIM)), snap => {
       snap.docs.forEach(d => tumM.set(d.id, mesajOlustur(d))); if (!ank) ank = snap.docs[snap.docs.length - 1] || null; if (!eskiBitti && !snap.metadata.fromCache && snap.docs.length < LIM) eskiBitti = true; msgs = msgListe(id);
       paint(); eskiDugme(); markRead();
-    }, e => { if (e.code === "permission-denied" && curId === id) return cikarildi(id); toast("Mesajlar okunamadı: " + (e.code || e.message)); });
+    }, e => { if (e.code === "permission-denied" && curId === id) return cikarildi(id); toast("Mesajlar okunamadı: " + (e.code || e.message)); }); ctx.leave(unsubMsg);
     beat(); hb = ctx.every(beat, 60000);
   }
   // Üyelikten çıkarılınca: ekranı hemen kapat, mesajları sil, uyarı göster (nav.js uyarıyı bir kez gösterir)
@@ -467,10 +468,10 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     try {
       const KC = window.__salveaKisiler, taze = !!(KC && KC.uid === me.uid && KC.rol === me.role && Date.now() - KC.t < 18e5);   // liste 30 dk bellekte tutulur (tekrar tekrar okumasın)
       if (taze) people = KC.people.slice();
-      else if (me.role === "teacher") people = (await getDocs(query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ad: d.data().ad + " " + d.data().soyad, alt: d.data().sinif + "-" + d.data().sube }));
+      else if (me.role === "teacher") people = (await bellekten("ogrenciler", 10 * DK, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ad: d.data().ad + " " + d.data().soyad, alt: d.data().sinif + "-" + d.data().sube }));
       else {
         const roller = {}; try { const sd = await getDoc(doc(db, "siniflar", me.okulId + "_" + me.sinif + "-" + me.sube)); if (sd.exists()) { (sd.data().sinifOgretmenleri || []).forEach(u => roller[u] = "Sınıf öğretmenin"); (sd.data().rehberOgretmenleri || []).forEach(u => roller[u] = (roller[u] ? roller[u] + " · " : "") + "Rehber öğretmenin"); } } catch (_) {}
-        people = (await getDocs(query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).docs.filter(d => d.id !== me.uid).map(d => ({ uid: d.id, ad: d.data().ad, alt: roller[d.id] || d.data().brans || "Öğretmen", sira: roller[d.id] ? 0 : 1 }));
+        people = (await bellekten("ogretmenler", 30 * DK, query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).docs.filter(d => d.id !== me.uid).map(d => ({ uid: d.id, ad: d.data().ad, alt: roller[d.id] || d.data().brans || "Öğretmen", sira: roller[d.id] ? 0 : 1 }));
       }
     if (!taze) window.__salveaKisiler = { uid: me.uid, rol: me.role, t: Date.now(), people: people.slice() };
     } catch (e) { return p.replaceChildren(el("small", "hint", "Liste okunamadı: " + (e.code || e.message))); }

@@ -1,5 +1,6 @@
 // Görünüm: randevu (app.js yönlendiricisi tarafından yüklenir)
 import { db } from "../firebase.js";
+import { bellekten, DK } from "../okuma.js";
 import { bildir } from "../push.js";
 import { markRandevuSeen } from "../nav.js";
 import { getProfile, setAvatar } from "../profilveri.js";
@@ -154,7 +155,7 @@ export default async function mount(ctx) {
   /* ===================== ÖĞRENCİ ===================== */
   async function initS() {
     try {
-      ogrt = (await getDocs(query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ...d.data() }));
+      ogrt = (await bellekten("ogretmenler", 30 * DK, query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ...d.data() }));
     } catch (e) { show("Veriler okunamadı. Firestore kurallarını güncellediğinden emin ol. (" + (e.code || e.message) + ")"); }
     let first = true;
     ctx.snap(query(collection(db, "randevular"), where("ogrenci", "==", me.uid)), async snap => {

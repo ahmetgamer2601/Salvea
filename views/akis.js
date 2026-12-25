@@ -1,10 +1,11 @@
 // Görünüm: akis (app.js yönlendiricisi tarafından yüklenir)
 import { db } from "../firebase.js";
+import { bellekten, DK } from "../okuma.js";
 import { durum as pushDurum } from "../push.js";
 import { SORULAR } from "../veri.js";
 import { BILGILER, IPUCLARI, CESARETLER, ATASOZLERI, KELIMELER, BUYA, QUIZ } from "../akisveri.js";
 import { getProfile, setAvatar } from "../profilveri.js";
-import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, query, where } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Keşfet</b><span id="sc"></span></div></header>
 <div class="wk" id="fchips" role="group" aria-label="Kart türü"></div>
@@ -36,9 +37,9 @@ export default async function mount(ctx) {
   let myProf = null, people = [], goal = null;
   if (student) {
     try { myProf = (await getProfile(me.uid)); if (myProf.empty || myProf.denied) myProf = null; } catch (_) {}
-    try { people = (await getDocs(query(collection(db, "profiller"), where("okulId", "==", me.okulId), where("herkeseAcik", "==", true)))).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== me.uid); } catch (_) {}
+    try { people = (await bellekten("acikProfiller", 10 * DK, query(collection(db, "profiller"), where("okulId", "==", me.okulId), where("herkeseAcik", "==", true)))).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== me.uid); } catch (_) {}
   }
-  if (me.okulId) try { const d = (await getDocs(query(collection(db, "donemler"), where("okulId", "==", me.okulId)))).docs.map(x => x.data()).find(x => x.aktif); if (d && d.hedefPuan) goal = d; } catch (_) {}
+  if (me.okulId) try { const d = (await bellekten("donemler", 10 * DK, query(collection(db, "donemler"), where("okulId", "==", me.okulId)))).docs.map(x => x.data()).find(x => x.aktif); if (d && d.hedefPuan) goal = d; } catch (_) {}
 
   /* ---------- Kart türleri ---------- */
   const intro = () => { const g = new Date().getHours(); return card("all", "c-intro", tag(new Date().toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" })), el("h2", "", (g < 12 ? "Günaydın" : g < 18 ? "Merhaba" : "İyi akşamlar") + ", " + (me.takmaAd || me.ad)), el("p", "", "Bugünün kartları hazır. Kaydırarak göz at ya da yukarıdan türü seç. Bilgi, quiz, kısa sorular, mola ve tanışacağın insanlar burada."), el("span", "fhint", "↓ Aşağı kaydır")); };

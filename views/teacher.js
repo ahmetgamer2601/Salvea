@@ -1,5 +1,6 @@
 // Görünüm: teacher (app.js yönlendiricisi tarafından yüklenir)
 import { auth, db } from "../firebase.js";
+import { bellekten, unut, DK } from "../okuma.js";
 import { warnBanner } from "../eposta.js";
 import { generate, historyOf, takimAdlari } from "../takim.js";
 import { resize, avatar } from "../foto.js";
@@ -62,9 +63,9 @@ export default async function mount(ctx) {
 
   async function load() {
     if (!me.okulId) { $("genel").replaceChildren(el("div", "note", "Okulun henüz yönetici tarafından eşleştirilmedi. Eşleştirildiğinde okulundaki öğrenciler burada görünür.")); return; }
-    const q = c => getDocs(query(collection(db, c), where("okulId", "==", me.okulId)));
+    const q = c => bellekten(c, 10 * DK, query(collection(db, c), where("okulId", "==", me.okulId)));
     try {
-      const [a, lab, pr, tk, dn] = await Promise.all([getDocs(query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId))), q("etiketler"), q("profiller"), q("takimlar"), q("donemler")]);
+      const [a, lab, pr, tk, dn] = await Promise.all([bellekten("ogrenciler", 10 * DK, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId))), q("etiketler"), q("profiller"), q("takimlar"), q("donemler")]);
       students = a.docs.map(d => ({ uid: d.id, ...d.data() })).sort((x, y) => (x.soyad || "").localeCompare(y.soyad || "", "tr"));
       byId = Object.fromEntries(students.map(s => [s.uid, s]));
       labels = {}; lab.forEach(d => labels[d.id] = d.data().tur);
@@ -80,9 +81,9 @@ export default async function mount(ctx) {
   const nm = s => s.ad + " " + s.soyad;
 
   async function loadExtra() {
-    const q = c => getDocs(query(collection(db, c), where("okulId", "==", me.okulId)));
-    try { checks = (await q("checkinler")).docs.map(d => d.data()); } catch (_) { checks = []; }
-    try { yardim = (await q("yardim")).docs.map(d => ({ id: d.id, ...d.data() })); } catch (_) { yardim = []; }
+    const q = (c, ...w) => query(collection(db, c), where("okulId", "==", me.okulId), ...w);
+    try { checks = (await bellekten("checkinler", 10 * DK, q("checkinler"))).docs.map(d => d.data()); } catch (_) { checks = []; }
+    try { yardim = (await getDocs(q("yardim", where("durum", "==", "yeni")))).docs.map(d => ({ id: d.id, ...d.data() })); } catch (_) { yardim = []; }
   }
   const hatirlat = ak => { if (!ak) return []; const t = today(); const n = t > ak.bitis ? "Aktif dönemin süresi doldu. Yeni bir dönem kurup yayınlamanın zamanı." : days(t, ak.bitis) <= 3 ? "Dönem " + days(t, ak.bitis) + " gün içinde bitiyor. Yeni takımları hazırlamaya başlayabilirsin." : ""; return n ? [el("p", "note", n)] : []; };
   /* ---------- Genel bakış ---------- */
@@ -165,8 +166,8 @@ export default async function mount(ctx) {
       sel.append(new Option("Etiket yok", ""), new Option(TUR.destek, "destek"), new Option(TUR.kopru, "kopru")); sel.value = labels[s.uid] || "";
       sel.onchange = async () => {
         try {
-          if (!sel.value) { await deleteDoc(doc(db, "etiketler", s.uid)); delete labels[s.uid]; }
-          else { await setDoc(doc(db, "etiketler", s.uid), { tur: sel.value, okulId: me.okulId, ogretmen: me.uid, tarih: serverTimestamp() }); labels[s.uid] = sel.value; }
+          if (!sel.value) { await deleteDoc(doc(db, "etiketler", s.uid)); delete labels[s.uid]; unut("etiketler"); }
+          else { await setDoc(doc(db, "etiketler", s.uid), { tur: sel.value, okulId: me.okulId, ogretmen: me.uid, tarih: serverTimestamp() }); labels[s.uid] = sel.value; unut("etiketler"); }
           ok.textContent = "Kaydedildi"; overview();
         } catch (e) { ok.textContent = "Kaydedilemedi"; sel.value = labels[s.uid] || ""; }
       };
@@ -186,7 +187,7 @@ export default async function mount(ctx) {
     const d = donemler.find(x => x.aktif), box = $("aktif");
     if (!d) return box.replaceChildren(empty("Aktif dönem yok. Aşağıdan yeni bir dönem başlatabilirsin."));
     const ts = takimlar.filter(t => t.donemId === d.id), end = el("button", "btn ghost sm", "Dönemi bitir"); end.type = "button";
-    end.onclick = async () => { end.disabled = true; try { const b = writeBatch(db); b.update(doc(db, "donemler", d.id), { aktif: false }); ts.forEach(t => b.update(doc(db, "takimlar", t.id), { aktif: false })); (await getDocs(query(collection(db, "sohbetler"), where("donemId", "==", d.id), where("tur", "==", "takim"), where("okulId", "==", me.okulId)))).forEach(x => b.update(x.ref, { kapali: true })); await b.commit(); show("Dönem bitirildi.", true); await load(); } catch (e) { show("Bitirilemedi: " + (e.code || e.message)); end.disabled = false; } };
+    end.onclick = async () => { end.disabled = true; try { const b = writeBatch(db); b.update(doc(db, "donemler", d.id), { aktif: false }); ts.forEach(t => b.update(doc(db, "takimlar", t.id), { aktif: false })); (await getDocs(query(collection(db, "sohbetler"), where("donemId", "==", d.id), where("tur", "==", "takim"), where("okulId", "==", me.okulId)))).forEach(x => b.update(x.ref, { kapali: true })); await b.commit(); unut("donemler", "takimlar"); show("Dönem bitirildi.", true); await load(); } catch (e) { show("Bitirilemedi: " + (e.code || e.message)); end.disabled = false; } };
     const head = el("div"); head.append(el("b", "", "Dönem: " + d.ad), el("p", "hint", fmt(d.baslangic) + " – " + fmt(d.bitis) + " · " + days(d.baslangic, d.bitis) + " gün · " + statusText(d)), end);
     box.replaceChildren(head, ...ts.map(t => teamCard(t, t.uyeler)));
   }
@@ -259,7 +260,7 @@ export default async function mount(ctx) {
       ts.forEach((t, i) => b.set(doc(db, "sohbetler", "takim_" + refs[i].id), { tur: "takim", okulId: me.okulId, donemId: dref.id, takimId: refs[i].id, ad: (t.ad || "Takım") + " · takım sohbeti", uyeler: [...t.uyeler, me.uid],
         uyeAd: { ...Object.fromEntries(t.uyeler.map(u => [u, byId[u].takmaAd || byId[u].ad])), [me.uid]: me.ad + " " + me.soyad + " (rehber)" },
         bitisTs: Timestamp.fromDate(new Date(bit + "T23:59:59")), kapali: false, olusturma: serverTimestamp(), son: null, sonTs: serverTimestamp(), okundu: {}, yaziyor: {}, aktif: {} }));
-      await b.commit(); draft = null; show("Dönem yayınlandı. Öğrenciler takımlarını görebilir.", true); await load();
+      await b.commit(); unut("donemler", "takimlar"); draft = null; show("Dönem yayınlandı. Öğrenciler takımlarını görebilir.", true); await load();
     } catch (e) { show("Yayınlanamadı: " + (e.code || e.message)); }
   }
   $("bAuto").onclick = () => start(true); $("bEl").onclick = () => start(false);
@@ -267,7 +268,7 @@ export default async function mount(ctx) {
   $("q").oninput = $("fp").onchange = $("fs").onchange = renderStudents;
   /* ---------- Profilim ---------- */
   let mp = {};
-  const persist = () => setDoc(doc(db, "ogretmenler", me.uid), { okulId: me.okulId || null, ad: $("pAd").value.trim() || me.ad + " " + me.soyad, brans: $("pBr").value.trim(), tanitim: $("pTan").value.trim(), foto: mp.foto || null, guncelleme: serverTimestamp() });
+  const persist = () => { unut("ogretmenler"); return setDoc(doc(db, "ogretmenler", me.uid), { okulId: me.okulId || null, ad: $("pAd").value.trim() || me.ad + " " + me.soyad, brans: $("pBr").value.trim(), tanitim: $("pTan").value.trim(), foto: mp.foto || null, guncelleme: serverTimestamp() }); };
   async function loadProfil() {
     try { const s = await getDoc(doc(db, "ogretmenler", me.uid)); if (s.exists()) mp = s.data(); } catch (_) {}
     $("pAd").value = mp.ad || me.ad + " " + me.soyad; $("pBr").value = mp.brans || me.brans || ""; $("pTan").value = mp.tanitim || ""; $("pc").textContent = $("pTan").value.length;

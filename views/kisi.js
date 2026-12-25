@@ -1,9 +1,10 @@
 // Görünüm: profil (app.js yönlendiricisi tarafından yüklenir)
 import { db } from "../firebase.js";
+import { bellekten, DK } from "../okuma.js";
 import { getProfile, setAvatar } from "../profilveri.js";
 import { alevHaritasi, alevOku, alevUygula } from "../soruesi.js";
 import { rozetSerit, rozetHazir, rcss } from "../rozetler.js";
-import { collection, query, where, getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { collection, query, where, getDoc, doc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Kişiler</b><span id="sc"></span></div></header>
 <div id="app"></div>`;
@@ -64,7 +65,7 @@ export default async function mount(ctx) {
   async function list() {
     $("hi").textContent = "Okuldakiler";
     let rows = [];
-    try { rows = (await getDocs(query(collection(db, "profiller"), where("okulId", "==", me.okulId), where("herkeseAcik", "==", true)))).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== me.uid); }
+    try { rows = (await bellekten("acikProfiller", 10 * DK, query(collection(db, "profiller"), where("okulId", "==", me.okulId), where("herkeseAcik", "==", true)))).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== me.uid); }
     catch (e) { return S.show("Liste okunamadı. Firestore kurallarını güncellediğinden emin ol. (" + (e.code || e.message) + ")"); }
     const AL = await alevHaritasi(me.okulId), my = await mine(), mineSet = new Set(my.ilgiler || []);
     const day = Math.floor(Date.now() / 864e5), h = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, day);

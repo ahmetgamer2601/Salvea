@@ -1,7 +1,8 @@
 // Soru arkadaşı: izleme, soru sayacı ve ana ekran paneli. Tüm metinler textContent ile yazılır (innerHTML'e veri girmez).
 import { db } from "./firebase.js";
+import { bellekten, DK } from "./okuma.js";
 import { bildir } from "./push.js";
-import { doc, updateDoc, increment, collection, query, where, getDocs, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { doc, updateDoc, increment, collection, query, where, getDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 export const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export function css() { if (!document.getElementById("se-css")) { const l = el("link"); l.id = "se-css"; l.rel = "stylesheet"; l.href = "soruesi.css"; document.head.append(l); } }
@@ -69,6 +70,6 @@ export function soruEsiPanel(ctx) {
 }
 
 // ---- başkalarının göreceği alev (soruEsiRozet: yalnızca alev >= 1 olanlar belge açar)
-export async function alevHaritasi(okulId) { css(); const m = {}; try { (await getDocs(query(collection(db, "soruEsiRozet"), where("okulId", "==", okulId)))).forEach(d => { m[d.id] = d.data(); }); } catch (_) {} return m; }
+export async function alevHaritasi(okulId) { css(); const m = {}; try { (await bellekten("alevler", 30 * DK, query(collection(db, "soruEsiRozet"), where("okulId", "==", okulId)))).forEach(d => { m[d.id] = d.data(); }); } catch (_) {} return m; }
 export async function alevOku(uid) { css(); try { const d = await getDoc(doc(db, "soruEsiRozet", uid)); return d.exists() ? d.data() : null; } catch (_) { return null; } }
 export function alevUygula(av, r) { if (av && r && r.alev) av.classList.add("alev" + r.alev); }

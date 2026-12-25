@@ -1,5 +1,6 @@
 // Duyuru yazma formu (öğretmen: kendi okulu, yönetici: tüm okullar): süsleme, hedef seçimi, canlı önizleme, gönderim raporu
 import { db } from "./firebase.js";
+import { bellekten, DK } from "./okuma.js";
 import { collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { bildir, kapsama, hazir } from "./push.js";
 import { STILLER, EMOJILER } from "./duyuru-veri.js";
@@ -9,7 +10,7 @@ export async function yazimKur(kutu, { me, yonetici = false, onGonderildi, okull
   const d = { stil: varsayilan.stil || "duyuru", emoji: varsayilan.emoji ?? "📢", hedef: yonetici ? "herkes" : "okul", sinif: "", okul: okullar[0] ? okullar[0].id : me.okulId || "", secilen: new Set(), takim: "" };
   let ogr = [], takimlar = [], siniflar = [];
   if (!yonetici && me.okulId) {
-    try { ogr = (await getDocs(query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(x => ({ uid: x.id, ad: x.data().ad + " " + x.data().soyad, sinif: x.data().sinif, sube: x.data().sube })).sort((a, b) => a.ad.localeCompare(b.ad, "tr")); } catch (_) {}
+    try { ogr = (await bellekten("ogrenciler", 10 * DK, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(x => ({ uid: x.id, ad: x.data().ad + " " + x.data().soyad, sinif: x.data().sinif, sube: x.data().sube })).sort((a, b) => a.ad.localeCompare(b.ad, "tr")); } catch (_) {}
     try { takimlar = (await getDocs(query(collection(db, "takimlar"), where("okulId", "==", me.okulId), where("aktif", "==", true)))).docs.map(x => ({ id: x.id, ad: x.data().ad, uyeler: x.data().uyeler || [] })); } catch (_) {}
     siniflar = [...new Set(ogr.map(o => o.sinif + "-" + o.sube))].sort((a, b) => a.localeCompare(b, "tr")); d.sinif = siniflar[0] || "";
   }
