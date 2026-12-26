@@ -50,7 +50,7 @@ const B = [
     ["b", "Tavla ve XOX"], ["p", "Listeden komşunu seçip davet et ya da kahveciye karşı oyna. Kazanınca 20 altın alırsın, günde 3 kez."]] },
   { id: "ses", ad: "Sesli sohbet", ik: "sohbet", oz: "Yanındakilerle konuş", ic: [
     ["p", "Yetkili açtığında ekranda mikrofon düğmesi çıkar. Sesi açmak sana kalmış, istediğin an kapatabilirsin."],
-    ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için düğmeye basılı tut. Bilgisayarda V tuşu da olur.", "Bırakınca mikrofonun kapanır."]],
+    ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için mikrofona dokun. Kırmızı yanarken yanındakiler seni duyar.", "Kapatmak için bir daha dokun. Bilgisayarda V tuşu da olur.", "3 dakika konuşmazsan mikrofonun kendiliğinden kapanır."]],
     ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"]]],
     ["p", "Saklambaç, Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
     ["b", "Biri rahatsız ederse"], ["a", ["Düğmenin yanındaki yazıya dokun ya da menüden Sesli sohbet'i aç.", "Sustur'a basarsan onu artık duymazsın.", "Şikâyet et'e basarsan yetkiliye haber gider."]],
