@@ -1,5 +1,5 @@
 // Salvea sunucusu (Cloudflare Workers, ücretsiz plan): telefon bildirimi + sınıf sohbeti zamanlayıcısı.
-// Gerekli değişkenler: PROJE_ID, FIREBASE_SA, VAPID_PRIVATE, VAPID_PUBLIC, VAPID_SUB, IZIN_KOKEN. Sesli sohbet için: SES_ID, SES_ANAHTAR. Cron: */5 * * * *
+// Gerekli değişkenler: PROJE_ID, FIREBASE_SA, VAPID_PRIVATE, VAPID_PUBLIC, VAPID_SUB, IZIN_KOKEN. Sesli sohbet için: SES_SUNUCU, SES_KULLANICI, SES_SIFRE (ExpressTURN) ya da SES_ID, SES_ANAHTAR (Cloudflare Realtime). Cron: */5 * * * *
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = { enc: b => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
   dec: s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; } };
@@ -384,7 +384,8 @@ async function salvionBitir(env, uid, g) {
   return { sezon, eklenen };
 }
 /* ---------- Mahalle sesli sohbeti: kısa ömürlü aktarma kartı ----------
-   Uzun ömürlü anahtar yalnız burada durur; oyuncuya 70 dakikalık kart verilir. Okul, ses izni ve yasak burada yeniden denetlenir.
+   İki sağlayıcı desteklenir. ExpressTURN (ücretsiz plan) sabit kullanıcı adı ve şifre kullanır: sesi açık oyuncunun tarayıcısına gider,
+   kötüye kullanılırsa ExpressTURN'de yenilenip buradaki gizli değişken değiştirilir. Cloudflare Realtime ise 70 dakikalık geçici kart verir. Okul, ses izni ve yasak burada yeniden denetlenir.
    Aylık kart sınırı ücretsiz 1.000 GB'ın altında kalmak içindir (kart başına yaklaşık bir saatlik konuşma). */
 const SES = { AY: 8000, KISI: 100, SURE: 4200, DB: "https://salvea-7583c-default-rtdb.europe-west1.firebasedatabase.app" };
 const mahalleOda = okulId => String(okulId || "genel").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "genel";   // views/mahalle.js msOda ile aynı
@@ -394,12 +395,15 @@ async function sesSay(env, uid) {
   const r = await fetch(kok(env) + ":commit", { method: "POST", headers: await baslik(env, { "Content-Type": "application/json" }), body: JSON.stringify({ writes: [{ transform: { document: ad, fieldTransforms: [art("toplam"), art("kisi.`" + uid + "`")] } }] }) });
   if (!r.ok) throw new Error("sayaç " + r.status); const s = (await r.json()).writeResults[0].transformResults; return [+s[0].integerValue, +s[1].integerValue];
 }
+// "adres:3478", "turn:adres:3478" biçimlerini kabul eder; UDP kapalı ağlar için TCP de verilir
+const sesSabit = env => { if (!env.SES_SUNUCU || !env.SES_KULLANICI || !env.SES_SIFRE) return null; const m = /^(?:turn:)?([a-z0-9.-]{3,200})(?::(\d{2,5}))?(?:\?.*)?$/i.exec(String(env.SES_SUNUCU).trim()); if (!m) return null; const a = "turn:" + m[1] + ":" + (m[2] || "3478"); return [{ urls: [a + "?transport=udp", a + "?transport=tcp"], username: String(env.SES_KULLANICI).trim(), credential: String(env.SES_SIFRE).trim() }]; };
 async function sesKart(env, uid, istek) {
-  if (!env.SES_ID || !env.SES_ANAHTAR) throw new Error("ses-kurulmadi"); if (!/^[A-Za-z0-9]{1,64}$/.test(uid)) throw new Error("geçersiz kimlik");
+  const sabit = sesSabit(env); if (!sabit && (!env.SES_ID || !env.SES_ANAHTAR)) throw new Error("ses-kurulmadi"); if (!/^[A-Za-z0-9]{1,64}$/.test(uid)) throw new Error("geçersiz kimlik");
   const me = await oku(env, "users/" + uid); if (!me) throw new Error("kullanıcı yok");
   const oda = mahalleOda(me.okulId), jt = istek.headers.get("Authorization").replace(/^Bearer /, ""), [ayar, yasak] = await Promise.all([sesOku("mahalleSesAyar/" + oda, jt), sesOku("mahalleSesYasak/" + oda + "/" + uid, jt)]);
   if (!ayar || ayar.a !== true) throw new Error("ses-kapali"); if (yasak) throw new Error("ses-yasak");
   const [toplam, kisi] = await sesSay(env, uid); if (toplam > SES.AY) throw new Error("ses-ay-doldu"); if (kisi > SES.KISI) throw new Error("ses-kisi-doldu");
+  if (sabit) return { ice: sabit };
   const r = await fetch("https://rtc.live.cloudflare.com/v1/turn/keys/" + encodeURIComponent(env.SES_ID) + "/credentials/generate-ice-servers", { method: "POST", headers: { Authorization: "Bearer " + env.SES_ANAHTAR, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: SES.SURE }) });
   if (!r.ok) throw new Error("ses-kurulmadi"); const j = await r.json();
   // yalnız aktarma adresleri verilir; tarayıcıların engellediği 53 numaralı kapı atılır
