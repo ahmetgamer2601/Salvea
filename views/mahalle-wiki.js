@@ -1,8 +1,8 @@
 // Salvea Mahallesi oyun rehberi (wiki): uygulamada #/wiki sayfası, oyunda üstte açılan pencere.
 // Bütün görseller oyunun kendisinden çekildi. Metinler sabittir ve yalnız textContent ile yazılır.
 import { simgeE as simge0 } from "./mahalle-sanat.js?v=1";
-import { camiDis } from "./mahalle-cami.js?v=1";
-const simgeE = n => { if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 96; c.getContext("2d").drawImage(k, 44, 64, 264, 264, 0, 0, 96, 96); return c; };
+import { camiDis } from "./mahalle-cami.js?v=2";
+const simgeE = n => { if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 132; c.getContext("2d").drawImage(k, 22, 30, 132, 132, 0, 0, 132, 132); return c; };
 export const html = `<div id="wk"></div>`;
 export const max = "1080px";
 const ESYA = ["olta", "balta", "capa", "sepet", "merdane", "degnek", "sazan", "alabalik", "odun", "kutuk", "domates", "havuc", "bugday", "elma", "armut", "uzum", "simit", "ekmek", "sut", "yun", "yumurta", "yayin", "altinbalik"];
@@ -53,7 +53,7 @@ const B = [
   { id: "ses", ad: "Sesli sohbet", ik: "sohbet", oz: "Yanındakilerle konuş", ic: [
     ["p", "Yetkili açtığında ekranda mikrofon düğmesi çıkar. Sesi açmak sana kalmış, istediğin an kapatabilirsin."],
     ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için mikrofona dokun. Kırmızı yanarken yanındakiler seni duyar.", "Kapatmak için bir daha dokun. Bilgisayarda V tuşu da olur.", "3 dakika konuşmazsan mikrofonun kendiliğinden kapanır."]],
-    ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"], ["Camide", "Kimse. Mikrofon içeride kapalı kalır."]]],
+    ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"], ["Camide", "Camide yanında duranlar"]]],
     ["p", "Saklambaç, Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
     ["b", "Biri rahatsız ederse"], ["a", ["Düğmenin yanındaki yazıya dokun ya da menüden Sesli sohbet'i aç.", "Sustur'a basarsan onu artık duymazsın.", "Şikâyet et'e basarsan yetkiliye haber gider."]],
     ["i", "Konuşmalar kaydedilmez. Adını, adresini ya da telefonunu sesli olarak da paylaşma."]] },
@@ -86,9 +86,9 @@ const B = [
     ["t", ["Dükkân", "Fiyat", "Günlük kazanç"], [["Manav", "5.000", "500"], ["Fırın", "6.000", "600"], ["Çiçekçi", "7.000", "700"], ["Kitapçı", "8.000", "800"], ["Balıkçı", "9.000", "900"], ["Kahveci", "10.000", "1.000"], ["Terzi", "11.000", "1.100"], ["Oyuncakçı", "12.000", "1.250"], ["Pastane", "14.000", "1.450"], ["Evcil Dostlar", "16.000", "1.650"], ["Müzik Evi", "18.000", "1.900"], ["Kuyumcu", "25.000", "2.700"]]],
     ["i", "Çalışan alırsan kazancın artar: Çırak 800, Tezgâhtar 2.000, Usta 5.000 altın."]] },
   { id: "cami", ad: "Salvea Camii", ik: "cami", oz: "İçeri gir, abdest al, namaz kıl", ic: [
-    ["r", "camiic", "Mihrap, minber ve geniş halılar."], ["p", "Cami, köy meydanının kuzeyinde. Kapısına gelip Camiye gir'e bas."],
+    ["r", "camiic2", "Mihrap, minber ve geniş halılar."], ["p", "Cami, köy meydanının kuzeyinde. Kapısına gelip Camiye gir'e bas."],
     ["b", "Namaz nasıl kılınır?"], ["a", ["Şadırvanda Abdest al'a bas. Avludaki de içerideki de olur.", "Halıda dur, Namaz kıl'a bas.", "Tek başına 2, 3 ya da 4 rekât kıl. Cemaatle kılmak istersen Saf tut'a bas, imamla birlikte başlarsın.", "Bitir'e basarsan ya da yürürsen namazı bırakırsın."]],
-    ["r", "camidis", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride müzik ve sesli sohbet susar. Rahlelerin başına oturabilirsin."]] },
+    ["r", "camidis2", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride müzik kısılır, sesli sohbet açık kalır. Rahlelerin başına oturabilirsin."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],
