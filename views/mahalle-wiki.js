@@ -2,7 +2,8 @@
 // Bütün görseller oyunun kendisinden çekildi. Metinler sabittir ve yalnız textContent ile yazılır.
 import { simgeE as simge0 } from "./mahalle-sanat.js?v=1";
 import { camiDis } from "./mahalle-cami.js?v=3";
-const simgeE = n => { if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 132; c.getContext("2d").drawImage(k, 22, 30, 132, 132, 0, 0, 132, 132); return c; };
+import { bayrakCiz } from "./mahalle-mars.js?v=1";
+const simgeE = n => { if (n === "bayrak") { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 64; bayrakCiz(g, 9, 112, 900, 1, false); return c; } if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 132; c.getContext("2d").drawImage(k, 22, 30, 132, 132, 0, 0, 132, 132); return c; };
 export const html = `<div id="wk"></div>`;
 export const max = "1080px";
 const ESYA = ["olta", "balta", "capa", "sepet", "merdane", "degnek", "sazan", "alabalik", "odun", "kutuk", "domates", "havuc", "bugday", "elma", "armut", "uzum", "simit", "ekmek", "sut", "yun", "yumurta", "yayin", "altinbalik"];
@@ -89,6 +90,14 @@ const B = [
     ["r", "camiic2", "Mihrap, minber ve geniş halılar."], ["p", "Cami, köy meydanının kuzeyinde. Kapısına gelip Camiye gir'e bas."],
     ["b", "Namaz nasıl kılınır?"], ["a", ["Şadırvanda Abdest al'a bas. Avludaki de içerideki de olur.", "Halıda dur, Namaz kıl'a bas.", "Tek başına 2, 3 ya da 4 rekât kıl. Cemaatle kılmak istersen Saf tut'a bas, imamla birlikte başlarsın.", "Bitir'e basarsan ya da yürürsen namazı bırakırsın."]],
     ["r", "camidis2", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride hafif bir ney çalar, sesli sohbet açık kalır. Rahlelerin başına oturabilirsin."]] },
+  { id: "hipodrom", ad: "Hipodrom", ik: "kupa", oz: "Atını sür, yarışı kazan", ic: [
+    ["r", "hipodrom", "Kıvrımlı parkurda engelli koşu."], ["p", "Köydeki hipodrom kapısına gel, İçeri gir'e bas. Haritadan da gidebilirsin. At almana gerek yok, atı hipodrom verir."],
+    ["b", "Nasıl yarışılır?"], ["a", ["Yarış Kaydı'nda koşunu seç.", "Yön tuşlarıyla atını sür, virajı içeriden dön.", "Dörtnal'a basılı tut, atın yorulmadan bırak.", "Engele yaklaşınca Zıpla'ya bas."]],
+    ["t", ["Koşu", "Parkur"], [["Düz Koşu", "1 tur"], ["Engelli Koşu", "1 tur, 12 engel"], ["Uzun Koşu", "2 tur"]]],
+    ["t", ["Sıra", "Ödül"], [["Birinci", "60 altın"], ["İkinci", "40 altın"], ["Üçüncü", "25 altın"]]], ["i", "Günde ilk 5 derecen altın kazandırır. Aynı koşuyu seçen arkadaşların seninle birlikte yarışır."]] },
+  { id: "mars", ad: "İstiklal Marşı", ik: "bayrak", oz: "Okulun bayrak töreni", ic: [
+    ["r", "mars", "Okulun önündeki bayrak töreni."], ["p", "Okulun önündeki bayrak direğine gel, Marşı oku'ya bas. Saygı duruşundan sonra marş başlar, bayrak göndere çekilir."],
+    ["p", "Sözler ekranın üstünde yazar. Yakındaki herkes marşı aynı anda duyar ve sıraya girebilir."], ["i", "Bitir'e basarsan ya da yürürsen sıradan çıkarsın."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],
