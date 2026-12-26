@@ -1,7 +1,7 @@
 // Salvea Mahallesi oyun rehberi (wiki): uygulamada #/wiki sayfası, oyunda üstte açılan pencere.
 // Bütün görseller oyunun kendisinden çekildi. Metinler sabittir ve yalnız textContent ile yazılır.
 import { simgeE as simge0 } from "./mahalle-sanat.js?v=1";
-import { camiDis } from "./mahalle-cami.js?v=2";
+import { camiDis } from "./mahalle-cami.js?v=3";
 const simgeE = n => { if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 132; c.getContext("2d").drawImage(k, 22, 30, 132, 132, 0, 0, 132, 132); return c; };
 export const html = `<div id="wk"></div>`;
 export const max = "1080px";
@@ -88,7 +88,7 @@ const B = [
   { id: "cami", ad: "Salvea Camii", ik: "cami", oz: "İçeri gir, abdest al, namaz kıl", ic: [
     ["r", "camiic2", "Mihrap, minber ve geniş halılar."], ["p", "Cami, köy meydanının kuzeyinde. Kapısına gelip Camiye gir'e bas."],
     ["b", "Namaz nasıl kılınır?"], ["a", ["Şadırvanda Abdest al'a bas. Avludaki de içerideki de olur.", "Halıda dur, Namaz kıl'a bas.", "Tek başına 2, 3 ya da 4 rekât kıl. Cemaatle kılmak istersen Saf tut'a bas, imamla birlikte başlarsın.", "Bitir'e basarsan ya da yürürsen namazı bırakırsın."]],
-    ["r", "camidis2", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride müzik kısılır, sesli sohbet açık kalır. Rahlelerin başına oturabilirsin."]] },
+    ["r", "camidis2", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride hafif bir ney çalar, sesli sohbet açık kalır. Rahlelerin başına oturabilirsin."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],

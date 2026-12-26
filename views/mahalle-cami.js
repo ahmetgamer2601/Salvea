@@ -250,3 +250,21 @@ export const camiKur = X => {
       // avize: altına girince saydamlaşır
       if (gor(OX + M, OY + 470, 130)) L9.push([1e8, () => { const s = avizeS(), d = Math.hypot((lx() - M) / 1.700, ly() - 440); c.globalAlpha = d < 90 ? .28 : d < 130 ? .28 + (d - 90) / 40 * .67 : .95; bas(c, s, bx + M - s.gw / 2, by + 350); c.globalAlpha = 1; }]); }
   }; };
+
+// ---------- NEY ----------
+// Camide çalan sakin ney taksimi. Hazır kayıt yok: nefesli, titreşimli ses orada üretilir; ezgiler bu oyun için yazıldı (uşşak perdeleri).
+const PERDE = [-204, 0, 150, 294, 498, 702, 880, 996, 1200], NEFES = [
+  [[1, 2.2], [2, .7], [3, .7], [2, .6], [1, 2.8]], [[3, 1.1], [4, 1.6], [3, .5], [2, .6], [3, 2.6]], [[5, 2.4], [4, .6], [3, .6], [4, .6], [3, .5], [2, 2.6]],
+  [[1, .6], [3, .7], [5, 2.6], [6, .5], [5, .6], [4, 2.4]], [[5, .9], [7, 1.4], [6, .5], [5, .6], [4, .6], [5, 2.8]], [[8, 2.6], [7, .6], [6, .6], [5, 2.6]],
+  [[4, 1.2], [3, .5], [2, .6], [3, .5], [2, .5], [1, 3.2]], [[0, .8], [1, 1.2], [2, .8], [1, .5], [0, .6], [1, 3.4]]], SIRA = [0, 1, 6, 2, 7, 3, 4, 2, 6, 5, 3, 1, 7, 0, 2, 6];
+export const neyKur = (ac, cikis) => { const KOK = 293.66, yol = ac.createGain(), yum = ac.createBiquadFilter(), gec = ac.createDelay(1), geri = ac.createGain(), islak = ac.createGain(), sus = ac.createBiquadFilter(); yum.type = "lowpass"; yum.frequency.value = 2400; sus.type = "lowpass"; sus.frequency.value = 1500; gec.delayTime.value = .37; geri.gain.value = .46; islak.gain.value = .5; yol.connect(yum); yum.connect(cikis); yum.connect(gec); gec.connect(sus); sus.connect(geri); geri.connect(gec); sus.connect(islak); islak.connect(cikis);
+  const uf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), d0 = uf.getChannelData(0); for (let i = 0; i < d0.length; i++) d0[i] = Math.random() * 2 - 1; let nx = 0, n = 0;
+  const hz = p => KOK * 2 ** (PERDE[p] / 1200);
+  /** Tek nefes: perdeler birbirine kayarak bağlanır */
+  const nefes = (t, L) => { const top = L.reduce((a, q) => a + q[1], 0), son = t + top, z = ac.createGain(); z.gain.setValueAtTime(0, t); z.gain.linearRampToValueAtTime(.8, t + .28); z.connect(yol); let u = t; const F = []; for (const [p, s] of L) { F.push([u, hz(p)]); z.gain.linearRampToValueAtTime(.72, u + Math.max(.3, s * .25)); if (s > 1) z.gain.linearRampToValueAtTime(1, u + s * .55); u += s; } z.gain.linearRampToValueAtTime(.62, son - .35); z.gain.linearRampToValueAtTime(0, son + .3);
+    const tit = ac.createOscillator(), tg = ac.createGain(); tit.frequency.value = 4.7; tg.gain.setValueAtTime(0, t); u = t; for (const [, s] of L) { tg.gain.setValueAtTime(0, u); if (s > 1) { tg.gain.setValueAtTime(0, u + .5); tg.gain.linearRampToValueAtTime(9, u + s * .8); } u += s; } tit.connect(tg); tit.start(t); tit.stop(son + .35);
+    const kay = (par, k) => { par.setValueAtTime(F[0][1] * k * .975, t); par.linearRampToValueAtTime(F[0][1] * k, t + .2); for (let i = 1; i < F.length; i++) { par.setValueAtTime(F[i - 1][1] * k, F[i][0] - .05); par.linearRampToValueAtTime(F[i][1] * k, F[i][0] + .06); } };
+    for (const [k, g] of [[1, .15], [2, .055], [3, .022], [4, .007]]) { const o = ac.createOscillator(), v = ac.createGain(); o.type = "sine"; kay(o.frequency, k); tg.connect(o.detune); v.gain.value = g; o.connect(v); v.connect(z); o.start(t); o.stop(son + .35); }
+    const h = ac.createBufferSource(), b = ac.createBiquadFilter(), v = ac.createGain(); h.buffer = uf; h.loop = true; b.type = "bandpass"; b.Q.value = 5; kay(b.frequency, 2); v.gain.setValueAtTime(.09, t); v.gain.linearRampToValueAtTime(.035, t + .4); h.connect(b); b.connect(v); v.connect(z); h.start(t); h.stop(son + .35); return top; };
+  const tel = (t, f, v) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "triangle"; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .012); g.gain.exponentialRampToValueAtTime(.0005, t + 2.4); o.connect(g); g.connect(yol); o.start(t); o.stop(t + 2.5); };
+  return { bas: () => { nx = 0; }, tik: now => { if (nx < now) nx = now + .7; if (nx > now + 1.2) return; const L = NEFES[SIRA[n % SIRA.length]], s = nefes(nx, L), son = L[L.length - 1][0]; tel(nx + s - .5, hz(1) / 2, .05); tel(nx + s - .2, hz(son === 1 ? 5 : 1), .032); tel(nx + s + .25, hz(son), .026); nx += s + 1.6 + (n * 7 % 4) * .5; n++; } }; };
