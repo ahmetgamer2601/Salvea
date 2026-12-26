@@ -6,7 +6,7 @@ const CSS = `.og h1{font:500 1.9rem var(--serif);margin:0 0 4px;color:var(--fore
 .og-k{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--paper);border:1.5px solid rgba(125,155,132,.35);border-radius:20px;overflow:hidden;transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s}
 .og-k:active{scale:.98}@media(hover:hover){.og-k:hover{transform:translateY(-4px);box-shadow:0 14px 30px -14px rgba(29,58,47,.45)}}
 .og-k canvas,.og-k>img{display:block;width:100%;aspect-ratio:9/4;height:auto;object-fit:cover;image-rendering:pixelated;background:#cfe6b6}
-.og-k canvas{object-fit:fill}
+.og-k canvas{object-fit:fill}.og-k>img{image-rendering:auto}
 .og-y{position:absolute;top:10px;left:10px;background:var(--mor,#6c3df4);color:#fff;font:800 11px Manrope,system-ui;letter-spacing:.06em;padding:4px 9px;border-radius:99px;text-transform:uppercase}
 .og-i{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}.og-i b{font:500 1.25rem var(--serif);color:var(--forest)}.og-i p{margin:0;font-size:.9rem;line-height:1.45;color:var(--ink);opacity:.85;flex:1}
 .og-e{display:flex;gap:6px;flex-wrap:wrap}.og-e span{font-size:.72rem;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(125,155,132,.22);color:var(--forest)}
