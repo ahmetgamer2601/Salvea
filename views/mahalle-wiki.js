@@ -1,6 +1,8 @@
 // Salvea Mahallesi oyun rehberi (wiki): uygulamada #/wiki sayfası, oyunda üstte açılan pencere.
 // Bütün görseller oyunun kendisinden çekildi. Metinler sabittir ve yalnız textContent ile yazılır.
-import { simgeE } from "./mahalle-sanat.js?v=1";
+import { simgeE as simge0 } from "./mahalle-sanat.js?v=1";
+import { camiDis } from "./mahalle-cami.js?v=1";
+const simgeE = n => { if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 96; c.getContext("2d").drawImage(k, 44, 64, 264, 264, 0, 0, 96, 96); return c; };
 export const html = `<div id="wk"></div>`;
 export const max = "1080px";
 const ESYA = ["olta", "balta", "capa", "sepet", "merdane", "degnek", "sazan", "alabalik", "odun", "kutuk", "domates", "havuc", "bugday", "elma", "armut", "uzum", "simit", "ekmek", "sut", "yun", "yumurta", "yayin", "altinbalik"];
@@ -10,19 +12,19 @@ const B = [
     ["r", "meydan", "Köy Meydanı. Oyuna yeni girince buralarda dolaşırsın."],
     ["p", "Salvea Mahallesi, okulundaki arkadaşlarınla aynı anda gezdiğin piksel bir köy. Meslek seçer, altın kazanır, ev alır ve birlikte oyun oynarsın."],
     ["b", "Nasıl yürürüm?"], ["a", ["Telefonda sol alttaki oklara basılı tut. Parmağını kaydırınca yön değişir.", "Bilgisayarda ok tuşlarını ya da W A S D tuşlarını kullan.", "Bir şeyin yanına gelince sağ alttaki mor düğme ne yapacağını yazar: Konuş, Oyna, Eşya sat gibi. Bilgisayarda E tuşu aynı işi yapar."]],
-    ["b", "Üstteki düğmeler"], ["k", [["defter", "Defter", "Günlük hediye, görevler, yarışlar, komşular"], ["tac", "Salvea Royal", "Yıldız topladıkça açılan ödüller"], ["zar", "Oyunlar", "Saklambaç, Vampir Köylü, okey, tavla, XOX"], ["harita", "M: Harita", "Bir yere dokun, yerdeki oklar seni götürsün"], ["sohbet", "Sohbet", "Mahalledeki herkesle yaz, komut kullan"]]],
+    ["b", "Üstteki düğmeler"], ["p", "Telefonda sol üstteki üç çizgiye basınca açılırlar. Sağ alttaki artı tuşu kartopu, binek ve mikrofonu açar."], ["k", [["defter", "Defter", "Günlük hediye, görevler, yarışlar, komşular"], ["tac", "Salvea Royal", "Yıldız topladıkça açılan ödüller"], ["zar", "Oyunlar", "Saklambaç, Vampir Köylü, okey, tavla, XOX"], ["harita", "M: Harita", "Bir yere dokun, yerdeki oklar seni götürsün"], ["sohbet", "Sohbet", "Mahalledeki herkesle yaz, komut kullan"]]],
     ["b", "İlk gün ne yapmalıyım?"], ["a", ["Defteri aç, günlük hediyeni al.", "Mesleğinin yerine git ve birkaç ürün topla.", "Ürünlerini meydandaki Alım Ofisi'ne sat.", "Oyunlar düğmesine bas, bir saklambaç oyna."]],
     ["i", "Karnın acıkınca kalplerin yanındaki butlar azalır. Çantandaki elma, simit gibi yiyecekleri yersen dolar."]] },
   { id: "meslek", ad: "Meslekler", ik: "is", oz: "Altı meslek ve nasıl yapılır", ic: [
     ["r", "gol", "Göl İskelesi: balıkçıların yeri."],
     ["p", "Altı meslek var. Her biri küçük bir beceri oyunudur ve kazandığın ürünleri satarsın."],
-    ["t", ["Meslek", "Nerede", "Nasıl yapılır", "Kim alır"], [["Balıkçı", "Göl İskelesi, Güney Gölü", "Şamandıra batınca hemen bas, sonra art arda basıp balığı sar. Uyarı kırmızıyken basma.", "Balıkçı Nedim"], ["Oduncu", "Orman", "Çizgi yeşil alandayken vur. Üç doğru vuruş ağacı devirir.", "Kampçı Deniz"], ["Çiftçi", "Sebze Bahçesi, Çiftlik tarlası", "Çizgi yeşile girince hasat et. Üç bitki var.", "Pazarcı Hatice, Fırıncı Selim"], ["Manav", "Meydandaki Meyve Bahçesi", "Düşen meyveyi sepete yakala, çürüğe dokunma.", "Meyveci Rıza"], ["Fırıncı", "Fırın önü", "Müşteri ne istediyse tepside onu görünce bas.", "Fırıncı Selim"], ["Çoban", "Çiftlik ağılı", "Çobanın çaldığı ritmi aynen tekrarla.", "Çiftçi Mert"]]],
-    ["b", "Seviye atlamak"], ["r", "meslek", "Defterdeki Mesleğim sayfası her mesleğin seviyesini gösterir."],
+    ["t", ["Meslek", "Nerede", "Nasıl yapılır", "Kim alır"], [["Balıkçı", "Göl İskelesi, Güney Gölü çevresi", "Şamandıra batınca hemen bas, sonra art arda basıp balığı sar. Uyarı kırmızıyken basma.", "Balıkçı Nedim"], ["Oduncu", "Orman, Batı Ormanı", "Çizgi yeşil alandayken vur. Üç doğru vuruş ağacı devirir.", "Kampçı Deniz"], ["Çiftçi", "Sebze Bahçeleri, Çiftlik tarlası", "Çizgi yeşile girince hasat et. Üç bitki var.", "Pazarcı Hatice, Fırıncı Selim"], ["Manav", "Elma Bahçesi, Meydan", "Düşen meyveyi sepete yakala, çürüğe dokunma.", "Meyveci Rıza"], ["Fırıncı", "Taş Fırınlar, Fırın önü", "Müşteri ne istediyse tepside onu görünce bas.", "Fırıncı Selim"], ["Çoban", "Çiftlik ağılı, Doğu Otlağı", "Çobanın çaldığı ritmi aynen tekrarla.", "Çiftçi Mert"]]],
+    ["i", "Altı meslek de aşağı yukarı aynı altını kazandırır. Hangisini seversen onu seç."], ["b", "Seviye atlamak"], ["r", "meslek", "Defterdeki Mesleğim sayfası her mesleğin seviyesini gösterir."],
     ["a", ["Çalıştıkça seviyen yükselir, en çok 10 olur.", "Her seviye ürünlerini yüzde 2 daha pahalı sattırır.", "3, 6 ve 9. seviyede yeni, daha değerli ürünler açılır.", "4. seviyede gümüş, 8. seviyede altın alet alırsın. Bunlar bazen fazladan ürün verir."]]] },
   { id: "para", ad: "Altın kazanmak", ik: "para2", oz: "Nerede satılır, ne kadar eder", ic: [
     ["r", "alim", "Alım Ofisi. Bütün ürünleri buraya satabilirsin."],
     ["a", ["Ürün topla. Hepsi çantana girer.", "Meydandaki Alım Ofisi'ne git ve Eşya sat'a bas. Ofis, pazarcılardan daha fazla öder.", "Ya da ürünü alan pazarcıyla konuş ve ona sat."]],
-    ["b", "Ürünlerin değeri"], ["e", [["sazan", "Sazan", 11], ["alabalik", "Alabalık", 14], ["yayin", "Yayın Balığı", 30], ["altinbalik", "Altın Balık", 100], ["odun", "Odun", 10], ["kutuk", "Meşe Kütük", 13], ["domates", "Domates", 10], ["havuc", "Havuç", 10], ["bugday", "Buğday", 11], ["elma", "Elma", 10], ["armut", "Armut", 10], ["uzum", "Üzüm", 11], ["simit", "Simit", 10], ["ekmek", "Ekmek", 11], ["sut", "Süt", 11], ["yun", "Yün", 13], ["yumurta", "Yumurta", 10]]],
+    ["b", "Ürünlerin değeri"], ["e", [["sazan", "Sazan", 19], ["alabalik", "Alabalık", 25], ["yayin", "Yayın Balığı", 48], ["altinbalik", "Altın Balık", 140], ["odun", "Odun", 8], ["kutuk", "Meşe Kütük", 13], ["domates", "Domates", 10], ["havuc", "Havuç", 10], ["bugday", "Buğday", 11], ["elma", "Elma", 10], ["armut", "Armut", 10], ["uzum", "Üzüm", 11], ["simit", "Simit", 9], ["ekmek", "Ekmek", 10], ["sut", "Süt", 15], ["yun", "Yün", 18], ["yumurta", "Yumurta", 13]]],
     ["i", "Bunlar temel değerler. Meslek seviyen ve tamamlanan mahalle yapıları fiyatı artırır."],
     ["b", "Başka nasıl altın kazanırım?"], ["k", [["hediye", "Günlük hediye", "Her gün gir: 40 altınla başlar, 7. gün 300 altın olur"], ["defter", "Günlük görevler", "Üç görev, hepsi bitince 100 altın daha"], ["kupa", "Oyunlar", "Saklambaç ya da Vampir Köylü kazanınca 120 altın"], ["hedef", "Yarışlar", "Birinci 150 altın alır"], ["ev", "Dükkân", "Kasada her gün altın birikir"]]]] },
   { id: "park", ad: "Oyun Parkı", ik: "sak", oz: "Saklambaç ve Vampir Köylü", ic: [
@@ -51,7 +53,7 @@ const B = [
   { id: "ses", ad: "Sesli sohbet", ik: "sohbet", oz: "Yanındakilerle konuş", ic: [
     ["p", "Yetkili açtığında ekranda mikrofon düğmesi çıkar. Sesi açmak sana kalmış, istediğin an kapatabilirsin."],
     ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için mikrofona dokun. Kırmızı yanarken yanındakiler seni duyar.", "Kapatmak için bir daha dokun. Bilgisayarda V tuşu da olur.", "3 dakika konuşmazsan mikrofonun kendiliğinden kapanır."]],
-    ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"]]],
+    ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"], ["Camide", "Kimse. Mikrofon içeride kapalı kalır."]]],
     ["p", "Saklambaç, Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
     ["b", "Biri rahatsız ederse"], ["a", ["Düğmenin yanındaki yazıya dokun ya da menüden Sesli sohbet'i aç.", "Sustur'a basarsan onu artık duymazsın.", "Şikâyet et'e basarsan yetkiliye haber gider."]],
     ["i", "Konuşmalar kaydedilmez. Adını, adresini ya da telefonunu sesli olarak da paylaşma."]] },
@@ -83,6 +85,10 @@ const B = [
     ["b", "Dükkân açmak"], ["p", "Esnaf Sokağı'nda ya da Üst Çarşı'da boş bir dükkân seç. Kasada her gün altın birikir ve 3 günde dolar, dolunca uğrayıp al."],
     ["t", ["Dükkân", "Fiyat", "Günlük kazanç"], [["Manav", "5.000", "500"], ["Fırın", "6.000", "600"], ["Çiçekçi", "7.000", "700"], ["Kitapçı", "8.000", "800"], ["Balıkçı", "9.000", "900"], ["Kahveci", "10.000", "1.000"], ["Terzi", "11.000", "1.100"], ["Oyuncakçı", "12.000", "1.250"], ["Pastane", "14.000", "1.450"], ["Evcil Dostlar", "16.000", "1.650"], ["Müzik Evi", "18.000", "1.900"], ["Kuyumcu", "25.000", "2.700"]]],
     ["i", "Çalışan alırsan kazancın artar: Çırak 800, Tezgâhtar 2.000, Usta 5.000 altın."]] },
+  { id: "cami", ad: "Salvea Camii", ik: "cami", oz: "İçeri gir, abdest al, namaz kıl", ic: [
+    ["r", "camiic", "Mihrap, minber ve geniş halılar."], ["p", "Cami, köy meydanının kuzeyinde. Kapısına gelip Camiye gir'e bas."],
+    ["b", "Namaz nasıl kılınır?"], ["a", ["Şadırvanda Abdest al'a bas. Avludaki de içerideki de olur.", "Halıda dur, Namaz kıl'a bas.", "Tek başına 2, 3 ya da 4 rekât kıl. Cemaatle kılmak istersen Saf tut'a bas, imamla birlikte başlarsın.", "Bitir'e basarsan ya da yürürsen namazı bırakırsın."]],
+    ["r", "camidis", "Caminin avlusu ve şadırvanı."], ["i", "Cemaatle namaz üç dakikada bir başlar. Bu oyun saatidir, gerçek namaz vakitlerini göstermez."], ["p", "İçeride müzik ve sesli sohbet susar. Rahlelerin başına oturabilirsin."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],
@@ -90,7 +96,7 @@ const B = [
     ["t", ["Dost", "Fiyat"], [["Minik Ördek", "800"], ["Pamuk Tavşan", "1.200"], ["Tekir Kedi", "2.000"], ["Sadık Köpek", "2.500"], ["Kurnaz Tilki", "4.500"], ["Atkılı Penguen", "6.000"], ["Renkli Papağan", "8.000"], ["Yavru Panda", "12.000"]]], ["p", "Dostunu her gün besle, seviyesi yükselsin. Defterdeki Hayvanım sayfasından yarıştırabilirsin. Birinci olan 40 altın alır."],
     ["b", "Tekneler"], ["r", "tersane", "Tersane, limanın doğusunda."], ["t", ["Tekne", "Fiyat", "Ne işe yarar"], [["Sandal", "8.000", "Seferler bedava"], ["Yelkenli", "25.000", "Yüzde 50 daha hızlı"], ["Yat", "55.000", "2 kat hızlı"]]]] },
   { id: "macera", ad: "Macera ve canavarlar", ik: "canavar", oz: "Ormanlar, ada ve dev baskını", ic: [
-    ["r", "macera", "Arena Kapısı oduncu ormanında, yolun kenarında. Kılıcın varsa içeri girersin."], ["r", "arena", "Dört bölge var. Boss yendikçe yenisi açılır."],
+    ["r", "arenadis", "Arena, Yeni Diyar'ın kuzeydoğusunda. Kılıcın varsa içeri girersin."], ["r", "arena", "Dört bölge var. Boss yendikçe yenisi açılır."],
     ["t", ["Bölge", "Boss", "Açılması için"], [["Gölge Orman", "Kök Dev", "Baştan açık"], ["Çürük Bataklık", "Bataklık Cadısı", "1 boss yen"], ["Unutulmuş Mezarlık", "Kemik Kral", "3 boss yen"], ["Kor Dağı", "Magma Golem", "5 boss yen"]]],
     ["b", "Güçlenmek"], ["t", ["Zırh", "Fiyat", "Hasarı azaltır"], [["Deri Zırh", "900", "Yüzde 15"], ["Demir Zırh", "3.500", "Yüzde 28"], ["Şövalye Zırhı", "9.000", "Yüzde 40"], ["Ejder Zırhı", "22.000", "Yüzde 52"], ["Yıldız Zırhı", "50.000", "Yüzde 62"]]], ["i", "Can İksiri 90 altın. Canın azalınca kendiliğinden içilir."],
     ["b", "Dev baskını"], ["p", "Ormana her üç saatte bir dev gelir ve en çok 6 dakika kalır. Kışın gelen Buz Devi'dir. Onu komşularınla birlikte yenersiniz. Zamanı defterdeki Mahalle sayfasında yazar."],
