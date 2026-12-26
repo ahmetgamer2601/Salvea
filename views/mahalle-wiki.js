@@ -48,6 +48,11 @@ const B = [
     ["b", "Okey"], ["a", ["Komşunla oynamak için bir masa aç ya da açık bir masaya otur.", "Tek başına oynamak için Kahvecilerle oyna'ya bas.", "Sıra sana gelince bir taş çek, sonra bir taş at. Üstte Sıra sende yazar.", "Bütün taşların seri ya da aynı sayıdan grup olunca Bitir'e bas."]],
     ["t", ["Kişi sayısı", "Kazanana"], [["2 kişi", "60 altın"], ["3 kişi", "90 altın"], ["4 kişi", "120 altın"]]], ["i", "Yedi çiftle ya da okey atarak bitirirsen ödül iki katına çıkar."],
     ["b", "Tavla ve XOX"], ["p", "Listeden komşunu seçip davet et ya da kahveciye karşı oyna. Kazanınca 20 altın alırsın, günde 3 kez."]] },
+  { id: "hikaye", ad: "On İkinci Vuruş", ik: "saat", oz: "Mahallenin sırrını çöz", ic: [
+    ["r", "hikaye", "Saat kulesi her gece bir vuruş eksik çalıyor."],
+    ["p", "Postacı Kemal'in çantasında sana kırk yıllık bir mektup var. İzini sürdükçe köylüleri, macerayı, mesleğini ve oyun parkını birbirine bağlayan bir sır ortaya çıkar."],
+    ["l", ["Hikâye 6 bölümdür. Bir bölümü bitirince sonraki ertesi gün açılır.", "Soldaki mor şeride dokun, oklar seni sıradaki kişiye götürür. Başında altın ünlem olan köylü seni bekliyor.", "Her bölüm altın ve bir yadigâr verir. Yadigârların etkisi kalıcıdır.", "Son bölümde kararı sen verirsin. İki farklı son var.", "1. bölümden sonra her gün bir köylüden ötekine mektup götürüp 75 altın kazanırsın. Her 7 mektupta 300 altın daha gelir."]],
+    ["t", ["Bölüm", "Yadigâr", "Ne sağlar"], [["1", "Cep Saati", "Yüzde 5 daha hızlı yürürsün"], ["2", "Yıldızlı Ekmek", "Karnın daha yavaş acıkır"], ["3", "Kırk Yıllık Zarf", "Günlük hediyene 25 altın eklenir"], ["4", "Çınar Dalı", "Macerada canın 25 fazladır"], ["5", "Kar Feneri", "Nadir parça şansın yarı yarıya artar"], ["6", "Zaman Bekçisi", "Özel kostüm ve unvan"]]]] },
   { id: "royal", ad: "Salvea Royal", ik: "tac", oz: "Yıldız topla, ödül aç", ic: [
     ["r", "royal", "Ödüller sayfası. Altta 50 ödül sırayla dizilir."],
     ["p", "Tamamen ücretsizdir. Hiçbir ödül gerçek parayla satılmaz."],
@@ -99,7 +104,7 @@ const B = [
   { id: "komut", ad: "Sohbet komutları", ik: "soru", oz: "/saklambaç yaz, hemen oyna", ic: [
     ["r", "sohbet", "Sohbette / tuşuna basınca komutlar çıkar."],
     ["p", "Komutları kimse görmez, yalnız senin ekranında çalışır. Küçük yazım hatalarını da anlar."],
-    ["t", ["Komut", "Ne yapar"], [["/saklambaç", "Hemen saklambaç oyna"], ["/saklambaç Zeynep", "Zeynep'i saklambaca çağır"], ["/vampir", "Hemen Vampir Köylü oyna"], ["/okey", "Okey masalarını aç"], ["/tavla ve /xox", "Kahvehane oyunlarını aç"], ["/oyunlar", "Bütün oyunları göster"], ["/royal", "Salvea Royal ödüllerini aç"], ["/görev", "Günlük görevlerini aç"], ["/yarış", "Yarışları göster"], ["/komşular", "Çevrimiçi komşularını göster"], ["/harita", "Haritayı aç"], ["/wiki", "Bu rehberi aç"], ["/yardım", "Bütün komutları listele"]]],
+    ["t", ["Komut", "Ne yapar"], [["/saklambaç", "Hemen saklambaç oyna"], ["/saklambaç Zeynep", "Zeynep'i saklambaca çağır"], ["/vampir", "Hemen Vampir Köylü oyna"], ["/okey", "Okey masalarını aç"], ["/tavla ve /xox", "Kahvehane oyunlarını aç"], ["/oyunlar", "Bütün oyunları göster"], ["/royal", "Salvea Royal ödüllerini aç"], ["/hikaye", "Hikâyeni ve günün mektubunu aç"], ["/görev", "Günlük görevlerini aç"], ["/yarış", "Yarışları göster"], ["/komşular", "Çevrimiçi komşularını göster"], ["/harita", "Haritayı aç"], ["/wiki", "Bu rehberi aç"], ["/yardım", "Bütün komutları listele"]]],
     ["i", "Birini etiketlemek için @ yazıp adını seç. Ona bildirim gider."]] },
   { id: "guvenlik", ad: "Güvenlik ve sık sorulanlar", ik: "kilit", oz: "Bir sorun mu var?", ic: [
     ["b", "Kendini koru"], ["a", ["Telefon numaranı, adresini ve şifreni kimseyle paylaşma.", "Takasta onaylamadan önce karşı tarafın verdiğine iyi bak.", "Rahatsız eden biri olursa öğretmenine ya da mahallenin rehberine söyle."]],
