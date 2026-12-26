@@ -11,7 +11,7 @@ const $g = id => document.getElementById(id);
 const splashKapat = () => { if (window.Acilis) Acilis.tamam(); const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
 // Mahalle büyük bir dosya: canlı bağlantı kütüphanesi yanında istenir, indirme yarıda koparsa bir kez daha denenir
-const mahalleAl = () => { const u = "./views/mahalle.js?v=61", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+const mahalleAl = () => { const u = "./views/mahalle.js?v=62", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
   if (!document.querySelector(`link[href="${s}"]`)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = s; document.head.append(l); }
   return import(u).catch(() => new Promise(r => setTimeout(r, 900)).then(() => import(u + "&d=1"))); };
 const ROTA = {
@@ -23,10 +23,10 @@ const ROTA = {
   kultur: { key: "kultur", baslik: "Bilgi kartları", mod: () => import("./views/kultur.js") },
   soru: { key: "soru", baslik: "Soru akışı", mod: () => import("./views/soru.js") },
   kulup: { key: "kulup", baslik: "Kulüpler", mod: () => import("./views/kulup.js") },
-  oyunlar: { key: "oyunlar", baslik: "Ortak Oyunlar", mod: () => import("./views/oyunlar.js") },
+  oyunlar: { key: "oyunlar", baslik: "Ortak Oyunlar", mod: () => import("./views/oyunlar.js?v=2") },
   bahce: { key: "oyunlar", baslik: "Salvea Bahçesi", mod: () => import("./views/bahce.js") },
   mahalle: { key: "oyunlar", baslik: "Salvea Mahallesi", mod: mahalleAl },
-  wiki: { key: "oyunlar", baslik: "Mahalle Rehberi", mod: () => import("./views/mahalle-wiki.js?v=1") },
+  wiki: { key: "oyunlar", baslik: "Mahalle Rehberi", mod: () => import("./views/mahalle-wiki.js?v=2") },
   salvion: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   etkinlik: { key: "salvion", baslik: "Salvion", mod: () => import("./views/salvion.js") },
   sablon: { key: "salvion", baslik: "Şablonlar", mod: () => import("./views/sablon.js") },
