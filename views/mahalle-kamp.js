@@ -2,7 +2,7 @@
 // Gizli bilgiler (roller, gece hedefleri, saklanma yerleri) herkese açık durumda hiç bulunmaz; ayrı düğümde durur ve
 // veritabanı kuralları onları yalnız sahibine açar. Rolleri iki oyuncu ayrı ayrı karıştırır, ikisi de tek başına sonucu bilemez.
 import { tuv, simge, simgeE, portre, atesKare, mezarHD, kutukHD, yarasaHD, golgeV, battaniye, sanatCSS } from "./mahalle-sanat.js?v=1";
-import { altinYazi } from "./mahalle-royal.js?v=5";
+import { altinYazi } from "./mahalle-royal.js?v=6";
 const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x | 0, y | 0, w | 0, h | 0); };
 const tuval = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; if (f) f(g); return c; };
 const sa = (i, j = 0) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); }, bekle = ms => new Promise(r => setTimeout(r, ms)), sec = L => L[Math.random() * L.length | 0];

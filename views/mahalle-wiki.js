@@ -61,7 +61,7 @@ const B = [
     ["b", "Yıldızı nereden kazanırım?"], ["r", "yildiz", "Yıldız kazan sayfası. Git düğmesi seni doğru yere götürür."],
     ["t", ["Ne yap", "Yıldız", "Günde en çok"], [["Günlük hediyeni al", "60", "1 kez"], ["Günlük görev bitir", "60", "3 kez"], ["Saklambaç ya da Vampir Köylü oyna", "30", "5 kez"], ["Bu oyunlarda kazan", "30 daha", "5 kez"], ["Yarışa katıl", "30", "3 kez"], ["Okey, tavla ya da XOX oyna", "25", "5 kez"]]],
     ["p", "Bir günde en çok 700 yıldız toplanır. Ay sonunda yıldızlar sıfırlanır ve yeni sezon başlar. Aldığın kostüm, kılıç ve izler hep sende kalır."],
-    ["b", "Dolabım"], ["r", "dolap", "10 kostüm, 6 kılıç ve 4 adım izi var. Mahalledeki herkes üstünde görür."]] },
+    ["b", "Dolabım"], ["r", "dolap", "10 kostüm, 6 kılıç ve 4 adım izi var. Mahalledeki herkes üstünde görür."], ["b", "Kılıçların gücü"], ["p", "Arenada, adada, mağarada ve dev baskınında çalışır."], ["t", ["Kılıç", "Etkisi"], [["Ayaz Kılıcı", "Vurduğunu yavaşlatır"], ["Zümrüt Kılıç", "Canavardan yüzde 25 fazla altın"], ["Ay Işığı Katanası", "Kritik vuruş şansı iki kat"], ["Kızıl Alev", "Vurduğunu yakar"], ["Boşluk Kılıcı", "Vurdukça can çalar"], ["Salvea Royal Kılıcı", "Yüzde 12 fazla hasar"], ["Zamanın Kılıcı", "Bazen canavarı dondurur"]]]] },
   { id: "gorev", ad: "Görevler ve yarışlar", ik: "defter", oz: "Defterin ne işe yarar", ic: [
     ["r", "gorev", "Defterin ilk sayfası: günlük hediye ve üç görev."],
     ["a", ["Her gün girersen hediyen büyür. Bir gün atlarsan baştan başlar.", "Her gün üç yeni görev gelir. Bitirince ödülünü almayı unutma.", "Üç görevi de bitirirsen 100 altın daha alırsın.", "Yol göster düğmesi seni görevin yerine götürür."]],
@@ -83,7 +83,7 @@ const B = [
     ["t", ["Dost", "Fiyat"], [["Minik Ördek", "800"], ["Pamuk Tavşan", "1.200"], ["Tekir Kedi", "2.000"], ["Sadık Köpek", "2.500"], ["Kurnaz Tilki", "4.500"], ["Atkılı Penguen", "6.000"], ["Renkli Papağan", "8.000"], ["Yavru Panda", "12.000"]]], ["p", "Dostunu her gün besle, seviyesi yükselsin. Defterdeki Hayvanım sayfasından yarıştırabilirsin. Birinci olan 40 altın alır."],
     ["b", "Tekneler"], ["r", "tersane", "Tersane, limanın doğusunda."], ["t", ["Tekne", "Fiyat", "Ne işe yarar"], [["Sandal", "8.000", "Seferler bedava"], ["Yelkenli", "25.000", "Yüzde 50 daha hızlı"], ["Yat", "55.000", "2 kat hızlı"]]]] },
   { id: "macera", ad: "Macera ve canavarlar", ik: "canavar", oz: "Ormanlar, ada ve dev baskını", ic: [
-    ["r", "macera", "Dört macera bölgesi var. Boss yendikçe yenisi açılır."],
+    ["r", "macera", "Arena Kapısı oduncu ormanında, yolun kenarında. Kılıcın varsa içeri girersin."], ["r", "arena", "Dört bölge var. Boss yendikçe yenisi açılır."],
     ["t", ["Bölge", "Boss", "Açılması için"], [["Gölge Orman", "Kök Dev", "Baştan açık"], ["Çürük Bataklık", "Bataklık Cadısı", "1 boss yen"], ["Unutulmuş Mezarlık", "Kemik Kral", "3 boss yen"], ["Kor Dağı", "Magma Golem", "5 boss yen"]]],
     ["b", "Güçlenmek"], ["t", ["Zırh", "Fiyat", "Hasarı azaltır"], [["Deri Zırh", "900", "Yüzde 15"], ["Demir Zırh", "3.500", "Yüzde 28"], ["Şövalye Zırhı", "9.000", "Yüzde 40"], ["Ejder Zırhı", "22.000", "Yüzde 52"], ["Yıldız Zırhı", "50.000", "Yüzde 62"]]], ["i", "Can İksiri 90 altın. Canın azalınca kendiliğinden içilir."],
     ["b", "Dev baskını"], ["p", "Ormana her üç saatte bir dev gelir ve en çok 6 dakika kalır. Kışın gelen Buz Devi'dir. Onu komşularınla birlikte yenersiniz. Zamanı defterdeki Mahalle sayfasında yazar."],
