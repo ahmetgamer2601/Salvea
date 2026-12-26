@@ -98,6 +98,9 @@ const B = [
   { id: "mars", ad: "İstiklal Marşı", ik: "bayrak", oz: "Okulun bayrak töreni", ic: [
     ["r", "mars", "Okulun önündeki bayrak töreni."], ["p", "Okulun önündeki bayrak direğine gel, Marşı oku'ya bas. Saygı duruşundan sonra marş başlar, bayrak göndere çekilir."],
     ["p", "Sözler ekranın üstünde yazar. Yakındaki herkes marşı aynı anda duyar ve sıraya girebilir."], ["i", "Bitir'e basarsan ya da yürürsen sıradan çıkarsın."]] },
+  { id: "kiyafet", ad: "Özel kıyafetler", ik: "dolap", oz: "Açık artırmayla satılır", ic: [
+    ["r", "kiyafet", "Koleksiyondan birkaç kıyafet."], ["p", "12 özel kıyafet var. Yetkili birini satışa koyunca ekranda duyuru çıkar, Katıl'a basıp teklif verirsin."],
+    ["a", ["Teklifini ver. Altının o an ayrılır.", "Biri seni geçerse altının hemen geri gelir.", "Süre dolduğunda öndeysen kıyafet üstüne giyilir."]], ["p", "Kıyafetlerin Salvea Royal'deki Dolabım'da durur, oradan giyip çıkarırsın."], ["i", "Yalnız oyun altınıyla alınır, gerçek para istenmez."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],
