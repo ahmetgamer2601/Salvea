@@ -1,5 +1,5 @@
 // Salvea sunucusu (Cloudflare Workers, ücretsiz plan): telefon bildirimi + sınıf sohbeti zamanlayıcısı.
-// Gerekli değişkenler: PROJE_ID, FIREBASE_SA, VAPID_PRIVATE, VAPID_PUBLIC, VAPID_SUB, IZIN_KOKEN. Cron: */5 * * * *
+// Gerekli değişkenler: PROJE_ID, FIREBASE_SA, VAPID_PRIVATE, VAPID_PUBLIC, VAPID_SUB, IZIN_KOKEN. Sesli sohbet için: SES_ID, SES_ANAHTAR. Cron: */5 * * * *
 const enc = new TextEncoder(), dec = new TextDecoder();
 const b64u = { enc: b => { let s = ""; for (const x of new Uint8Array(b)) s += String.fromCharCode(x); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
   dec: s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; const r = atob(s), u = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; } };
@@ -336,7 +336,7 @@ export async function zamanla(env) {
   return { is: "yok" };
 }
 /* İstek yöneticisi */
-const LIMIT = { sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [120, 3600e3], test: [10, 60e3] };
+const LIMIT = { sesKart: [12, 3600e3], sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [120, 3600e3], test: [10, 60e3] };
 const sayac = new Map(), yinelen = new Map();
 export const __sifirla = () => { sayac.clear(); yinelen.clear(); };   // yalnızca testler için
 function sinir(uid, tur) { const [lim, pen] = LIMIT[tur] || [30, 60e3], n = Date.now(), k = uid + "|" + tur, a = (sayac.get(k) || []).filter(t => n - t < pen); if (a.length >= lim) return false; a.push(n); sayac.set(k, a); return true; }
@@ -383,12 +383,36 @@ async function salvionBitir(env, uid, g) {
   } catch (_) {}
   return { sezon, eklenen };
 }
+/* ---------- Mahalle sesli sohbeti: kısa ömürlü aktarma kartı ----------
+   Uzun ömürlü anahtar yalnız burada durur; oyuncuya 70 dakikalık kart verilir. Okul, ses izni ve yasak burada yeniden denetlenir.
+   Aylık kart sınırı ücretsiz 1.000 GB'ın altında kalmak içindir (kart başına yaklaşık bir saatlik konuşma). */
+const SES = { AY: 8000, KISI: 100, SURE: 4200, DB: "https://salvea-7583c-default-rtdb.europe-west1.firebasedatabase.app" };
+const mahalleOda = okulId => String(okulId || "genel").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "genel";   // views/mahalle.js msOda ile aynı
+async function sesOku(yol, jt) { const r = await fetch(SES.DB + "/" + yol + ".json?auth=" + encodeURIComponent(jt)); if (!r.ok) throw new Error("ses-kapali"); return r.json(); }
+async function sesSay(env, uid) {
+  const ay = sezonKodu(Date.now()), ad = "projects/" + env.PROJE_ID + "/databases/(default)/documents/sesSayac/" + ay, art = yol => ({ fieldPath: yol, increment: { integerValue: "1" } });
+  const r = await fetch(kok(env) + ":commit", { method: "POST", headers: await baslik(env, { "Content-Type": "application/json" }), body: JSON.stringify({ writes: [{ transform: { document: ad, fieldTransforms: [art("toplam"), art("kisi.`" + uid + "`")] } }] }) });
+  if (!r.ok) throw new Error("sayaç " + r.status); const s = (await r.json()).writeResults[0].transformResults; return [+s[0].integerValue, +s[1].integerValue];
+}
+async function sesKart(env, uid, istek) {
+  if (!env.SES_ID || !env.SES_ANAHTAR) throw new Error("ses-kurulmadi"); if (!/^[A-Za-z0-9]{1,64}$/.test(uid)) throw new Error("geçersiz kimlik");
+  const me = await oku(env, "users/" + uid); if (!me) throw new Error("kullanıcı yok");
+  const oda = mahalleOda(me.okulId), jt = istek.headers.get("Authorization").replace(/^Bearer /, ""), [ayar, yasak] = await Promise.all([sesOku("mahalleSesAyar/" + oda, jt), sesOku("mahalleSesYasak/" + oda + "/" + uid, jt)]);
+  if (!ayar || ayar.a !== true) throw new Error("ses-kapali"); if (yasak) throw new Error("ses-yasak");
+  const [toplam, kisi] = await sesSay(env, uid); if (toplam > SES.AY) throw new Error("ses-ay-doldu"); if (kisi > SES.KISI) throw new Error("ses-kisi-doldu");
+  const r = await fetch("https://rtc.live.cloudflare.com/v1/turn/keys/" + encodeURIComponent(env.SES_ID) + "/credentials/generate-ice-servers", { method: "POST", headers: { Authorization: "Bearer " + env.SES_ANAHTAR, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: SES.SURE }) });
+  if (!r.ok) throw new Error("ses-kurulmadi"); const j = await r.json();
+  // yalnız aktarma adresleri verilir; tarayıcıların engellediği 53 numaralı kapı atılır
+  const ice = [].concat(j.iceServers || []).map(x => ({ urls: [].concat(x.urls || []).filter(u => /^turns?:/.test(u) && !/:53(\?|$)/.test(u)), username: x.username, credential: x.credential })).filter(x => x.urls.length && x.username && x.credential);
+  if (!ice.length) throw new Error("ses-kurulmadi"); return { ice };
+}
 export default {
   async fetch(istek, env) {
     if (istek.method === "OPTIONS") return cevap(env, {}, 204); if (istek.method !== "POST") return cevap(env, { hata: "yalnızca POST" }, 405);
     let uid; try { uid = await kimlik(env, istek); } catch (_) { return cevap(env, { hata: "kimlik doğrulanamadı" }, 401); }
     try {
       const g = await istek.json(); if (typeof g.tur !== "string") throw new Error("tür yok"); if (!sinir(uid, g.tur)) return cevap(env, { hata: "çok fazla istek" }, 429);
+      if (g.tur === "sesKart") return cevap(env, await sesKart(env, uid, istek));
       if (g.tur === "kapsama") return cevap(env, await kapsama(env, uid, g));
       if (g.tur === "salvionBitir") return cevap(env, await salvionBitir(env, uid, g));
       if (g.tur === "soruEsi") return cevap(env, await soruEsiBildir(env, uid, g));

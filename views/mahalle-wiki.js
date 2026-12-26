@@ -48,6 +48,13 @@ const B = [
     ["b", "Okey"], ["a", ["Komşunla oynamak için bir masa aç ya da açık bir masaya otur.", "Tek başına oynamak için Kahvecilerle oyna'ya bas.", "Sıra sana gelince bir taş çek, sonra bir taş at. Üstte Sıra sende yazar.", "Bütün taşların seri ya da aynı sayıdan grup olunca Bitir'e bas."]],
     ["t", ["Kişi sayısı", "Kazanana"], [["2 kişi", "60 altın"], ["3 kişi", "90 altın"], ["4 kişi", "120 altın"]]], ["i", "Yedi çiftle ya da okey atarak bitirirsen ödül iki katına çıkar."],
     ["b", "Tavla ve XOX"], ["p", "Listeden komşunu seçip davet et ya da kahveciye karşı oyna. Kazanınca 20 altın alırsın, günde 3 kez."]] },
+  { id: "ses", ad: "Sesli sohbet", ik: "sohbet", oz: "Yanındakilerle konuş", ic: [
+    ["p", "Yetkili açtığında ekranda mikrofon düğmesi çıkar. Sesi açmak sana kalmış, istediğin an kapatabilirsin."],
+    ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için düğmeye basılı tut. Bilgisayarda V tuşu da olur.", "Bırakınca mikrofonun kapanır."]],
+    ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"]]],
+    ["p", "Saklambaç, Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
+    ["b", "Biri rahatsız ederse"], ["a", ["Düğmenin yanındaki yazıya dokun ya da menüden Sesli sohbet'i aç.", "Sustur'a basarsan onu artık duymazsın.", "Şikâyet et'e basarsan yetkiliye haber gider."]],
+    ["i", "Konuşmalar kaydedilmez. Adını, adresini ya da telefonunu sesli olarak da paylaşma."]] },
   { id: "hikaye", ad: "On İkinci Vuruş", ik: "saat", oz: "Mahallenin sırrını çöz", ic: [
     ["r", "hikaye", "Saat kulesi her gece bir vuruş eksik çalıyor."],
     ["p", "Postacı Kemal'in çantasında sana kırk yıllık bir mektup var. İzini sürdükçe köylüleri, macerayı, mesleğini ve oyun parkını birbirine bağlayan bir sır ortaya çıkar."],
