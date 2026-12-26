@@ -35,6 +35,7 @@ export default async function mount(ctx) {
     const s = document.createElement("div"); s.className = "og-s"; const em = document.createElement("em"); em.textContent = o.durum(uid); const bt = document.createElement("i"); bt.textContent = "Oyna"; s.append(em, bt);
     i.append(b, t, e, s); a.append(i); g.append(a);
   }
+  const rh = document.createElement("a"); rh.className = "og-b"; rh.href = "#/wiki"; rh.style.cssText = "text-decoration:none;align-content:center;gap:6px;border-style:solid"; { const b = document.createElement("b"); b.style.cssText = "font:500 1.35rem var(--serif);color:var(--forest)"; b.textContent = "Mahalle Rehberi"; const y = document.createElement("span"); y.textContent = "Saklambaç, meslekler, evler, ödüller… Hepsi resimli anlatılıyor."; rh.append(b, y); } g.append(rh);
   const yak = document.createElement("div"); yak.className = "og-b"; yak.textContent = "Yeni oyunlar yolda. Önerin varsa öğretmenine söyle!"; g.append(yak);
   kok.append(h1, p, g);
 }
