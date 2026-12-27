@@ -109,12 +109,13 @@ const B = [
   { id: "kiyafet", ad: "Özel kıyafetler", ik: "dolap", oz: "Açık artırmayla satılır", ic: [
     ["r", "kiyafet2", "Koleksiyondan birkaç kıyafet."], ["p", "24 özel kıyafet var. Yetkili birini satışa koyunca ekranda duyuru çıkar, Katıl'a basıp teklif verirsin."],
     ["a", ["Teklifini ver. Altının o an ayrılır.", "Biri seni geçerse altının hemen geri gelir.", "Süre dolduğunda öndeysen kıyafet üstüne giyilir."]], ["p", "Kıyafetlerin Salvea Royal'deki Dolabım'da durur, oradan giyip çıkarırsın."], ["i", "Yalnız oyun altınıyla alınır, gerçek para istenmez."]] },
-  { id: "isilti", ad: "Işıltı Tezgâhı", ik: "hediye", oz: "Giriş kartı, adım izi, balon, isimlik", ic: [
-    ["p", "Pembe çizgili tezgâh köyde, yel değirmeninin yanındaki yolun kenarında. Aldığın her şeyi köydeki herkes görür."],
-    ["t", ["Giriş kartı", "Fiyat"], [["Simit Arabası", "6.000"], ["Çiçekli Kapı", "9.000"], ["Kar Küresi", "14.000"], ["Gökkuşağı", "20.000"], ["Dev Uçurtma", "28.000"], ["Neşeli Balina", "40.000"]]], ["p", "Giriş kartı köye girince herkesin ekranında kısa bir sahne oynatır. Aynı kişinin kartı 3 dakikada en çok bir kez çıkar."],
-    ["t", ["Adım izi", "Fiyat"], [["Yaprak", "4.000"], ["Nota", "7.000"], ["Pati", "10.000"], ["Köpük", "15.000"], ["Kıvılcım", "22.000"]]],
-    ["t", ["Konuşma balonu", "Fiyat"], [["Bulut", "3.000"], ["Çiçekli", "6.000"], ["Kalpli", "9.000"], ["Yıldızlı Gece", "14.000"], ["Altın Çerçeve", "25.000"]]],
-    ["t", ["İsimlik", "Fiyat"], [["Tahta Tabela", "4.000"], ["Çiçek Dalı", "8.000"], ["Buz Kristali", "12.000"], ["Gökkuşağı", "20.000"], ["Kraliyet Altını", "35.000"]]], ["i", "Yalnız oyun altınıyla alınır, gerçek para istenmez."]] },
+  { id: "isilti", ad: "Işıltı Tezgâhı", ik: "hediye", oz: "Köyü dolaşan süslü dükkân", ic: [
+    ["p", "Midillinin çektiği tezgâh köy yollarında dolaşır, duraklarda bekler. Nerede olduğunu haritadan görürsün. Yanına git, Tezgâh düğmesine bas. Aldığın her şeyi köydeki herkes görür."],
+    ["t", ["Giriş kartı", "Fiyat"], [["Simit Arabası", "6.000"], ["Çiçekli Kapı", "9.000"], ["Kar Küresi", "14.000"], ["Gökkuşağı", "20.000"], ["Dev Uçurtma", "28.000"], ["Dev Pasta", "17.000"], ["Roket", "32.000"], ["Neşeli Balina", "40.000"], ["Denizaltı", "48.000"]]], ["p", "Giriş kartı köye girince herkesin ekranında kısa bir sahne oynatır. Aynı kişinin kartı 3 dakikada en çok bir kez çıkar."], ["p", "Her gün her bölümde bir ürün yarı fiyatına satılır."],
+    ["t", ["Işıltı", "Fiyat"], [["Kar Taneleri", "6.000"], ["Kelebekler", "10.000"], ["Uçan Kalpler", "14.000"], ["Ateş Böcekleri", "18.000"], ["Yıldız Halkası", "26.000"], ["Gezegenler", "38.000"]]],
+    ["t", ["Adım izi", "Fiyat"], [["Yaprak", "4.000"], ["Nota", "7.000"], ["Pati", "10.000"], ["Köpük", "15.000"], ["Gökkuşağı", "18.000"], ["Kıvılcım", "22.000"], ["Mücevher", "30.000"]]],
+    ["t", ["Konuşma balonu", "Fiyat"], [["Bulut", "3.000"], ["Çiçekli", "6.000"], ["Kalpli", "9.000"], ["Karpuz", "8.000"], ["Yıldızlı Gece", "14.000"], ["Deniz Dalgası", "18.000"], ["Altın Çerçeve", "25.000"]]],
+    ["t", ["İsimlik", "Fiyat"], [["Tahta Tabela", "4.000"], ["Çiçek Dalı", "8.000"], ["Şeker Şerit", "10.000"], ["Buz Kristali", "12.000"], ["Gökkuşağı", "20.000"], ["Ejder Pulu", "28.000"], ["Kraliyet Altını", "35.000"]]], ["i", "Yalnız oyun altınıyla alınır, gerçek para istenmez."]] },
   { id: "binek", ad: "Binekler ve hayvanlar", ik: "pati", oz: "Hızlı gez, dost edin", ic: [
     ["r", "ahir", "Binek Ahırı, Esnaf Sokağı'nın batısında."],
     ["t", ["Binek", "Fiyat", "Hız"], [["Bisiklet", "3.000", "Yüzde 35 hızlı"], ["Doru At", "12.000", "Yüzde 60 hızlı"], ["Geyikli Kızak", "25.000", "Yüzde 80 hızlı"], ["Kanatlı Aslan", "60.000", "2 kat hızlı"]]], ["p", "Aldığın bineğe sağdaki binek düğmesiyle biner, aynı düğmeyle inersin."],

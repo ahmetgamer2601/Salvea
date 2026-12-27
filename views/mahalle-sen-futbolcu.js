@@ -1,5 +1,5 @@
 // Halı saha futbolcuları: baş oyuncunun kendi görünüşünden alınır; forma, şort, kol ve bacaklar her kare için piksel piksel çizilir.
-import { tuval, R, KOY, kutu, daire } from "./mahalle-senlik-oyun.js?v=6";
+import { tuval, R, KOY, kutu, daire } from "./mahalle-senlik-oyun.js?v=7";
 const kr = (h, k) => { const n = parseInt(h.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))); return "#" + ((f(n >> 16) << 16) | (f(n >> 8 & 255) << 8) | f(n & 255)).toString(16).padStart(6, "0"); };
 const parlak = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
 export const DESEN = ["Düz", "Çubuklu", "Parçalı", "Yatay", "Çapraz", "Göğüs bandı", "Kareli", "Kol farklı"];

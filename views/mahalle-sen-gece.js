@@ -1,8 +1,8 @@
 // Gece Okulu: karanlık okulda anahtar ara, hayalet bekçiye görünme, arkadaşını kurtar, kapıdan çık.
 // Bekçiyi, aramaları ve yakalanmaları masanın sunucusu yürütür. Herkes yalnız kendi yerini ve yaptığı işi bildirir.
-import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=6";
+import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=7";
 import { oyIk, oyIkK } from "./mahalle-sen-ikon.js?v=3";
-import { KR, GX, GY, GW, GH, ESYA, ARA, ORTU, CIKIS, odaAd, bos, yolHar, yolAdim, gorur, isin, zemin, esyaCiz, bekci, cikisK, onYer } from "./mahalle-sen-gece-cizim.js?v=6";
+import { KR, GX, GY, GW, GH, ESYA, ARA, ORTU, CIKIS, odaAd, bos, yolHar, yolAdim, gorur, isin, zemin, esyaCiz, bekci, cikisK, onYer } from "./mahalle-sen-gece-cizim.js?v=7";
 const AY = ayarYap("mh_gece", "Oyun ayarları", { zr: ["Bekçi", ["Sakin", "Normal", "Hızlı"], "goz"], bk: ["Kaç bekçi", ["Bir bekçi", "İki bekçi"], "canavar"], an: ["Anahtar", ["3 tane", "5 tane", "7 tane"], "anahtar"], su: ["Süre", ["5 dk", "7 dk", "10 dk"], "saat"], ky: ["Oyuncu", ["Tek", "2 kişi", "3 kişi", "4 kişi"], "kisi"] }, { zr: 1, bk: 0, an: 1, su: 1, ky: 2 });
 export const ayarOku = AY.oku, ayarPanel = AY.panel, dolum = (n, A) => { A = AY.temiz(A); return A.bt ? Math.max(n, A.ky + 1) : n; };
 const BAS = [[21.6, 25.6], [27.4, 25.6], [22.8, 24.4], [26.2, 24.4]].map(q => q.map(v => v * KR)), DUR = [[7, 5.8], [4.500, 8.4], [24.500, 5.200], [23, 11], [40, 7.600], [44.4, 10.6], [7, 21], [6.6, 27], [24.5, 20.6], [40.8, 23.6], [44, 26.6], [4, 15], [16.5, 14.6], [32.5, 14.6], [44, 15], [16.5, 5], [32.5, 5], [16.5, 25], [32.5, 25]].map(q => q.map(v => v * KR));
