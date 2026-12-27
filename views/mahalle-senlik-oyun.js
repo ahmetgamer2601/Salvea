@@ -1,9 +1,9 @@
 // Şenlik Adası oyunlarının ortak masası: oyuncu toplama, eşzamanlı oynama, boş yerleri köylülerle doldurma, sonuç ve ödül.
 // Her oyuncu yalnız kendi konumunu ve hareketini yazar; ortak durumu masanın sunucusu olan oyuncu yürütür. O ayrılırsa sıradaki devralır.
-import { STIL as kampStil, KOYLU } from "./mahalle-kamp.js?v=10";
+import { STIL as kampStil, KOYLU } from "./mahalle-kamp.js?v=11";
 import { simge, simgeE as simge0 } from "./mahalle-sanat.js?v=1";
 import { oyIk } from "./mahalle-sen-ikon.js?v=1";
-import { altinYazi } from "./mahalle-royal.js?v=8";
+import { altinYazi } from "./mahalle-royal.js?v=9";
 export const tuval = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; if (f) f(g); return c; };
 export const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 export const KOY = "#281822";

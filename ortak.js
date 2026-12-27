@@ -1,5 +1,7 @@
 // Başka bir sitenin çerçevesi içinde açılırsak üst sayfaya çık (tıklama hırsızlığı koruması)
 if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (_) { document.documentElement.style.display = 'none'; } }
+// Davet bağlantısıyla gelenin kodu saklanır, mahalleye girince kullanılır
+try { const d = new URLSearchParams(location.search).get('davet'); if (d && /^[A-HJ-NP-Z2-9]{6}$/i.test(d)) localStorage.setItem('salvea_davet', d.toUpperCase()); } catch (_) {}
 // Tüm sayfalarda çalışan, Firebase'e bağlı OLMAYAN ortak davranışlar
 document.addEventListener('click', e => {
   const eye = e.target.closest('[data-eye]');

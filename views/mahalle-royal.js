@@ -1,7 +1,7 @@
 // Salvea Royal: 50 kademelik ücretsiz aylık yol. Kostüm ve kılıç çizimleri, ödül tablosu ve ekran.
 // Hiçbir ödül gerçek parayla alınmaz; kademeler yalnız oynayarak açılır.
 import { tuv, piks, simgeE, kilicHD, arma, cizme, kalkan, tacHD, kurdele, salonHD, kursuHD, sandikHD, sanatCSS } from "./mahalle-sanat.js?v=1";
-import { kiyafetler } from "./mahalle-kiyafet.js?v=2";
+import { kiyafetler } from "./mahalle-kiyafet.js?v=3";
 const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
 // ---------- KOSTÜMLER (24x32) ----------
