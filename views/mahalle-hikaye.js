@@ -1,7 +1,7 @@
 // "On İkinci Vuruş": mahallenin hikâyesi. Altı bölüm, bulmacalar, seçimler, yadigârlar, günlük mektuplar ve köylü dostlukları.
 // Metinler sabittir, ekrana yalnız textContent ile yazılır. Durum oyuncunun kendi kaydında (k.hk) tutulur.
 import { tuv, piks, sanatCSS } from "./mahalle-sanat.js?v=1";
-import { SW, SH, sahneCiz, sahneTon, portreCiz, kalpS, yadSim } from "./mahalle-hikaye-sanat.js?v=1";
+import { SW, SH, sahneCiz, sahneTon, portreCiz, kalpS, yadSim } from "./mahalle-hikaye-sanat.js?v=2";
 export { yadSim };
 const B = (g, x, y, r, ...c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); c.forEach((e, i) => q.addColorStop(i / (c.length - 1), e)); return q; };
 const O = (g, x, y, rx, ry, f) => { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fillStyle = f; g.fill(); };

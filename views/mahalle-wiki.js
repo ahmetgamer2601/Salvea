@@ -34,11 +34,11 @@ const B = [
     ["i", "Beklemek istemiyorsan Köylülerle oyna'ya bas. Oyun tek başına hemen başlar."],
     ["b", "Ödüller"], ["t", ["Ne yaptın", "Komşularla", "Köylülerle"], [["Kazandın", "120 altın", "30 altın"], ["Kaybettin", "40 altın", "Ödül yok"]]], ["p", "Günde 5 oyundan altın alırsın. Sonra keyfine oynayabilirsin. Her oyun Salvea Royal yıldızı da kazandırır."],
     ["g", [["saklambac", "Saklambaç nasıl oynanır"], ["vampir", "Vampir Köylü nasıl oynanır"]]]] },
-  { id: "saklambac", ad: "Saklambaç", ik: "goz", oz: "2-8 kişi, ebe kurayla", ic: [
-    ["r", "saklan", "Okların gösterdiği yerlere saklanabilirsin."],
-    ["a", ["Ebe kurayla seçilir. Yüzler sırayla yanar, ışık ebede durur.", "Saklananların 25 saniyesi var. Okla gösterilen bir yere yaklaş ve Saklan'a bas.", "Ebe gözlerini açar ve 2 buçuk dakika boyunca saklanma yerlerine tek tek bakar.", "Bulunan kişi de aramaya katılır.", "Süre bittiğinde bulunmamış biri varsa saklananlar kazanır. Herkes bulunursa ebe kazanır."]],
-    ["b", "Saklanınca ne yaparım?"], ["k", [["islik", "Islık", "Ebeyi şaşırt. Islığın geldiği bölgeyi duyar"], ["degis", "Değiş", "Oyun boyunca 2 kez başka yere geçebilirsin"], ["kos", "Koş", "Kısa süre hızlanırsın"]]],
-    ["i", "İsimler ve unvanlar oyunda gözükmez. Yani kimse adından yerini anlayamaz."]] },
+  { id: "saklambac", ad: "Saklambaç", ik: "goz", oz: "2-10 kişi, eşyaya dönüş", ic: [
+    ["r", "saklan", "Fıçı, kabak, kardan adam... Hangisi oyuncu?"],
+    ["a", ["Ebe kurayla seçilir. O ağaca dönüp sayarken herkes kaçışır.", "Alttaki altı eşyadan birini seç, ona dönüş. Benzer eşyaların arasında dur ve kıpırdama.", "Ebe sayması bitince şüphelendiği eşyaya kar topu atar. Topları sınırlıdır, boşa atarsa biter.", "Bir kez vurulursan kaç! İkinci topta yakalanırsın.", "Yakalanan da ebe olur. Süre bitene dek bulunmayan kazanır."]],
+    ["b", "İpuçları"], ["k", [["islik", "Islık", "Ebeyi şaşırtmak için çal. Arada kendiliğinden de çalar"], ["degis", "Değiş", "Kimse bakmıyorken başka eşyaya dönüş"], ["kos", "Ayak izi", "Yürürsen yerde iz kalır, ebe onu takip eder"]]],
+    ["i", "Süreyi, ebe sayısını, kar topunu ve zorluğu Oyun ayarları'ndan değiştirebilirsin."]] },
   { id: "vampir", ad: "Vampir Köylü", ik: "rol", oz: "4-8 kişi, roller gizli", ic: [
     ["r", "rol", "Oyun başında rolün gizlice sana gösterilir. Kimseye söyleme!"],
     ["t", ["Rol", "Ne yapar"], [["Köylü", "Gündüz konuşur, ipuçlarını birleştirir ve vampiri oylar."], ["Vampir", "Her gece birini ısırır. Gündüz köylü gibi davranır. 7 ve 8 kişilik oyunda iki vampir olur."], ["Doktor", "Her gece birini korur. Vampir onu seçtiyse kurtarır."], ["Gözcü", "Her gece birinin vampir olup olmadığını öğrenir."]]],
@@ -55,7 +55,7 @@ const B = [
     ["p", "Yetkili açtığında ekranda mikrofon düğmesi çıkar. Sesi açmak sana kalmış, istediğin an kapatabilirsin."],
     ["a", ["Mikrofon düğmesine dokun ve Sesi aç'a bas.", "Konuşmak için mikrofona dokun. Kırmızı yanarken yanındakiler seni duyar.", "Kapatmak için bir daha dokun. Bilgisayarda V tuşu da olur.", "3 dakika konuşmazsan mikrofonun kendiliğinden kapanır."]],
     ["b", "Beni kim duyar?"], ["t", ["Neredesin", "Kim duyar"], [["Sokakta", "Yanındakiler. Uzaklaştıkça ses kısılır."], ["Evde ya da dükkânda", "İçeridekiler"], ["Okey, tavla, XOX", "Masandakiler"], ["Arenada", "Birlikte savaştığın arkadaşın"], ["Camide", "Camide yanında duranlar"]]],
-    ["p", "Saklambaç, Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
+    ["p", "Vampir Köylü ve deniz yolculuğunda ses kapalıdır."],
     ["b", "Biri rahatsız ederse"], ["a", ["Düğmenin yanındaki yazıya dokun ya da menüden Sesli sohbet'i aç.", "Sustur'a basarsan onu artık duymazsın.", "Şikâyet et'e basarsan yetkiliye haber gider."]],
     ["i", "Konuşmalar kaydedilmez. Adını, adresini ya da telefonunu sesli olarak da paylaşma."]] },
   { id: "hikaye", ad: "On İkinci Vuruş", ik: "saat", oz: "Mahallenin sırrını çöz", ic: [
