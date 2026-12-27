@@ -228,13 +228,15 @@ export function petEkraniAc({ chatId, me, getChat, onKapat }) {
       k.append(kacKartCiz({ d, c, me, ac: () => kacAc({ chatId, me, getChat }) }));
       k.append(acilir("Mama, su ve yıldız nasıl kazanılır?", kazanCiz())); k.append(ekipCiz(d, c)); return k;
     }
+    if (d.tatil) k.append(el("p", "pe-sira-not", d.ad + " tatilde! " + d.tatil.split("-").reverse().join(".") + " gününe kadar mama, su ve temizlik gerekmiyor."));
     // seri
     const sat = el("div", "pe-seri"); const chip = el("span", "pe-seri-chip" + (sr.n >= 30 ? " b3" : sr.n >= 7 ? " b2" : "")); chip.innerHTML = alevSvg(sr.n) + "<b>" + sr.n + "</b> günlük seri"; sat.append(chip);
     if (sr.dondurulmus) sat.append(el("span", "pe-donuk", "Bugün donduruldu"));
     else { let hg = bk, dd = dondurulabilir(c, bk); if (!(dd.ok && sr.n >= 2)) { const dn = gunEkle(bk, -1), d2 = dondurulabilir(c, dn); if (d2.ok && seriHesapla({ ...c, pet: { ...(c.pet || {}), dondur: [...((c.pet && c.pet.dondur) || []), dn] } }).n >= 2) { hg = dn; dd = d2; } } if (dd.ok && (hg !== bk || sr.n >= 2)) { const b = el("button", "pe-dondur", ""); b.type = "button"; b.innerHTML = ik("buz") + (hg === bk ? " Seriyi dondur" : " Dünü dondur, seriyi kurtar") + " <small>(" + d.dondur.kalan + " hak)</small>"; let onay = false; b.onclick = async () => { if (!onay) { onay = true; b.classList.add("emin"); b.innerHTML = ik("buz") + " Emin misin? Tekrar dokun"; setTimeout(() => { if (!b.isConnected) return; onay = false; b.classList.remove("emin"); b.innerHTML = ik("buz") + (hg === bk ? " Seriyi dondur" : " Dünü dondur, seriyi kurtar") + " <small>(" + d.dondur.kalan + " hak)</small>"; }, 3500); return; } try { await seriDondur(getChat(), hg); toast(hg === bk ? "Bugün donduruldu. Seri güvende!" : "Dün donduruldu. Seri geri geldi!", true); panelCiz(); } catch (er) { toast(er.message || "Dondurulamadı."); } }; sat.append(b); } }
     k.append(sat); k.append(hedefCiz(c));
     // bugünkü bakım
-    if (d.evre > 0) {
+    if (d.tamamBugun) k.append(el("p", "pe-sira-not", d.ad + " bugün tok ve mutlu. Bakım yarın devam ediyor, mama ve suyunu sakla."));
+    if (d.evre > 0 && !d.tatil && !d.tamamBugun) {
       const g = el("div", "pe-gun"); g.append(el("h3", "", "Bugünkü bakım"), el("p", "pe-alt", "Sınıfın yarısı (" + d.gerek + " kişi) mama ve su verirse " + d.ad + " mutlu olur."));
       [["mama", "Mama", d.bugun.mama], ["su", "Su", d.bugun.su]].forEach(([t2, y, n]) => { const sat2 = el("div", "pe-sat"), ye = el("span", "pe-et", ""); ye.innerHTML = ik(t2) + y; sat2.append(ye, bar(n, d.gerek, t2 + (n >= d.gerek ? " tam" : "")), el("b", "", n + "/" + d.gerek)); g.append(sat2); });
       // bakıcılar

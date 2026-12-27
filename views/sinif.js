@@ -3,6 +3,7 @@ import { db } from "../firebase.js";
 import { bellekten, DK } from "../okuma.js";
 import { sinifIslem, kapsama, hazir } from "../push.js";
 import { herkesIcinTemizle } from "../sohbet-sil.js";
+import { hayvanKarti, topluKart, aracKarti } from "../pet-ogretmen.js";
 import { collection, query, where, getDocs, getDoc, doc, updateDoc, writeBatch } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b id="hi">Sınıfım</b><span id="sc"></span></div></header><div id="app"></div>`;
 export const max = "760px";
@@ -32,10 +33,10 @@ export default async function mount(ctx) {
     } catch (e) { return toast("Veriler okunamadı: " + (e.code || e.message)); }
     if (hazir()) { const r = await kapsama(null); if (r && !r.hata) { kapali = new Set(r.kapali); kv = true; } }
     const parts = []; if (!siniflar.length) parts.push(bos("Henüz bir sınıfın öğretmeni olarak atanmadın. Yönetici seni sınıf öğretmeni ya da rehber öğretmen olarak atadığında burada göreceksin."));
-    siniflar.forEach(s => parts.push(kart(s))); parts.push(raporBolumu()); $("app").replaceChildren(...parts);
-    function kart(s) {
+    const hk = siniflar.map(hayvanKarti), kartlar = siniflar.map((s, i) => kart(s, hk[i])); if (siniflar.length) parts.push(topluKart(siniflar, hk)); parts.push(...kartlar); parts.push(raporBolumu()); $("app").replaceChildren(...parts);
+    function kart(s, hayvan) {
       const k = el("section", "sn-kart"), bas = el("div", "sn-bas"), roster = ogrler.filter(o => o.sinif === s.sinif && o.sube === s.sube).sort((a, b) => (a.ad + a.soyad).localeCompare(b.ad + b.soyad, "tr")), roller = el("div", "chips");
-      bas.append(el("h2", "", s.sinif + "-" + s.sube + " sınıfı"), el("small", "", roster.length + " öğrenci")); (s.sinifOgretmenleri || []).forEach(u => roller.append(el("i", "", "Sınıf öğr.: " + ad(u)))); (s.rehberOgretmenleri || []).forEach(u => roller.append(el("i", "on", "Rehber: " + ad(u)))); k.append(bas, roller);
+      bas.append(el("h2", "", s.sinif + "-" + s.sube + " sınıfı"), el("small", "", roster.length + " öğrenci")); (s.sinifOgretmenleri || []).forEach(u => roller.append(el("i", "", "Sınıf öğr.: " + ad(u)))); (s.rehberOgretmenleri || []).forEach(u => roller.append(el("i", "on", "Rehber: " + ad(u)))); k.append(bas, roller, el("h3", "sn-alt", "Sınıf hayvanı"), hayvan); const arac = aracKarti(s, roster.filter(o => o.sinifOnay === true)); if (arac) k.append(el("h3", "sn-alt", "Sınıf araçları"), arac); k.append(el("h3", "sn-alt", "Sınıf sohbeti"));
       const ay = el("div", "sn-ayar"), sw = el("button", "swt"), sik = el("select"), sol = el("div"); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(s.sorular !== false)); sw.setAttribute("aria-label", "Otomatik sorular"); sw.append(el("i")); sik.setAttribute("aria-label", "Sıklık");
       [["gunluk", "Her okul günü"], ["haftada3", "Haftada 2-3 kez"], ["haftada1", "Haftada bir"]].forEach(([v, t]) => sik.append(new Option(t, v))); sik.value = s.siklik || "haftada3";
       const yaz = async y => { try { await updateDoc(doc(db, "siniflar", s.id), y); Object.assign(s, y); } catch (e) { toast("Kaydedilemedi: " + (e.code || e.message)); } };

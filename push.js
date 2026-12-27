@@ -72,4 +72,6 @@ export async function bildir(tur, veri = {}, ilerleme) {
   } catch (_) { return null; }
 }
 export async function kapsama(okulId) { if (!hazir()) return null; try { return await sunucuya({ tur: "kapsama", okulId: okulId || undefined }); } catch (_) { return null; } }
+// Öğretmenin sınıf hayvanı işlemleri: yetkiyi ve değerleri sunucu denetler
+export async function petIstek(sinif, islem, ek = {}) { if (!hazir()) return { hata: "Bildirim sunucusu kurulmamış." }; try { return await sunucuya({ ...ek, tur: "petIslem", sinif, islem }); } catch (_) { return { hata: "Sunucuya ulaşılamadı." }; } }
 export async function sinifIslem(tur, sinif) { if (!hazir()) return { hata: "Bildirim sunucusu kurulmamış." }; try { return await sunucuya({ tur, sinif }); } catch (_) { return { hata: "Sunucuya ulaşılamadı." }; } }

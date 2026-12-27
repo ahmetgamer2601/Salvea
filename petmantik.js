@@ -199,10 +199,14 @@ export function ikiliSec(c, gun) {
   const idx = okulGunNo(gun) * 2, tur = Math.floor(idx / u.length), sirali = u.map(x => [hash(c.id + ":ikili:" + tur + ":" + x), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   return [sirali[idx % u.length], sirali[(idx + 1) % u.length]];
 }
+// Tatil: öğretmen tatile çıkarınca `sonGun` ileri bir güne yazılır; o güne kadar bakım, çamur ve kaçış olmaz (gunuKapat zaten atlar)
+export const tatilde = (p, gun) => !!p && !!p.tur && !p.olum && (p.sonGun || "") > gun;
+// Öğretmen bugünkü bakımı tamamladıysa (ya da hayvanı bugün yumurtadan çıkardıysa) o gün kapanmıştır: öğrencinin maması boşa gitmesin
+export const bugunTamam = (p, gun) => !!p && !!p.tur && !p.olum && evreOf(p.gelisim) > 0 && p.sonGun === gun;
 // Çamur günü: her okul günü (hayvan yumurtadan çıktıysa). Temizlik iki kişilik bir iş: 1. kişi köpükler (a), 2. kişi durular (b).
 // 2. adım ancak 1. adımdan sonra yapılır: ikili birbirine yazmak zorunda kalır. Öğleden sonra (>=14) sınıfın herhangi biri yardım edebilir.
 export function camurDurumu(c, gun, saat = 12) {
-  const p = c.pet; if (!p || !p.tur || p.olum || haftaSonu(tarih(gun)) || evreOf(p.gelisim) < 1) return { var: false };
+  const p = c.pet; if (!p || !p.tur || p.olum || haftaSonu(tarih(gun)) || evreOf(p.gelisim) < 1 || tatilde(p, gun)) return { var: false };
   const ik = ikiliSec(c, gun); if (!ik.length) return { var: false };
   const cam = p.cam || {}, yapti = (u, ad) => ((cam[u] || []).includes(gun + ad)), kimlerA = Object.keys(cam).filter(u => yapti(u, "a")), kimlerB = Object.keys(cam).filter(u => yapti(u, "b"));
   const adimA = kimlerA.length > 0, adimB = kimlerB.length > 0;
@@ -237,7 +241,7 @@ export function oyKarari(c) {
 // Bakım ekibi: kim ne yaptı, kimin sırası. Sıralama katkıya göre DEĞİL (kimse "geride" gösterilmez): görevi olanlar önce, sonra ada göre.
 export function bakimEkibi(c, simdi = new Date()) {
   const p = c.pet || {}, bes = p.bes || {}, bk = gunAnahtar(simdi), son7 = new Set(Array.from({ length: 7 }, (_, i) => gunAnahtar(new Date(simdi.getTime() - i * 864e5))));
-  const sira = new Set(siraListesi(c, bk)), cm = camurDurumu(c, bk, simdi.getHours()), oy = p.oy || {};
+  const sira = new Set(tatilde(p, bk) || bugunTamam(p, bk) ? [] : siraListesi(c, bk)), cm = camurDurumu(c, bk, simdi.getHours()), oy = p.oy || {};
   return ogrenciListe(c).map(u => {
     const l = bes[u] || [], adim = cm.var ? (cm.a === u ? "a" : cm.b === u ? "b" : null) : null;
     return { uid: u, ad: (c.uyeAd || {})[u] || "Öğrenci", mama: l.includes(bk + "m"), su: l.includes(bk + "s"), hafta: l.filter(x => son7.has(x.slice(0, 10))).length, sira: sira.has(u), temiz: adim, temizYapti: !!(adim === "a" ? cm.adimA : adim === "b" ? cm.adimB : false), oy: oy[u] ? oyAyir(oy[u]).tur : null };
@@ -286,7 +290,7 @@ export function petDurum(c, simdi = new Date()) {
     ac: p.ac || 0, olmeyeKalan: Math.max(0, SABIT.ACLIK_OLUM - (p.ac || 0)),
     secimKalanMs: !p.tur && !p.olum ? Math.max(0, (p.secimSon || 0) - ms) : 0, secimBitti: !p.tur && !p.olum && ms > (p.secimSon || 0),
     degistirilebilir: !!p.tur && !p.olum && !p.degisti, oyDurumu: mod === "secim" ? oySayim(c) : null,
-    gerek, bugun, doymus, hs, sira: siraListesi(c, bk), camur: cam, dondur: dondurHakki(c, simdi), kayip: mod === "yasiyor" && !!p.kac && p.kac.durum === "kayip" && bk <= p.kac.son,
+    gerek, bugun, doymus, hs, sira: tatilde(p, bk) || bugunTamam(p, bk) ? [] : siraListesi(c, bk), camur: cam, dondur: dondurHakki(c, simdi), tatil: tatilde(p, bk) ? p.sonGun : null, tamamBugun: bugunTamam(p, bk), kayip: mod === "yasiyor" && !!p.kac && p.kac.durum === "kayip" && bk <= p.kac.son,
   };
 }
 
@@ -340,7 +344,7 @@ export function kayipGunu(pet, d) {
 export function kacBaslatYama(c, simdi = new Date()) {
   if (!SABIT.KAC_ACIK) return null;
   const p = c && c.pet; if (!p || !p.tur || p.olum || evreOf(p.gelisim) < 1) return null;
-  const bk = gunAnahtar(simdi); if (!okulGunuMu(bk)) return null;
+  const bk = gunAnahtar(simdi); if (!okulGunuMu(bk) || tatilde(p, bk)) return null;
   const D = kacGunu(c, haftaBasi(bk)); if (bk < D) return null;
   if (p.kac && (p.kac.id >= D || p.kac.durum === "kayip")) return null;   // bu hafta zaten oldu ya da sürüyor
   const n = ogrenciListe(c).length; if (n < 2) return null;

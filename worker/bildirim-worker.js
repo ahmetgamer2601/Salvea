@@ -336,7 +336,7 @@ export async function zamanla(env) {
   return { is: "yok" };
 }
 /* İstek yöneticisi */
-const LIMIT = { sesKart: [12, 3600e3], sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [120, 3600e3], test: [10, 60e3] };
+const LIMIT = { sesKart: [12, 3600e3], sohbet: [90, 60e3], duyuru: [250, 60e3], program: [40, 60e3], gorev: [60, 60e3], kanit: [80, 60e3], kanitGonder: [30, 60e3], randevu: [20, 60e3], yardim: [4, 3600e3], rapor: [10, 3600e3], etkinlik: [60, 60e3], salvionBitir: [20, 60e3], kapsama: [20, 60e3], soruGonder: [6, 3600e3], sinifSohbet: [120, 3600e3], petIslem: [150, 3600e3], test: [10, 60e3] };
 const sayac = new Map(), yinelen = new Map();
 export const __sifirla = () => { sayac.clear(); yinelen.clear(); };   // yalnızca testler için
 function sinir(uid, tur) { const [lim, pen] = LIMIT[tur] || [30, 60e3], n = Date.now(), k = uid + "|" + tur, a = (sayac.get(k) || []).filter(t => n - t < pen); if (a.length >= lim) return false; a.push(n); sayac.set(k, a); return true; }
@@ -410,6 +410,69 @@ async function sesKart(env, uid, istek) {
   const ice = [].concat(j.iceServers || []).map(x => ({ urls: [].concat(x.urls || []).filter(u => /^turns?:/.test(u) && !/:53(\?|$)/.test(u)), username: x.username, credential: x.credential })).filter(x => x.urls.length && x.username && x.credential);
   if (!ice.length) throw new Error("ses-kurulmadi"); return { ice };
 }
+/* ---------- Öğretmenin sınıf hayvanı işlemleri ----------
+   Yetki sinifYetkisi ile (yalnızca o sınıfa atanmış, onaylı öğretmen ya da yönetici). Yazılan her alan burada üretilir; istemciden yalnızca
+   işlem adı, hayvan türü, isim, tarih ve sabit yıldız miktarı kabul edilir. Belge arada değiştiyse (öğrenci besledi vb.) baştan okunup yeniden denenir. */
+const PET_TURLER = { civciv: ["Civciv", "Limon"], samur: ["Su samuru", "Fındık"], penguen: ["Penguen", "Pıtır"], timsah: ["Yavru timsah", "Nilüfer"], tavsan: ["Tavşan", "Pamuk"], kedi: ["Kedi yavrusu", "Tarçın"] };
+const PET_EVRE = [0, 1, 5, 12, 24], PET_EVRE_AD = ["yumurta", "yavru", "çocuk", "genç", "yetişkin"], PET_YILDIZ = [1, 3, 5], PET_TATIL_GUN = 100;
+const petIsim = a => String(a == null ? "" : a).replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 20);
+const trGun = (n = 0) => new Date(Date.now() + 3 * 3600e3 + n * 864e5).toISOString().slice(0, 10);
+const petEvre = g => { let i = 0; PET_EVRE.forEach((m, k) => { if ((g || 0) >= m) i = k; }); return i; };
+// Saf karar: { y: { "pet.alan": değer | undefined (sil) }, m: sınıfa duyurulacak metin }
+export function petKarar(p, g, uid) {
+  const bugun = trGun(), haftaSonu = [0, 6].includes(new Date(bugun + "T12:00:00Z").getUTCDay()), ad = petIsim(p && p.ad) || "Hayvanınız", yok = t => { throw new Error(t); };
+  const yasiyor = () => { if (!p || !p.tur) yok("Bu sınıfın hayvanı henüz yumurtada."); if (p.olum) yok("Bu sınıfın hayvanı yıldız oldu. Önce geri getir ya da yeni yumurta ver."); };
+  const kayip = !!(p && p.kac && p.kac.durum === "kayip"), don = kayip ? { "pet.kac.durum": "dondu", "pet.kac.bitis": bugun } : {};
+  if (g.islem === "cikar" || g.islem === "yeni") {
+    if (g.islem === "yeni" && !(p && p.olum)) yok("Yeni yumurta yalnızca hayvan yıldız olduğunda verilir.");
+    if (g.islem === "cikar" && p && p.olum) yok("Bu sınıfın hayvanı yıldız oldu. Önce geri getir ya da yeni yumurta ver.");
+    if (g.islem === "cikar" && p && p.tur && petEvre(p.gelisim) > 0) yok("Bu sınıfın hayvanı zaten yumurtadan çıkmış.");
+    const tur = p && p.tur && !p.olum ? p.tur : g.hayvan; if (typeof tur !== "string" || !Object.hasOwn(PET_TURLER, tur)) yok("Bir hayvan seç.");
+    const isim = petIsim(g.ad) || (p && !p.olum && petIsim(p.ad)) || PET_TURLER[tur][1], m = isim + " yumurtadan çıktı! Sınıfınızın yeni arkadaşı bir " + PET_TURLER[tur][0].toLocaleLowerCase("tr") + ". Ona birlikte iyi bakın.";
+    const simdi = Date.now();
+    if (!p || p.olum) return { y: { pet: { seriNo: p ? (p.seriNo || 1) + 1 : 1, dogum: simdi, secimSon: simdi, secildi: simdi, degisti: false, tur, ad: isim, gelisim: 1, ac: 0, bes: {}, cam: {}, dondur: [], sonGun: bugun, ...(p ? { puan: p.puan || 0, harc: p.harc || 0, dolap: p.dolap || [] } : {}) } }, m };
+    return { y: { "pet.tur": tur, "pet.ad": isim, "pet.secildi": p.secildi || simdi, "pet.gelisim": 1, "pet.ac": 0, "pet.sonGun": (p.sonGun || "") > bugun ? p.sonGun : bugun }, m };
+  }
+  if (g.islem === "canlandir") {
+    if (!p || !p.olum) yok("Bu sınıfın hayvanı zaten hayatta."); if (!p.tur) yok("Yeni yumurta ver.");
+    return { y: { "pet.olum": undefined, "pet.ac": 0, "pet.sonGun": bugun, ...don }, m: ad + " gökyüzünden geri döndü! Bu kez ona daha iyi bakacağınıza inanıyor." };
+  }
+  yasiyor();
+  if (g.islem === "buyut") {
+    const e = petEvre(p.gelisim); if (e >= 4) yok(ad + " zaten yetişkin.");
+    return { y: { "pet.gelisim": PET_EVRE[e + 1], "pet.ac": 0 }, m: e === 0 ? ad + " yumurtadan çıktı! Ona birlikte iyi bakın." : ad + " büyüdü ve " + PET_EVRE_AD[e + 1] + " oldu!" };
+  }
+  if (g.islem === "bakim") {
+    if ((p.sonGun || "") > bugun) yok(ad + " tatilde, bakım gerekmiyor."); if (kayip) yok(ad + " şu an kayıp. Önce onu bul.");
+    if (p.sonGun === bugun && !(p.ac > 0)) yok("Bugünkü bakım zaten tamam."); if (haftaSonu && !(p.ac > 0)) yok("Hafta sonu bakım gerekmiyor.");
+    const say = !haftaSonu && p.sonGun !== bugun;
+    return { y: { "pet.ac": 0, "pet.sonGun": bugun, ["pet.cam.`" + uid + "`"]: [...(((p.cam || {})[uid]) || []).filter(x => !String(x).startsWith(bugun)).slice(-12), bugun + "a", bugun + "b"], ...(say ? { "pet.gelisim": (p.gelisim || 0) + 1, "pet.puan": (p.puan || 0) + 1 } : {}) }, m: "Öğretmeniniz bugün " + ad + " ile ilgilendi. Karnı tok, tüyleri tertemiz!" };
+  }
+  if (g.islem === "bul") { if (!kayip) yok(ad + " kayıp değil."); return { y: don, m: "Öğretmeniniz " + ad + " adlı hayvanınızı buldu, sınıfa geri döndü!" }; }
+  if (g.islem === "yildiz") { const n = g.yildiz; if (!PET_YILDIZ.includes(n)) yok("Geçersiz yıldız sayısı."); return { y: { "pet.puan": (p.puan || 0) + n }, m: "Öğretmeniniz sınıfınıza " + n + " yıldız verdi! Dolapta " + ad + " için güzel bir şey seçebilirsiniz." }; }
+  if (g.islem === "isim") { const i = petIsim(g.ad); if (!i) yok("Bir isim yaz."); if (i === p.ad) yok("İsim zaten bu."); return { y: { "pet.ad": i }, m: "Hayvanınızın yeni adı artık " + i + "!" }; }
+  if (g.islem === "tatil") {
+    const b = g.bitis; if (typeof b !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(b) || Number.isNaN(Date.parse(b)) || new Date(b).toISOString().slice(0, 10) !== b) yok("Geçerli bir tarih seç.");
+    if (b <= bugun) yok("Bitiş tarihi bugünden sonra olmalı."); if (b > trGun(PET_TATIL_GUN)) yok("Tatil en fazla " + PET_TATIL_GUN + " gün olabilir.");
+    return { y: { "pet.ac": 0, "pet.sonGun": b, ...don }, m: ad + " tatile çıktı! " + b.split("-").reverse().join(".") + " gününe kadar bakım gerekmiyor. İyi tatiller!" };
+  }
+  if (g.islem === "tatilBitir") { if (!((p.sonGun || "") > bugun)) yok(ad + " tatilde değil."); return { y: { "pet.sonGun": trGun(-1) }, m: ad + " tatilden döndü ve sizi özledi!" }; }
+  return yok("bilinmeyen işlem");
+}
+async function petIslem(env, uid, g) {
+  if (!/^[A-Za-z0-9]{1,128}$/.test(uid)) throw new Error("geçersiz kimlik");
+  const s = await sinifYetkisi(env, uid, g), yol = kok(env) + "/" + yolKod("sohbetler/" + (s.sohbetId || "sinif_" + s.id));
+  for (let i = 0; i < 4; i++) {
+    const r = await fetch(yol, { headers: await baslik(env) }); if (r.status === 404) throw new Error("Önce sınıf sohbetini kur."); if (!r.ok) throw new Error("firestore " + r.status);
+    const d = await r.json(), c = alan(d.fields); if (c.tur !== "sinif" || c.okulId !== s.okulId || c.kapali) throw new Error("Sınıf sohbeti kapalı.");
+    const { y, m } = petKarar(c.pet, g, uid), govde = {};
+    for (const [k, v] of Object.entries(y)) { if (v === undefined) continue; const p = k.replace(/`/g, "").split("."); let o = govde; p.slice(0, -1).forEach(x => { o = o[x] = o[x] || {}; }); o[p[p.length - 1]] = v; }
+    const w = await fetch(kok(env) + ":commit", { method: "POST", headers: await baslik(env, { "Content-Type": "application/json" }), body: JSON.stringify({ writes: [{ update: { name: d.name, fields: JSON.parse(govdeAlanlari(govde)).fields }, updateMask: { fieldPaths: Object.keys(y) }, currentDocument: { updateTime: d.updateTime } }] }) });
+    if (w.ok) { let duyuruldu = false; if (g.haber === true) try { await botMesaj(env, { ...s, sohbetId: s.sohbetId || "sinif_" + s.id }, "Sınıf hayvanı", m); duyuruldu = true; } catch (_) {} return { tamam: true, metin: m, duyuruldu }; }
+    const h = await w.json().catch(() => ({})), kod = h && h.error && h.error.status; if (kod !== "FAILED_PRECONDITION" && kod !== "ABORTED") throw new Error("yazma " + w.status);
+  }
+  throw new Error("Sınıf şu an çok hareketli. Bir daha dene.");
+}
 export default {
   async fetch(istek, env) {
     if (istek.method === "OPTIONS") return cevap(env, {}, 204); if (istek.method !== "POST") return cevap(env, { hata: "yalnızca POST" }, 405);
@@ -423,6 +486,7 @@ export default {
       if (g.tur === "destekBildir") return cevap(env, await destekBildir(env, uid, g));
       if (g.tur === "soruEsiBitir") return cevap(env, await soruEsiBitir(env, uid, g));
       if (g.tur === "sinifSohbet") return cevap(env, await sohbetSenkronla(env, await sinifYetkisi(env, uid, g)));
+      if (g.tur === "petIslem") return cevap(env, await petIslem(env, uid, g));
       if (g.tur === "soruGonder") { const s = await sinifYetkisi(env, uid, g); if (!s.sohbetId) { await sohbetSenkronla(env, s); s.sohbetId = "sinif_" + s.id; } return cevap(env, await soruGonder(env, s)); }
       const parti = Math.max(0, Math.min(500, +g.parti || 0)), yk = uid + "|" + g.tur + "|" + (g.id || g.sohbet || "") + "|" + (g.mesaj || "") + "|" + parti;
       if (g.tur !== "test" && yinelen.has(yk) && Date.now() - yinelen.get(yk) < 600e3) return cevap(env, { gonderilen: 0, silinen: 0, parti, toplamParti: 1, alici: 0, ulasilan: 0, ulasamayan: [], tekrar: true });

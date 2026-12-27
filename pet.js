@@ -3,7 +3,7 @@
 import { db } from "./firebase.js";
 import { doc, runTransaction, updateDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 import { env, envYama } from "./ayar.js";
-import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim, KATALOG_ID, alimDurumu, giyOyAyir, giyOyYaz, SERGI, sergiOzet, sergiImza, kacBaslatYama, kacSureYama, kacCevapla, kacCezaBorcu } from "./petmantik.js";
+import { SABIT, HAYVANLAR, gunAnahtar, gunEkle, gerekSayisi, ogrenciListe, siraListesi, isimTemizle, oyKarari, bugunGorevler, yeniPet, gunuKapat, otoSecim, dondurulabilir, camurDurumu, camurAdimim, KATALOG_ID, alimDurumu, giyOyAyir, giyOyYaz, SERGI, sergiOzet, sergiImza, kacBaslatYama, kacSureYama, kacCevapla, kacCezaBorcu, tatilde, bugunTamam } from "./petmantik.js";
 
 const ref = id => doc(db, "sohbetler", id);
 const bugun = () => gunAnahtar(new Date());
@@ -57,6 +57,8 @@ async function kendiListeye(c, alan, kayit, uid) {
 export async function besle(c, tur, uid, saat = new Date().getHours()) {   // tur: "m" (mama) | "s" (su)
   const p = c.pet; if (!p || !p.tur || p.olum) throw new Error("Hayvan şu an beslenemez.");
   if (kayipMi(c)) throw new Error("Hayvan şu an sınıfta değil. Önce onu bulun.");
+  if (tatilde(p, bugun())) throw new Error((p.ad || "Hayvanınız") + " tatilde, şimdilik bakım gerekmiyor.");
+  if (bugunTamam(p, bugun())) throw new Error("Bugünkü bakım tamam. Mama ve suyunu yarına sakla.");
   // Önce o gün sırası gelen arkadaşlar beslesin; saat 12'den sonra herkes katılabilir
   if (ogrenciListe(c).includes(uid) && saat < SABIT.SIRA_SAATI && !siraListesi(c, bugun()).includes(uid)) throw new Error("Önce sırası gelen arkadaşların besleme şansı. Saat " + SABIT.SIRA_SAATI + "'den sonra sen de katılabilirsin.");
   if (((p.bes || {})[uid] || []).includes(bugun() + tur)) return { zatenVar: true };   // bugün zaten verdiyse çantaya bakma
