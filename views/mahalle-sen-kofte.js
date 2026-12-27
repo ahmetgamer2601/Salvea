@@ -1,5 +1,5 @@
 // Köfteci: tek ekranlık mutfak. Malzemeyi al, doğra, pişir, ekmeğe koy, pencereden ver. Eller ve tezgâhlar masanın sunucusunda tutulur.
-import { tuval, R, KOY, kutu, daire, sa, sikis, sec, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=7";
+import { tuval, R, KOY, kutu, daire, sa, sikis, sec, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=8";
 import { oyIk } from "./mahalle-sen-ikon.js?v=3";
 const AY = ayarYap("mh_kofte", "Oyun ayarları", { su: ["Süre", ["2 dk", "3 dk", "4 dk"], "saat"], zr: ["Müşteri", ["Sakin", "Normal", "Yoğun"], "para1"], mn: ["Menü", ["Sade", "Karışık", "Zengin"], "ekmek"], ky: ["Aşçı", ["Tek", "2 kişi", "3 kişi", "4 kişi"], "kisi"], rh: ["Rehber", ["Kapalı", "Açık"], "soru"] }, { su: 1, zr: 0, mn: 0, ky: 1, rh: 1 });
 export const ayarOku = AY.oku, ayarPanel = AY.panel, dolum = (n, A) => { A = AY.temiz(A); return A.bt ? Math.max(n, A.ky + 1) : n; };

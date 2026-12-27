@@ -129,3 +129,5 @@ export const goster = (X, kok, { k, v, bas, alt, mesgul, yuz }) => new Promise(b
   const don = n => { if (!el.isConnected) return bit(); if (ciz && n - son > 30) { son = n; ciz((n - bas0) / 1000); } rf = requestAnimationFrame(don); };
   const bak = setInterval(() => { const n = performance.now(); if (!el.isConnected || n > bitis) { clearInterval(bak); cancelAnimationFrame(rf); el.remove(); return bit(); } if (n > bitis - 360) return el.classList.add("git"); if (!sr9 && mesgul()) return kur(1); yer(); }, 120);
   kur(mesgul() ? 1 : 0); rf = requestAnimationFrame(don); });
+// Üyelik giriş sahneleri (mahalle-uye-sahne) aynı çizim araçlarını kullanır
+export { R, tuv, sa, sik, yum, zip, daire, kutu, S, golge, kisi, yuru, parilti, bulut, kumas, dalga, levha, W2, H2 };
