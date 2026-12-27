@@ -1,6 +1,6 @@
 // Fotoğraf Kabini: fon, poz ve aksesuar seç, dört kare çekilir, şerit indirilir. Fotoğraf yalnız oyunun çizimidir ve cihazda kalır.
-import { tuval, R, KOY, kutu, daire, sa, sikis, sec, golge, etiket, titre } from "./mahalle-senlik-oyun.js?v=3";
-import { oyIk } from "./mahalle-sen-ikon.js?v=2";
+import { tuval, R, KOY, kutu, daire, sa, sikis, sec, golge, etiket, titre } from "./mahalle-senlik-oyun.js?v=4";
+import { oyIk } from "./mahalle-sen-ikon.js?v=3";
 export const kur = (S, Y) => { S.fn = Y.fn9 || 0; S.cr = Y.cr9 || 0; S.f = "b"; S.bt = 0; S.k = 0; };
 const FW = 160, FH = 120;
 const FON = ["Plaj", "Uzay", "Kar", "Şenlik", "Orman", "Okul", "Sahne", "Kalpler"], POZ = ["Düz", "Zıpla", "Dans", "Eller yukarı", "Selam", "Arkadan", "Yan yat", "Titre"], AKS = ["Yok", "Taç", "Gözlük", "Bıyık", "Kedi kulağı", "Çiçek tacı", "Parti şapkası", "Kaptan şapkası", "Kulaklık", "Balon", "Pamuk şeker", "Kalp"], CER = ["Klasik", "Şeker", "Gece", "Altın"];

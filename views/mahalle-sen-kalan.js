@@ -1,6 +1,6 @@
 // Son Kalan: denizin üstünde kat kat zemin. Bastığın karo az sonra düşer; en son ayakta kalan kazanır.
 // Karolar masadaki herkese adım haberiyle, eksik kalanlar sunucunun toplu listesiyle eşitlenir. Kol ve çöküş saatten hesaplanır.
-import { tuval, R, KOY, kutu, daire, sa, sikis, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=3";
+import { tuval, R, KOY, kutu, daire, sa, sikis, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=4";
 const AY = ayarYap("mh_kalan", "Oyun ayarları", { kt: ["Kat", ["Tek kat", "2 kat", "3 kat"], "kat"], hz: ["Çökme", ["Yavaş", "Normal", "Hızlı"], "kos"], kl: ["Dönen kol", ["Kolsuz", "Bir kol", "İki kol"], "degis"], ky: ["Oyuncu", ["4 kişi", "6 kişi", "8 kişi", "10 kişi"], "kisi"], bc: ["Zemin", ["Kare", "Yuvarlak", "Çiçek"]] }, { kt: 1, hz: 1, kl: 1, ky: 2, bc: 1 });
 export const ayarOku = AY.oku, ayarPanel = AY.panel, dolum = (n, A) => { A = AY.temiz(A); return A.bt ? Math.max(n, [4, 6, 8, 10][A.ky]) : n; };
 const TW = 26, TH = 18, NX = 15, NY = 11, KF = 34, GN = NX * TW, YK = NY * TH, N = NX * NY;

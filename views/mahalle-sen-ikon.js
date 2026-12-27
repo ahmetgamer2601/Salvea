@@ -20,5 +20,7 @@ const M = {
   tava: ["................", "..kkkkkkk.......", ".kddddddddk.....", "kdnnndnnndk.....", "kdnTndnTndkkkkk.", "kdnnndnnndknnnnk", ".kddddddddkkkkk.", "..kkkkkkk.......", "..o..y..o.......", ".oyooyyooyo.....", ".ooyyooyyoo....."]
 };
 const onb = {};
+/** Her karede çizilen yerler için: tek tuval saklanır */
+const sbt = {}; export const oyIkK = n => sbt[n] || (sbt[n] = oyIk(n));
 /** Kendi simgesi yoksa null döner */
 export const oyIk = n => { const h = M[n]; if (!h) return null; const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"); if (!onb[n]) { const s = onb[n] = document.createElement("canvas"); s.width = s.height = 32; const q = s.getContext("2d"), y0 = (16 - h.length) >> 1; h.forEach((r, y) => [...r].forEach((k, x) => { if (P[k]) { q.fillStyle = P[k]; q.fillRect(x * 2, (y + y0) * 2, 2, 2); } })); } g.drawImage(onb[n], 0, 0); return c; };

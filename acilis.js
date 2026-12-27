@@ -22,6 +22,9 @@
     if (kod) k.appendChild(el("small", "", "Hata kodu: " + String(kod).slice(0, 120)));
     s.className += " ac-hata"; s.appendChild(k);
   }
+  // Eski telefon tarayıcısında olmayan küçük parçalar
+  if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, writable: true, configurable: true });
+  if (!String.prototype.replaceAll) Object.defineProperty(String.prototype, "replaceAll", { value: function (a, b) { return a instanceof RegExp ? this.replace(a, b) : this.split(a).join(b); }, writable: true, configurable: true });
   window.Acilis = { hata: hata, tamam: function () { bitti = true; clearTimeout(sayac); } };
   addEventListener("error", function (e) {
     var h = e.target;
