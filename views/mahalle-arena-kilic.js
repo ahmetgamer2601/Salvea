@@ -1,5 +1,5 @@
 // Yalnız arena sandığından çıkan üç kılıç. Royal kılıç listesinin sonuna eklenir; sırası kayda yazıldığı için değişmez.
-import { blok, gur, hucre } from "./mahalle-isik.js?v=1";
+import { blok, gur, hucre } from "./mahalle-isik.js?v=2";
 export const ARENA_KILIC = [
   { ad: "Fırtına Kılıcı", ar: 1, e: "simsek", ac: "Vurduğundan şimşek sıçrar", c: ["#2a4ab0", "#7ab4ff", "#ffffff"], k: "#1c2448", t: "#ffe05a" },
   { ad: "Yanardağ Kılıcı", ar: 1, e: "kor", ac: "Vurduğunu uzun süre yakar", c: ["#a81c08", "#ff6a1c", "#ffe88a"], k: "#2a1418", t: "#ff8a1c" },

@@ -1,5 +1,5 @@
 // Üyeliklerin ruh hayvanları: ışıklı, dokulu ve hacimli piksel çizimler. Ayak ucu y=44, sağa bakar.
-import { blok, gur, fgur, hucre } from "./mahalle-isik.js?v=1";
+import { blok, gur, fgur, hucre } from "./mahalle-isik.js?v=2";
 const ADIM = [[0, 0, 0, 0], [5, -4, -4, 5], [1, 1, -1, -1], [-4, 5, 5, -4]];
 const tuy = (x, y) => (gur(x * 1.1 + y * .5, y * 2.6 - x * .5) - .5) * 1.1, ince = (x, y) => (fgur(x * .8, y * .8) - .5) * .7;
 const bac = (B, k, d, x, y, a, r, ark, k2, son = 44) => { if (d < 0 && son === 44) x += ark ? 5 : -5; const m = (y + son) / 2 + 1; B.zin(k, d, [x, y, r, x + a * .35 + (ark ? -2 : .6), m, r * .6, x + a + (ark ? -.6 : 0), son - 3, r * .44, x + a, son - 1.6, r * .5]); B.elp(k2, d + .6, x + a + 1.1, son - 1.4, r * .82 + .5, 1.7); };

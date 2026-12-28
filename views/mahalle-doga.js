@@ -1,6 +1,6 @@
 // Köyün doğası: akşam pembesi, uzayan gölgeler, su birikintileri, bulut gölgeleri, kuşlar, ayak izleri.
 // Bütün resimler bir kez hazırlanıp saklanır; her karede yalnız ekranda görünenler çizilir.
-import { blok, gur, fgur, hex } from "./mahalle-isik.js?v=1";
+import { blok, gur, fgur, hex } from "./mahalle-isik.js?v=2";
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], sik = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), yum = v => v * v * (3 - 2 * v), bay = (x, y) => (BY[(y & 3) * 4 + (x & 3)] + .5) / 16;
 const tuval = (w, h) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); const g = c.getContext("2d"); g.imageSmoothingEnabled = false; return [c, g]; };
 /** f(x, y) → [r, g, b, a] ya da null */

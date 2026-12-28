@@ -1,5 +1,5 @@
 // Gece Okulu'nun haritası ve çizimleri. Karo 16 piksel, 48x30.
-import { tuval, R, KOY, kutu, daire, sa } from "./mahalle-senlik-oyun.js?v=9";
+import { tuval, R, KOY, kutu, daire, sa } from "./mahalle-senlik-oyun.js?v=10";
 export const KR = 16, GX = 48, GY = 30, GW = GX * KR, GH = GY * KR;
 const Z = Array.from({ length: GY }, () => new Uint8Array(GX)); // 0 duvar, 1 koridor, 2 sınıf, 3 kitaplık, 4 laboratuvar, 5 yemekhane, 6 giriş, 7 spor salonu
 const oy = (x, y, w, h, t) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) Z[j][i] = t; };

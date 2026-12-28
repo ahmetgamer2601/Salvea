@@ -2,8 +2,8 @@
 // Hiçbir ödül gerçek parayla alınmaz; kademeler yalnız oynayarak açılır.
 import { tuv, piks, simgeE, kilicHD, arma, cizme, kalkan, tacHD, kurdele, salonHD, kursuHD, sandikHD, sanatCSS } from "./mahalle-sanat.js?v=1";
 import { kiyafetler } from "./mahalle-kiyafet.js?v=3";
-import { ARENA_KILIC, arenaKilicR } from "./mahalle-arena-kilic.js?v=1";
-import { uyeKiyafet, UYE_KILIC, uyeKilicR } from "./mahalle-uye.js?v=2";
+import { ARENA_KILIC, arenaKilicR } from "./mahalle-arena-kilic.js?v=2";
+import { uyeKiyafet, UYE_KILIC, uyeKilicR } from "./mahalle-uye.js?v=3";
 const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 
 // ---------- KOSTÜMLER (24x32) ----------

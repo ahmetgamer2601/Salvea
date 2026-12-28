@@ -1,6 +1,6 @@
 // Arenanın efektleri, simgeleri, tuşları ve sandıkları. Hepsi ışıklı piksel çizim; bir kez üretilir, sonra hazır kullanılır.
-import { blok, gur, fgur, hucre, eh2 } from "./mahalle-isik.js?v=1";
-import { tuval } from "./mahalle-arena-saha.js?v=1";
+import { blok, gur, fgur, hucre, eh2 } from "./mahalle-isik.js?v=2";
+import { tuval } from "./mahalle-arena-saha.js?v=2";
 const BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], KOY = "#281822", EV = new Map(), E = (a, f) => { let v = EV.get(a); if (!v) EV.set(a, v = f()); return v; };
 const nok = (w, h, f) => tuval(w, h, g => { for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const c = f(x, y, BY[(y & 3) * 4 + (x & 3)] / 16); if (c) { g.fillStyle = c; g.fillRect(x, y, 1, 1); } } });
 
