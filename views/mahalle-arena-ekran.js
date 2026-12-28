@@ -2,7 +2,7 @@
 import { blok, gur, fgur } from "./mahalle-isik.js?v=2";
 import { tuval, TEMA, mesaleCiz, alevCiz } from "./mahalle-arena-saha.js?v=2";
 import { olcek, levha, simge, sandik, KADEME, beyaz, parilti } from "./mahalle-arena-cizim.js?v=2";
-import { SVA } from "./mahalle-arena-veri.js?v=2";
+import { SVA } from "./mahalle-arena-veri.js?v=3";
 import { GUC, EN_SV, SANS, arKayit } from "./mahalle-arena-odul.js?v=1";
 import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
 import { kilicTut } from "./mahalle-arena.js?v=11";
