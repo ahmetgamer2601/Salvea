@@ -1,8 +1,8 @@
 // Üyelik ekranı ve üyelerin köye giriş sahneleri. Yalnız gerekince yüklenir.
-import { UYE, UYE_GUN, HUNER_SN, uyeArma, uyeHayvan, uyeIsim, uyeHuner } from "./mahalle-uye.js?v=1";
+import { UYE, UYE_GUN, HUNER_SN, uyeArma, uyeHayvan, uyeIsim, uyeHuner } from "./mahalle-uye.js?v=2";
 import { R, tuv, sa, sik, yum, zip, daire, kutu, S, golge, yuru, parilti, bulut, kumas, dalga, W2, KSOZ, kartKur, STIL as GSTIL } from "./mahalle-giris.js?v=3";
 import { hayvanCiz as hayvanO, kilicCiz as kilicO } from "./mahalle-uye-hayvan.js?v=1";
-import { levha, yuva, unvan, yaz, yaziEn, satirla, sahneCiz, serit, SERIT, kursu, kahraman, gucSimge, sandik, balon, kapiSimge, hilalCiz } from "./mahalle-uye-malzeme.js?v=1";
+import { levha, yuva, unvan, yaz, yaziEn, satirla, sahneCiz, serit, SERIT, kursu, kahraman, gucSimge, sandik, balon, kapiSimge, hilalCiz } from "./mahalle-uye-malzeme.js?v=2";
 const KOY = "#281822", R0 = Math.round, SM = new Map(), SB = (ad, f) => { let c = SM.get(ad); if (!c) { if (SM.size > 300) SM.clear(); SM.set(ad, c = f()); } return c; };
 const hayvanCiz = (t, f, o) => { const q = R0(o * 100) / 100; return SB("hc" + t + "_" + f + "_" + q, () => hayvanO(t, f, q)); }, kilicCiz = (i, o) => { const q = R0(o * 100) / 100; return SB("kc" + i + "_" + q, () => kilicO(i, q)); };
 
