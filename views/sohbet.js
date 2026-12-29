@@ -12,6 +12,7 @@ import { SORULAR } from "../veri.js";
 import { ayarYukle, ayar, ayarKaydet, temaUygula, TEMALAR, BALONLAR, yerelOkundu, yerelOkunduYaz } from "../ayar.js";
 import { bildir } from "../push.js";
 import { okulUyesi, okulSohbetId, okulNesne, okulGizle, rehberOku, rehbereKatil, rehberTamamla } from "../okul-sohbet.js";
+import { fotoTak } from "../profil-foto.js";
 import { resimEl, sahibi, bekle as ckBekle, atildi as ckAtildi } from "./cikartma.js?v=1";
 const ckEkran = () => import("./cikartma-ekran.js?v=1");   // çıkartma ekranı yalnız gerekince iner
 import { collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, doc, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
@@ -89,8 +90,8 @@ const closed = c => okulKilit(c) || c.kapali === true || (c.bitisTs && T(c.bitis
   const durRef = () => doc(db, "sohbetler", curId, "durum", "anlik");   // çevrimiçi/yazıyor bilgisi ayrı belgede: sohbet listesini ve rozetleri gereksiz tetiklemez
   const profilGit = uid => { kapatSheet(); ctx.go("kisi", "u=" + encodeURIComponent(uid)); };
   const initial = s => (s || "?").trim().charAt(0).toLocaleUpperCase("tr");
-  const avc = (c, cls) => { const a = el("div", "avc" + (cls ? " " + cls : "")); a.style.background = colorOf(c.tur === "dm" ? other(c) : c.id); if (c.tur === "dm") a.textContent = initial(title(c)); else if (c.tur === "okul" && c.logo) { const im = el("img", "avimg"); im.src = c.logo; im.alt = ""; a.append(im); } else a.append(I(c.tur === "sinif" || c.tur === "okul" ? "cap" : "users")); return a; };
-  const avUser = (uid, ad, cls) => { const a = el("div", "avc " + (cls || "s"), initial(ad)); a.style.background = colorOf(uid); return a; };
+  const avc = (c, cls) => { const a = el("div", "avc" + (cls ? " " + cls : "")); a.style.background = colorOf(c.tur === "dm" ? other(c) : c.id); if (c.tur === "dm") { a.textContent = initial(title(c)); fotoTak(me, a, other(c), c.ogrOgr ? false : me.role === "teacher" ? undefined : true); } else if (c.tur === "okul" && c.logo) { const im = el("img", "avimg"); im.src = c.logo; im.alt = ""; a.append(im); } else a.append(I(c.tur === "sinif" || c.tur === "okul" ? "cap" : "users")); return a; };
+  const avUser = (uid, ad, cls, hazir) => { const a = el("div", "avc " + (cls || "s"), initial(ad)); a.style.background = colorOf(uid); return fotoTak(me, a, uid, undefined, hazir); };
 
   /* ---------- Alt sayfa (sheet) ---------- */
   function kapatSheet() { $("sheet2").hidden = $("scrim2").hidden = true; $("sheet2").replaceChildren(); }
@@ -539,7 +540,7 @@ const closed = c => okulKilit(c) || c.kapali === true || (c.bitisTs && T(c.bitis
     const SEK = [["", "Hepsi", () => true], ["o", "Öğretmenler", x => !x.ogr], ["s", "Arkadaşlarım", x => x.sira === 2], ["d", "Tüm okul", x => x.ogr]];
     if (me.role !== "teacher") sek.append(...SEK.map(([k, a]) => { const b = el("button", k ? "" : "on", a); b.type = "button"; b.onclick = () => { sekme = k; kac = 60; [...sek.children].forEach(y => y.classList.toggle("on", y === b)); draw(); }; return b; }));
     const draw = () => { const q = inp.value.trim().toLocaleLowerCase("tr"); const rows = liste.filter(x => (!q || (x.ad + " " + (x.alt || "")).toLocaleLowerCase("tr").includes(q)) && SEK.find(s => s[0] === sekme)[2](x)).sort((a, b) => ((a.sira || 0) - (b.sira || 0)) || a.ad.localeCompare(b.ad, "tr"));
-      box.replaceChildren(...(rows.length ? rows.slice(0, kac).map(x => { const b = el("button", "pp"), d = el("div"); d.append(el("b", "", x.ad), el("small", "", x.alt)); b.type = "button"; b.append(avUser(x.uid, x.ad, "m"), d); b.onclick = () => startDm(x); return b; }) : [el("small", "hint", me.role === "teacher" ? "Öğrenci bulunamadı." : "Kimse bulunamadı.")])); if (rows.length > kac) { const d = el("button", "np-daha", "Daha fazla göster"); d.type = "button"; d.onclick = () => { kac += 100; draw(); }; box.append(d); } };
+      box.replaceChildren(...(rows.length ? rows.slice(0, kac).map(x => { const b = el("button", "pp"), d = el("div"); d.append(el("b", "", x.ad), el("small", "", x.alt)); b.type = "button"; b.append(avUser(x.uid, x.ad, "m", true), d); b.onclick = () => startDm(x); return b; }) : [el("small", "hint", me.role === "teacher" ? "Öğrenci bulunamadı." : "Kimse bulunamadı.")])); if (rows.length > kac) { const d = el("button", "np-daha", "Daha fazla göster"); d.type = "button"; d.onclick = () => { kac += 100; draw(); }; box.append(d); } };
     inp.oninput = () => { kac = 60; draw(); }; p.replaceChildren(inp, sek, box); draw();
   };
   async function startDm(x) {

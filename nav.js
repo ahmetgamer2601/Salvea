@@ -3,6 +3,7 @@ import { signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-aut
 import { yerelOkundu } from "./ayar.js";
 import { kapat as pushKapat } from "./push.js";
 import { gelenDuyurular, okunmamis as duyuruOkunmamis, STILLER } from "./duyuru-veri.js";
+import { fotoUnut } from "./profil-foto.js";
 import { okulUyesi, okulSohbetId, okulNesne } from "./okul-sohbet.js";
 import { doc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
@@ -107,7 +108,7 @@ export function mountNav(me, active) {
   scrim.onclick = () => close(false);
   sheet.addEventListener("click", e => { if (e.target.closest("a")) close(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !sheet.hidden) close(true); });
-  out.onclick = async () => { out.disabled = true; try { await Promise.race([pushKapat(me), new Promise(r => setTimeout(r, 5000))]); } catch (_) {} try { await signOut(auth); } catch (_) {}   // bu cihazın bildirim aboneliği de kapanır (ortak cihazlarda başkası görmesin)
+  out.onclick = async () => { out.disabled = true; fotoUnut(); try { await Promise.race([pushKapat(me), new Promise(r => setTimeout(r, 5000))]); } catch (_) {} try { await signOut(auth); } catch (_) {}   // bu cihazın bildirim aboneliği de kapanır (ortak cihazlarda başkası görmesin)
     location.replace("index.html"); };
 
   dock.append(mb);
