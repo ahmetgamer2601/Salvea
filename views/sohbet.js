@@ -11,6 +11,7 @@ import { petBakim, gunlukOdul } from "../pet.js";
 import { SORULAR } from "../veri.js";
 import { ayarYukle, ayar, ayarKaydet, temaUygula, TEMALAR, BALONLAR, yerelOkundu, yerelOkunduYaz } from "../ayar.js";
 import { bildir } from "../push.js";
+import { okulUyesi, okulSohbetId, okulNesne, okulGizle, rehberOku, rehbereKatil, rehberTamamla } from "../okul-sohbet.js";
 import { resimEl, sahibi, bekle as ckBekle, atildi as ckAtildi } from "./cikartma.js?v=1";
 const ckEkran = () => import("./cikartma-ekran.js?v=1");   // çıkartma ekranı yalnız gerekince iner
 import { collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, doc, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
@@ -62,7 +63,7 @@ export default async function mount(ctx) {
   const me = ctx.me, $ = ctx.$, root = ctx.root;
   const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
   const I = (k, c) => { const s = el("span", "ico " + (c || "")); s.innerHTML = ic(k); return s; };
-  const toast = t => { S.show(t); clearTimeout(toast.t); toast.t = setTimeout(() => S.$("msg").className = "msg", 3800); };
+  const toast = (t, iyi) => { S.show(t, iyi); clearTimeout(toast.t); toast.t = setTimeout(() => S.$("msg").className = "msg", 3800); };
   const myName = me.role === "teacher" ? me.ad + " " + me.soyad : (me.takmaAd || me.ad);
   await ayarYukle(me.uid); temaUygula(root);
   const PAL = ["#2c5545", "#8a5a2b", "#4a6a8a", "#7a4a6a", "#5a7a3a", "#a0522d", "#3a6a6a", "#6a5a8a"];
@@ -79,14 +80,16 @@ const LIM = 40;   // açılışta okunan mesaj sayısı (eskiden 120)
   const other = c => c.uyeler.find(u => u !== me.uid);
   const title = c => c.tur === "dm" ? (c.uyeAd[other(c)] || "Sohbet") : c.ad;
   const engelVar = c => !!(c && c.tur === "dm" && c.engel && Object.keys(c.engel).length);   // öğrenci-öğrenci sohbette taraflardan biri engellediyse
-const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()) || engelVar(c);
+  const okulKilit = c => c.tur === "okul" && c.yazan === "ogretmen" && me.role !== "teacher";   // yalnız öğretmenlerin yazdığı okul sohbeti
+  const kapandi = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now());
+const closed = c => okulKilit(c) || c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()) || engelVar(c);
   const unread = c => c.son && c.son.uid !== me.uid && T(c.sonTs) > Math.max(T(c.okundu && c.okundu[me.uid]), yerelOkundu(me.uid, c.id));
   const gizliMs = c => Math.max(T(c.gizli && c.gizli[me.uid]), T(c.temizTs));   // benim temizlemem ya da öğretmenin herkes için temizlemesi   // "geçmişi temizle / sohbeti sil": yalnızca benim ekranımı etkiler
   const ref = () => doc(db, "sohbetler", curId);
   const durRef = () => doc(db, "sohbetler", curId, "durum", "anlik");   // çevrimiçi/yazıyor bilgisi ayrı belgede: sohbet listesini ve rozetleri gereksiz tetiklemez
   const profilGit = uid => { kapatSheet(); ctx.go("kisi", "u=" + encodeURIComponent(uid)); };
   const initial = s => (s || "?").trim().charAt(0).toLocaleUpperCase("tr");
-  const avc = (c, cls) => { const a = el("div", "avc" + (cls ? " " + cls : "")); a.style.background = colorOf(c.tur === "dm" ? other(c) : c.id); if (c.tur === "dm") a.textContent = initial(title(c)); else a.append(I(c.tur === "sinif" ? "cap" : "users")); return a; };
+  const avc = (c, cls) => { const a = el("div", "avc" + (cls ? " " + cls : "")); a.style.background = colorOf(c.tur === "dm" ? other(c) : c.id); if (c.tur === "dm") a.textContent = initial(title(c)); else if (c.tur === "okul" && c.logo) { const im = el("img", "avimg"); im.src = c.logo; im.alt = ""; a.append(im); } else a.append(I(c.tur === "sinif" || c.tur === "okul" ? "cap" : "users")); return a; };
   const avUser = (uid, ad, cls) => { const a = el("div", "avc " + (cls || "s"), initial(ad)); a.style.background = colorOf(uid); return a; };
 
   /* ---------- Alt sayfa (sheet) ---------- */
@@ -137,7 +140,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
 
   /* ---------- Sohbet listesi ---------- */
   const listeKaynak = snap => {
-    chats = {}; snap.forEach(d => chats[d.id] = { id: d.id, ...d.data({ serverTimestamps: "estimate" }) });
+    chats = {}; snap.forEach(d => chats[d.id] = { id: d.id, ...d.data({ serverTimestamps: "estimate" }) }); if (okul) chats[okul.id] = okul;
     snap.forEach(d => bilinen.add(d.id)); if (curId && bilinen.has(curId) && !chats[curId]) cikarildi(curId);   // sohbetten çıkarıldın
     renderList();
     if (curId && chats[curId]) { sub(); comp(); updTicks(); markRead(); }
@@ -148,9 +151,34 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   const listeAl = () => { if (window.__salveaSohbetler) listeKaynak(window.__salveaSohbetler); };
   ctx.on(window, "salvea-sohbetler", listeAl);
   { let kendi = false; const fb = setTimeout(() => { if (!window.__salveaSohbetler && !kendi) { kendi = true; ctx.snap(query(collection(db, "sohbetler"), where("uyeler", "array-contains", me.uid)), listeKaynak, e => toast("Sohbetler okunamadı: " + (e.code || e.message))); } }, 5000); ctx.leave(() => clearTimeout(fb)); }
+  /* ---------- Okul sohbeti: tek belge dinlenir, üye listesi yoktur ---------- */
+  const okId = okulUyesi(me) ? okulSohbetId(me) : null; let okul = null, okulYok = false;
+  if (okId) {
+    if (window.__salveaOkul && window.__salveaOkul.id === okId) okul = chats[okId] = okulNesne(me, okId, window.__salveaOkul);
+    rehbereKatil(me);
+    ctx.snap(doc(db, "sohbetler", okId), s => {
+      okulYok = !s.exists(); okul = okulYok ? null : okulNesne(me, okId, s.data({ serverTimestamps: "estimate" }));
+      if (okul) chats[okId] = okul; else delete chats[okId];
+      window.__salveaOkul = okul; window.dispatchEvent(new Event("salvea-okul"));
+      if (curId === okId && okul) { baslik(); sub(); comp(); updTicks(); markRead(); }
+      renderList(); if (okul && istenenSohbet === okId) { istenenSohbet = null; open(okId); }
+    }, () => { okulYok = !okul; renderList(); });
+  }
+  const baslik = () => { const c = C(); $("ct").textContent = title(c); $("cavw").replaceChildren(avc(c)); };
+  async function okulAyarAc() {
+    const c = okul;
+    try {
+      const { okulAyar } = await import("./okul-ayar.js");
+      acSheet(c ? "Okul sohbetini düzenle" : "Okul sohbeti oluştur", okulAyar({ me, c, toast, bitti: yeni => { kapatSheet(); toast(yeni ? "Okul sohbeti hazır." : "Kaydedildi.", true); if (yeni) { istenenSohbet = okId; if (chats[okId]) { istenenSohbet = null; open(okId); } ogrencileriAl().then(L => rehberTamamla(me, L)).catch(() => {}); } } }));
+    } catch (_) { toast("Pencere açılamadı. Bağlantını kontrol et."); }
+  }
+  function okulBilgi(c) {
+    const k = el("div", "ok-bilgi"); k.append(avc(c, "dev"), el("b", "", c.ad)); if (c.aciklama) k.append(el("p", "", c.aciklama)); k.append(el("small", "", "Okulundaki bütün öğrenciler ve öğretmenler burada."));
+    acSheet("", k, ...(me.role === "teacher" ? [satir("palette", "Okul sohbetini düzenle", "Fotoğraf, ad, kimler yazabilir", okulAyarAc)] : []));
+  }
   function onizleme(c) {
     const f = document.createDocumentFragment(); if (!c.son) { f.append("Henüz mesaj yok"); return f; }
-    if (c.son.uid === me.uid) f.append("Sen: "); else if (c.tur === "takim") f.append((c.son.ad || "").split(" ")[0] + ": ");
+    if (c.son.uid === me.uid) f.append("Sen: "); else if (c.tur === "takim" || c.tur === "okul") f.append((c.son.ad || "").split(" ")[0] + ": ");
     if (c.son.foto) f.append(I("image", "mini"));
     const t = (c.son.metin || "").replace(/^💡 /, ""); if (c.son.metin && c.son.metin.startsWith("💡 ")) f.append(I("bulb", "mini")); f.append(c.son.foto && !c.son.metin ? "Fotoğraf" : t); return f;
   }
@@ -175,17 +203,19 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     // Kendi "sil / listemden kaldır" tercihim: özel mesaj ve takım sohbetlerinde, yeni mesaj gelene kadar listeden kalkar (sınıf sohbeti hiç kalkmaz; öğretmenin herkes için temizlemesi listeyi etkilemez)
     const benGizli = c => (c.tur === "dm" || c.tur === "takim") && T(c.gizli && c.gizli[me.uid]) && T(c.gizli[me.uid]) >= T(c.sonTs);
     const list = Object.values(chats).filter(c => !benGizli(c)).sort((a, b) => (T(b.sonTs) || T(b.olusturma)) - (T(a.sonTs) || T(a.olusturma)));
-    if (!list.length) return $("clist").replaceChildren(el("div", "emptym kucuk", "Henüz sohbetin yok. Artı düğmesiyle rehber öğretmenine yazabilirsin."));
-    listeYaz(list.map(c => {
+    const yeniOkul = me.role === "teacher" && okId && okulYok && !chats[okId] ? [okulEkle()] : [];
+    if (!list.length && !yeniOkul.length) return $("clist").replaceChildren(el("div", "emptym kucuk", "Henüz sohbetin yok. Artı düğmesiyle rehber öğretmenine yazabilirsin."));
+    listeYaz(yeniOkul.concat(list.map(c => {
       const b = el("button", "citem" + (c.id === curId ? " on" : "") + (unread(c) ? " un" : "")), mid = el("div", "cm"), nm = el("div", "t", title(c)), tm = el("div", "tm"), p = el("div", "p");
-      b.type = "button"; if (closed(c)) nm.append(el("span", "clo", "kapandı"));
+      b.type = "button"; if (c.tur === "okul" ? c.kapali : closed(c)) nm.append(el("span", "clo", c.tur === "okul" ? "donduruldu" : "kapandı"));
       p.append(onizleme(c)); mid.append(nm, p);
       if (c.sonTs && c.son) tm.append(el("div", "", hm(T(c.sonTs)))); if (unread(c)) tm.append(el("span", "udot")); { const sr = seriHesapla(c); if (sr.n >= 2) tm.append(seriChip(sr.n, sr.tehlike)); }
       if (unread(c) && seen[c.id] && seen[c.id] !== T(c.sonTs) && c.id !== curId) b.classList.add("flash");
       seen[c.id] = T(c.sonTs);
       b.dataset.id = c.id; b.append(avc(c), mid, tm); b.onclick = () => open(c.id); return b;
-    }));
+    })));
   }
+  function okulEkle() { const b = el("button", "citem okul-yeni"), a = el("div", "avc"), m = el("div", "cm"); b.type = "button"; b.dataset.id = "okul-yeni"; a.append(I("plus")); m.append(el("div", "t", "Okul sohbeti oluştur"), el("div", "p", "Bütün okul tek sohbette")); b.append(a, m); b.onclick = okulAyarAc; return b; }
 
   /* ---------- Sohbeti aç / kapat ---------- */
   function open(id) {
@@ -195,7 +225,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     $("msgs").replaceChildren(); updReply(); updPv(); $("newp").hidden = true;
     ckKapat(); $("app").classList.add("inchat"); $("emp").hidden = true; $("chat").hidden = false;
     if (mobil() && !(history.state && history.state.sohbet)) history.pushState({ sohbet: id }, "");   // telefonun geri tuşu önce listeye dönsün
-    const c = C(); $("ct").textContent = title(c); $("cavw").replaceChildren(avc(c));
+    const c = C(); baslik();
     sub(); comp(); renderList();
     petBakim(c, me.uid).catch(() => {}); dur = {}; if (c.tur === "dm") unsubDur = ctx.snap(durRef(), s => { dur = s.exists() ? s.data() : {}; sub(); }, () => {});   // çevrimiçi/yazıyor yalnızca birebir sohbette (grupta her yazı herkese okuma olarak yansıyordu)
     unsubMsg = sicakDinle(id, query(collection(db, "sohbetler", id, "mesajlar"), orderBy("ts", "desc"), limit(LIM)), snap => {
@@ -226,6 +256,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   /* ---------- Üst bilgi: yazıyor / çevrimiçi ---------- */
   function sub() {
     const c = C(); if (!c) return; seriGoster(c); const now = Date.now(), others = c.uyeler.filter(u => u !== me.uid), s = $("cs"); s.className = "";
+    if (c.tur === "okul") return void (s.textContent = c.kapali ? "Donduruldu" : c.aciklama || "Bütün okul");
     if (closed(c)) return void (s.textContent = engelVar(c) ? "" : "Bu sohbet kapandı");
     const typing = others.filter(u => now - T(dur.yaziyor && dur.yaziyor[u]) < 8000);
     if (typing.length) { s.className = "typing"; s.replaceChildren(el("span", "", c.tur === "dm" ? "yazıyor" : typing.map(u => (c.uyeAd[u] || "").split(" ")[0]).join(", ") + " yazıyor")); const d = el("span", "dots"); d.append(el("i"), el("i"), el("i")); s.append(d); return; }
@@ -237,17 +268,17 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   ctx.every(sub, 4000);
   function beat() { if (!curId || document.hidden || !C() || closed(C()) || C().tur !== "dm") return; setDoc(durRef(), { aktif: { [me.uid]: Date.now() } }, { merge: true }).catch(() => {}); }
   ctx.on(document, "visibilitychange", () => { if (!document.hidden) { beat(); markRead(); } });
-  $("chp").onclick = () => { const c = C(); if (!c) return; if (c.tur === "dm") profilGit(other(c)); else uyeler(c); };
+  $("chp").onclick = () => { const c = C(); if (!c) return; if (c.tur === "dm") profilGit(other(c)); else if (c.tur === "okul") okulBilgi(c); else uyeler(c); };
   $("cmore").onclick = () => {
     const c = C(); if (!c) return;
     acSheet(title(c), satir("palette", "Görünümü özelleştir", "Sohbet rengi, mesaj rengi, okundu bilgisi", gorunum),
-      c.tur === "dm" ? satir("user", "Profili gör", null, () => profilGit(other(c))) : satir("users", "Üyeleri gör", c.uyeler.length + " kişi", () => uyeler(c)),
+      c.tur === "dm" ? satir("user", "Profili gör", null, () => profilGit(other(c))) : c.tur === "okul" ? (me.role === "teacher" ? satir("palette", "Okul sohbetini düzenle", "Fotoğraf, ad, kimler yazabilir", okulAyarAc) : satir("users", "Sohbet bilgisi", null, () => okulBilgi(c))) : satir("users", "Üyeleri gör", c.uyeler.length + " kişi", () => uyeler(c)),
       satir("bell", "Bildirim ayarları", null, () => ctx.go("ayarlar")),
       ...(c.tur === "dm" && c.ogrOgr && (!engelVar(c) || c.engel[me.uid]) ? [c.engel && c.engel[me.uid] ? satir("ban", "Engeli kaldır", "Tekrar mesajlaşabilirsiniz", () => engelle(c, false)) : satir("ban", "Engelle", "Birbirinize mesaj yazamazsınız. İstediğin zaman kaldırabilirsin.", () => onayla("Bu kişi engellensin mi?", "Siz birbirinize mesaj gönderemezsiniz. Engeli istediğin zaman kaldırabilirsin. Rahatsız edici bir mesaj varsa mesaja uzun basıp bildirmeyi de unutma.", () => engelle(c, true)), true)] : []),
       ...(c.tur === "sinif" ? [satir("cap", "Sınıf sayfası", "Öğretmenler ve ayarlar", () => ctx.go("sinif"))] : []),
       satir("trash", "Geçmişi temizle", "Yalnızca senin ekranından silinir", () => onayla("Geçmiş temizlensin mi?", "Bu sohbetteki eski mesajlar yalnızca senin ekranında gizlenir.", () => temizle(false))),
       ...(c.tur === "takim" ? [satir("trash", "Sohbeti listemden kaldır", "Yalnızca senin listenden kalkar; yeni mesaj gelirse yeniden görünür", () => onayla("Sohbet listenden kaldırılsın mı?", "Bu takım sohbeti yalnızca senin listenden kalkar. Diğer üyeler etkilenmez.", () => temizle(true)), true)] : []),
-      ...(me.role === "teacher" && (c.tur === "sinif" || c.tur === "takim") ? [satir("trash", "Tüm geçmişi herkes için sil", "Bu sohbetteki bütün mesajlar kalıcı silinir", () => onayla("Tüm geçmiş herkes için silinsin mi?", "Bu sohbetteki bütün mesajlar KALICI olarak silinir ve geri getirilemez. Sınıfı yayına almadan önce deneme mesajlarını temizlemek için kullan.", () => herkesTemizle(c.id)), true)] : []),
+      ...(me.role === "teacher" && (c.tur === "sinif" || c.tur === "takim" || c.tur === "okul") ? [satir("trash", "Tüm geçmişi herkes için sil", "Bu sohbetteki bütün mesajlar kalıcı silinir", () => onayla("Tüm geçmiş herkes için silinsin mi?", "Bu sohbetteki bütün mesajlar KALICI olarak silinir ve geri getirilemez. Sınıfı yayına almadan önce deneme mesajlarını temizlemek için kullan.", () => herkesTemizle(c.id)), true)] : []),
       ...(c.tur === "dm" ? [satir("trash", "Sohbeti sil", "Listeden kaldırır; yeni mesaj gelirse yeniden görünür", () => onayla("Sohbet silinsin mi?", "Sohbet yalnızca senin listenden kaldırılır. Karşındaki kişi etkilenmez.", () => temizle(true)), true)] : []));
   };
   async function engelle(c, ac) {
@@ -266,8 +297,9 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   }
   async function temizle(sohbetiKapat) {
     const id = curId; if (!id) return;
-    try { await updateDoc(doc(db, "sohbetler", id), { ["gizli." + me.uid]: serverTimestamp() }); } catch (e) { return toast("İşlem yapılamadı: " + (e.code || e.message)); }
-    chats[id] = { ...chats[id], gizli: { ...(chats[id].gizli || {}), [me.uid]: Date.now() } }; msgs = []; nodes.forEach(n => n.remove()); nodes = new Map(); lastDay = ""; $("msgs").replaceChildren();
+    if (chats[id].tur === "okul") okulGizle(me, id);   // yalnız bu cihazda: herkes yazsaydı bütün okula okuma olarak yansırdı
+    else try { await updateDoc(doc(db, "sohbetler", id), { ["gizli." + me.uid]: serverTimestamp() }); } catch (e) { return toast("İşlem yapılamadı: " + (e.code || e.message)); }
+    chats[id] = { ...chats[id], gizli: { ...(chats[id].gizli || {}), [me.uid]: Date.now() } }; if (okul && id === okul.id) okul = chats[id]; msgs = []; nodes.forEach(n => n.remove()); nodes = new Map(); lastDay = ""; $("msgs").replaceChildren();
     if (sohbetiKapat) kapatSohbet(); else { renderList(); toast("Geçmiş temizlendi."); }
   }
   async function rapor(m) {
@@ -418,14 +450,14 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   function markRead() {
     const c = C(); if (!c || document.hidden || !msgs.length) return;
     const lo = [...msgs].reverse().find(m => m.uid !== me.uid && !m.pending); if (!lo) return;
-    yerelOkunduYaz(me.uid, c.id, T(lo.ts));   // bu cihazdaki rozetler için
+    yerelOkunduYaz(me.uid, c.id, c.tur === "okul" ? Math.max(T(lo.ts), T(c.sonTs)) : T(lo.ts));   // bu cihazdaki rozetler için
     if (c.tur !== "dm" || ayar().okunduGizle) return renderList();   // grupta okundu bilgisi sunucuya yazılmaz (üye sayısı kadar okuma doğuruyordu)
     if (T(lo.ts) > T(c.okundu && c.okundu[me.uid])) updateDoc(ref(), { ["okundu." + me.uid]: serverTimestamp() }).catch(() => {});
     renderList();
   }
 
   /* ---------- Yazma alanı ---------- */
-  function comp() { const c = C(), k = closed(c); if (k) { const sp = $("closed").querySelector("span"); if (sp) sp.textContent = engelVar(c) ? (c.engel[me.uid] ? "Bu kişiyi engelledin. Mesaj gönderemezsin; menüden engeli kaldırabilirsin." : "Bu sohbette mesaj gönderemezsin.") : "Bu sohbet kapandı. Dönem sona erdiği için mesajlar yalnızca okunabilir."; } $("comp").hidden = k; $("closed").hidden = !k; $("qb").hidden = !c || c.tur !== "takim" || k; if (k) ckKapat(); if (k || $("qb").hidden) $("qpanel").hidden = true; if (k) { $("rbar").hidden = true; $("pv").hidden = true; } }
+  function comp() { const c = C(), k = closed(c); root.querySelector('label[for="pf"]').hidden = c.tur === "okul" && c.fotoAcik === false && me.role !== "teacher"; if (k) { const sp = $("closed").querySelector("span"); if (sp) sp.textContent = engelVar(c) ? (c.engel[me.uid] ? "Bu kişiyi engelledin. Mesaj gönderemezsin; menüden engeli kaldırabilirsin." : "Bu sohbette mesaj gönderemezsin.") : c.tur === "okul" ? (c.kapali ? "Öğretmenin bu sohbeti şimdilik dondurdu." : "Burada öğretmenler yazıyor, sen okuyabilirsin.") : "Bu sohbet kapandı. Dönem sona erdiği için mesajlar yalnızca okunabilir."; } $("comp").hidden = k; $("closed").hidden = !k; $("qb").hidden = !c || c.tur !== "takim" || k; if (k) ckKapat(); if (k || $("qb").hidden) $("qpanel").hidden = true; if (k) { $("rbar").hidden = true; $("pv").hidden = true; } }
   /* ---------- Çıkartmalar ---------- */
   function ckKapat() { const p = $("ckpanel"); p.hidden = true; p.replaceChildren(); $("ckb").classList.remove("on"); }
   $("ckb").onclick = async () => {
@@ -454,13 +486,21 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     sb.addEventListener("mousedown", e => e.preventDefault());
     sb.addEventListener("touchend", e => { e.preventDefault(); sonDokun = Date.now(); send(); }, { passive: false });
     sb.onclick = () => { if (Date.now() - sonDokun < 700) return; send(); }; }
+  let okSonAtis = 0;
+  // Okul sohbeti: önce mesaj, sonra (20 sn'de en çok bir kez) liste önizlemesi yazılır. Her mesajda yazılsa bütün okula ek okuma olurdu.
+  async function okulaYolla(c, mref, m) {
+    await setDoc(mref, m); if (c.son && Date.now() - T(c.sonTs) < 2e4) return;
+    updateDoc(doc(db, "sohbetler", c.id), { son: { id: mref.id, uid: me.uid, ad: myName, metin: (m.metin || "Fotoğraf").slice(0, 120), foto: !!m.foto }, sonTs: serverTimestamp() }).catch(() => {});
+  }
   async function send(over, ck) {
     const custom = typeof over === "string", c = C(), cid = curId, text = custom ? over : $("txt").value.trim(); if (!c || (!text && (custom || !pend)) || closed(c)) return;
+    const okulda = c.tur === "okul"; if (okulda && !ck) { if (Date.now() - okSonAtis < 3000) return toast("Biraz yavaş, birkaç saniye sonra tekrar gönder."); okSonAtis = Date.now(); }
     const mref = doc(collection(db, "sohbetler", cid, "mesajlar")), foto = custom ? null : pend, yn = custom && !ck ? null : reply;
     const m = { uid: me.uid, ad: myName, metin: text, foto: foto || null, yanit: yn ? { id: yn.id, ad: yn.uid === me.uid ? "Sen" : yn.ad, metin: (yn.metin || "").slice(0, 80), foto: !!yn.foto, ...(ck ? { ck } : {}) } : ck ? { ad: myName, metin: "", ck } : null, silindi: false, ts: serverTimestamp() };
     if (foto) m.fotoSil = Timestamp.fromMillis(Date.now() + 7 * 864e5);   // fotoğraf 7 gün sonra otomatik silinir
     if (ck) { reply = null; updReply(); }
     if (!custom) { $("txt").value = ""; grow(); pend = null; reply = null; updPv(); updReply(); lastTyping = 0; }
+    if (okulda) { try { await okulaYolla(c, mref, m); } catch (e) { toast("Mesaj gönderilemedi: " + (e.code || e.message)); if (!custom) { $("txt").value = text; grow(); } } return; }
     const b = writeBatch(db);
     b.set(mref, m);
     b.update(ref(), { son: { id: mref.id, uid: me.uid, ad: myName, metin: text || "Fotoğraf", foto: !!foto }, sonTs: serverTimestamp(), ["okundu." + me.uid]: serverTimestamp(), ...gunlerYama(c) });
@@ -477,6 +517,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   };
 
   /* ---------- Yeni mesaj ---------- */
+  const ogrencileriAl = async () => (await bellekten("ogrenciler", 10 * DK, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ...d.data() }));
   $("newb").onclick = async () => {
     const p = $("newp"); p.hidden = !p.hidden; if (p.hidden) return;
     if (!me.okulId) return p.replaceChildren(el("small", "hint", "Okulun henüz yönetici tarafından eşleştirilmedi. Eşleştirilince sohbet başlatabilirsin."));
@@ -484,25 +525,28 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     try {
       const KC = window.__salveaKisiler, taze = !!(KC && KC.uid === me.uid && KC.rol === me.role && Date.now() - KC.t < 18e5);   // liste 30 dk bellekte tutulur (tekrar tekrar okumasın)
       if (taze) people = KC.people.slice();
-      else if (me.role === "teacher") people = (await bellekten("ogrenciler", 10 * DK, query(collection(db, "users"), where("role", "==", "student"), where("okulId", "==", me.okulId)))).docs.map(d => ({ uid: d.id, ad: d.data().ad + " " + d.data().soyad, alt: d.data().sinif + "-" + d.data().sube }));
+      else if (me.role === "teacher") { const L = await ogrencileriAl(); rehberTamamla(me, L); people = L.map(d => ({ uid: d.uid, ad: d.ad + " " + d.soyad, alt: d.sinif + "-" + d.sube })); }
       else {
         const roller = {}; try { const sd = await getDoc(doc(db, "siniflar", me.okulId + "_" + me.sinif + "-" + me.sube)); if (sd.exists()) { (sd.data().sinifOgretmenleri || []).forEach(u => roller[u] = "Sınıf öğretmenin"); (sd.data().rehberOgretmenleri || []).forEach(u => roller[u] = (roller[u] ? roller[u] + " · " : "") + "Rehber öğretmenin"); } } catch (_) {}
         people = (await bellekten("ogretmenler", 30 * DK, query(collection(db, "ogretmenler"), where("okulId", "==", me.okulId)))).docs.filter(d => d.id !== me.uid).map(d => ({ uid: d.id, ad: d.data().ad, alt: roller[d.id] || d.data().brans || "Öğretmen", sira: roller[d.id] ? 0 : 1 }));
       }
     if (!taze) window.__salveaKisiler = { uid: me.uid, rol: me.role, t: Date.now(), people: people.slice() };
     } catch (e) { return p.replaceChildren(el("small", "hint", "Liste okunamadı: " + (e.code || e.message))); }
-    // Öğrenci: öğretmenler + sınıf/takım arkadaşları (arkadaşlar zaten yüklü sohbet belgelerinden gelir: ek okuma yok)
-    const liste = me.role === "teacher" ? people : (() => { const ogrt = new Set(people.map(x => x.uid)), gor = new Set([me.uid]), ark = []; Object.values(chats).filter(c => c.tur === "sinif" || c.tur === "takim").forEach(c => c.uyeler.forEach(u => { if (!ogrt.has(u) && !gor.has(u)) { gor.add(u); ark.push({ uid: u, ad: (c.uyeAd && c.uyeAd[u]) || "Öğrenci", alt: c.tur === "sinif" ? "Sınıf arkadaşın" : "Takım arkadaşın", sira: 2, ogr: true }); } })); return people.concat(ark); })();
-    const inp = el("input"); inp.type = "search"; inp.placeholder = me.role === "teacher" ? "Öğrenci ara" : "Kişi ara"; const box = el("div");
-    const draw = () => { const q = inp.value.trim().toLocaleLowerCase("tr"); const rows = liste.filter(x => !q || x.ad.toLocaleLowerCase("tr").includes(q)).sort((a, b) => ((a.sira || 0) - (b.sira || 0)) || a.ad.localeCompare(b.ad, "tr"));
-      box.replaceChildren(...(rows.length ? rows.map(x => { const b = el("button", "pp"), d = el("div"); d.append(el("b", "", x.ad), el("small", "", x.alt)); b.type = "button"; b.append(avUser(x.uid, x.ad, "m"), d); b.onclick = () => startDm(x); return b; }) : [el("small", "hint", me.role === "teacher" ? "Öğrenci bulunamadı." : "Henüz yazabileceğin kimse yok.")])); };
-    inp.oninput = draw; p.replaceChildren(inp, box); draw();
+    // Öğrenci: öğretmenler + sınıf/takım arkadaşları (zaten yüklü sohbet belgelerinden) + okulun geri kalanı (tek belgelik okul rehberi)
+    let okuldakiler = []; if (me.role !== "teacher" && okId) try { okuldakiler = await rehberOku(me); } catch (_) {}
+    const liste = me.role === "teacher" ? people : (() => { const ogrt = new Set(people.map(x => x.uid)), gor = new Set([me.uid]), ark = []; Object.values(chats).filter(c => c.tur === "sinif" || c.tur === "takim").forEach(c => c.uyeler.forEach(u => { if (!ogrt.has(u) && !gor.has(u)) { gor.add(u); ark.push({ uid: u, ad: (c.uyeAd && c.uyeAd[u]) || "Öğrenci", alt: c.tur === "sinif" ? "Sınıf arkadaşın" : "Takım arkadaşın", sira: 2, ogr: true }); } })); const rh = new Map(okuldakiler.map(x => [x.uid, x])); ark.forEach(x => { const r = rh.get(x.uid); if (r && r.alt) x.alt = r.alt + " · " + x.alt; }); return people.concat(ark, okuldakiler.filter(x => !ogrt.has(x.uid) && !gor.has(x.uid)).map(x => ({ ...x, sira: 3 }))); })();
+    const inp = el("input"); inp.type = "search"; inp.placeholder = "Ad ya da sınıf ara"; const box = el("div"), sek = el("div", "np-sek"); let sekme = "", kac = 60;
+    const SEK = [["", "Hepsi", () => true], ["o", "Öğretmenler", x => !x.ogr], ["s", "Arkadaşlarım", x => x.sira === 2], ["d", "Tüm okul", x => x.ogr]];
+    if (me.role !== "teacher") sek.append(...SEK.map(([k, a]) => { const b = el("button", k ? "" : "on", a); b.type = "button"; b.onclick = () => { sekme = k; kac = 60; [...sek.children].forEach(y => y.classList.toggle("on", y === b)); draw(); }; return b; }));
+    const draw = () => { const q = inp.value.trim().toLocaleLowerCase("tr"); const rows = liste.filter(x => (!q || (x.ad + " " + (x.alt || "")).toLocaleLowerCase("tr").includes(q)) && SEK.find(s => s[0] === sekme)[2](x)).sort((a, b) => ((a.sira || 0) - (b.sira || 0)) || a.ad.localeCompare(b.ad, "tr"));
+      box.replaceChildren(...(rows.length ? rows.slice(0, kac).map(x => { const b = el("button", "pp"), d = el("div"); d.append(el("b", "", x.ad), el("small", "", x.alt)); b.type = "button"; b.append(avUser(x.uid, x.ad, "m"), d); b.onclick = () => startDm(x); return b; }) : [el("small", "hint", me.role === "teacher" ? "Öğrenci bulunamadı." : "Kimse bulunamadı.")])); if (rows.length > kac) { const d = el("button", "np-daha", "Daha fazla göster"); d.type = "button"; d.onclick = () => { kac += 100; draw(); }; box.append(d); } };
+    inp.oninput = () => { kac = 60; draw(); }; p.replaceChildren(inp, sek, box); draw();
   };
   async function startDm(x) {
     const t = me.role === "teacher", [s, tu] = x.ogr ? [me.uid, x.uid].sort() : t ? [x.uid, me.uid] : [me.uid, x.uid], id = "dm_" + s + "_" + tu;
     if (!chats[id]) {
       const data = { tur: "dm", okulId: me.okulId, ad: "", uyeler: [s, tu], uyeAd: { [me.uid]: myName, [x.uid]: x.ad }, ...(x.ogr ? { ogrOgr: true } : {}), kapali: false, olusturma: serverTimestamp(), son: null, sonTs: serverTimestamp(), okundu: {}, yaziyor: {}, aktif: {} };
-      try { await setDoc(doc(db, "sohbetler", id), data); } catch (e) { return toast("Sohbet başlatılamadı: " + (e.code || e.message)); }
+      try { await setDoc(doc(db, "sohbetler", id), data); } catch (e) { return toast(x.ogr && e.code === "permission-denied" ? (me.sinifOnay === true ? "Bu kişiye şu an yazılamıyor." : "Arkadaşlarına yazabilmek için sınıf öğretmeninin seni onaylaması gerekiyor.") : "Sohbet başlatılamadı: " + (e.code || e.message)); }
       chats[id] = { id, ...data, sonTs: null, olusturma: null };
     }
     open(id);
@@ -511,6 +555,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   async function kisiyeYaz(uid) {
     try {
       if (me.role === "teacher") { const d = await getDoc(doc(db, "users", uid)); if (d.exists() && d.data().role === "student") startDm({ uid, ad: d.data().ad + " " + d.data().soyad }); }
+      else if (okId) { const a = (await rehberOku(me).catch(() => [])).find(x => x.uid === uid); if (a) return startDm(a); const d = await getDoc(doc(db, "ogretmenler", uid)).catch(() => null); if (d && d.exists()) startDm({ uid, ad: d.data().ad }); else toast("Bu kişiye sohbetten yazamazsın."); }
       else { const d = await getDoc(doc(db, "ogretmenler", uid)); if (d.exists()) startDm({ uid, ad: d.data().ad }); else if (uid !== me.uid) { const u = await getDoc(doc(db, "users", uid)); if (u.exists() && u.data().role === "student" && u.data().okulId === me.okulId) startDm({ uid, ad: u.data().ad + " " + u.data().soyad, ogr: true }); else toast("Bu kişiye sohbetten yazamazsın."); } }
     } catch (e) { toast("Sohbet başlatılamadı: " + (e.code || e.message)); }
   }

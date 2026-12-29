@@ -3,7 +3,8 @@ import { signOut } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-aut
 import { yerelOkundu } from "./ayar.js";
 import { kapat as pushKapat } from "./push.js";
 import { gelenDuyurular, okunmamis as duyuruOkunmamis, STILLER } from "./duyuru-veri.js";
-import { doc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+import { okulUyesi, okulSohbetId, okulNesne } from "./okul-sohbet.js";
+import { doc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 import { rozetIzleBaslat } from "./rozet-izle.js";
 const T = x => (x && x.toMillis ? x.toMillis() : typeof x === "number" ? x : 0);
@@ -154,7 +155,9 @@ function watchChat(me) {
   const seen = {}; let first = true, son = [];
   const unread = (c, id) => c.son && c.son.uid !== me.uid && T(c.sonTs) > Math.max(T(c.okundu && c.okundu[me.uid]), yerelOkundu(me.uid, id));
   const est = d => d.data({ serverTimestamps: "estimate" });
-  const say = () => { const n = son.filter(([id, c]) => unread(c, id)).length; setBadge("sohbet", n, "okunmamış"); bump("chat", n); };
+  const say = () => { const o = window.__salveaOkul, n = son.filter(([id, c]) => unread(c, id)).length + (o && unread(o, o.id) ? 1 : 0); setBadge("sohbet", n, "okunmamış"); bump("chat", n); };
+  // Okul sohbeti: rozet için açılışta ve 10 dakikada bir tek belge okunur; sohbet ekranı açıkken canlı gelir
+  if (okulUyesi(me)) { const id = okulSohbetId(me), bak = () => { if (!document.hidden && window.__route !== "sohbet") getDoc(doc(db, "sohbetler", id)).then(s => { if (window.__route === "sohbet" && window.__salveaOkul) return; window.__salveaOkul = s.exists() ? okulNesne(me, id, est(s)) : null; say(); }).catch(() => {}); }; bak(); setInterval(bak, 10 * 60e3); window.addEventListener("salvea-okul", say); }
   window.addEventListener("salvea-okundu", say);   // okundu bilgisi kapalıyken rozet yine de güncellensin
   onSnapshot(query(collection(db, "sohbetler"), where("uyeler", "array-contains", me.uid)), snap => {
     son = []; snap.forEach(d => { const c = est(d); son.push([d.id, c]); if (first && c.son) seen[d.id] = c.son.id; });

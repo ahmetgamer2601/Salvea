@@ -32,13 +32,15 @@ export default async function mount(ctx) {
   }
 
   /* ---------- Tek profil ---------- */
+  // Öğrenci, okulundaki herkese yazabilir (sınıfına onaylandıysa)
+  const yazTus = u => { if (u === me.uid || (!teacher && me.sinifOnay !== true)) return []; const a = el("a", "pf-btn", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); return [a]; };
   async function one(u) {
     $("hi").textContent = "Profil";
     const [p, my] = await Promise.all([getProfile(u, teacher), mine()]);
     const back = el("a", "link", "← Tüm kişiler"); back.href = "profil.html";
     if (p.denied || p.empty) { let t = null; try { const d = await getDoc(doc(db, "ogretmenler", u)); if (d.exists()) t = d.data(); } catch (_) {} if (t) return ogretmenGoster(u, t, back); }
-    if (p.denied) return $("app").replaceChildren(back, empty(u === me.uid ? "Profilin okunamadı." : "Bu kişi profilini paylaşmamış."));
-    if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."));
+    if (p.denied) return $("app").replaceChildren(back, empty(u === me.uid ? "Profilin okunamadı." : "Bu kişi profilini paylaşmamış."), ...yazTus(u));
+    if (p.empty) return $("app").replaceChildren(back, empty("Bu kişi henüz profilini doldurmamış."), ...yazTus(u));
     let ad = p.takmaAd || "Öğrenci", alt = p.sinif ? p.sinif + ". sınıf" : "";
     if (teacher) { try { const x = (await getDoc(doc(db, "users", u))).data(); if (x) { ad = x.ad + " " + x.soyad; alt = x.sinif + "-" + x.sube; } } catch (_) {} }
     rcss(); let sn = 0;
@@ -57,7 +59,7 @@ export default async function mount(ctx) {
     if (p.bilgi) kart("İlginç bir şey", el("p", "pf-alinti", p.bilgi));
     if (u === me.uid) { const a = el("a", "pf-btn", "Profilimi düzenle"); a.href = "student.html"; parts.push(a); }
     else if (teacher) { const a = el("a", "pf-btn", "Mesaj yaz"); a.href = "sohbet.html?dm=" + encodeURIComponent(u); parts.push(a); }
-    else { const c = el("section", "pf-kart"); c.append(el("h3", "", "Bir sorun mu var?"), el("p", "", "Rehber öğretmenine sohbetten yazabilirsin.")); const a = el("a", "pf-btn ikinci", "Sohbete git"); a.href = "sohbet.html"; c.append(a); parts.push(c); }
+    else { parts.push(...yazTus(u)); const c = el("section", "pf-kart"); c.append(el("h3", "", "Bir sorun mu var?"), el("p", "", "Rehber öğretmenine sohbetten yazabilirsin.")); const a = el("a", "pf-btn ikinci", "Sohbete git"); a.href = "sohbet.html"; c.append(a); parts.push(c); }
     $("app").replaceChildren(...parts);
   }
 

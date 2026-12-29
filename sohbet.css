@@ -20,7 +20,7 @@ body.chatmode:has(.app.inchat) .dock{display:none}
 .v-sohbet .side{background:var(--paper);border-right:1.5px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .v-sohbet .sh{display:flex;align-items:center;gap:6px;padding:12px 10px 12px 18px;border-bottom:1px solid var(--line)}
 .v-sohbet .sh b{font-family:var(--serif);font-size:1.4rem;font-weight:500;flex:1}
-.v-sohbet .newp{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--cream);max-height:44vh;overflow:auto;animation:drop .2s ease-out}.v-sohbet .newp input{margin-bottom:8px}
+.v-sohbet .newp{padding:12px 16px;border-bottom:1px solid var(--line);background:var(--cream);max-height:64vh;overflow:auto;animation:drop .2s ease-out}.v-sohbet .newp input{margin-bottom:8px}
 .v-sohbet .pp{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:8px 4px;border-radius:12px;font:inherit;color:inherit;cursor:pointer}.v-sohbet .pp:hover{background:var(--mist)}.v-sohbet .pp small{display:block;color:#5b6b61}
 .v-sohbet .clist{overflow:auto;flex:1;min-height:0}
 .v-sohbet .citem{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 16px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;font:inherit;color:inherit;transition:background .15s}
@@ -176,3 +176,13 @@ body>.ck-y,body>.ck-k{position:fixed}
   .v-sohbet .clist{padding-bottom:calc(var(--dockh) + 40px + env(safe-area-inset-bottom))}
 }
 @media(min-width:761px) and (max-width:899px){.v-sohbet .app:not(.inchat){height:calc(var(--vvh,100dvh) - var(--dockh) - 28px - env(safe-area-inset-bottom))}.v-sohbet .app.inchat{height:var(--vvh,100dvh)}}
+/* okul sohbeti */
+.v-sohbet .avc{overflow:hidden}.v-sohbet .avc .avimg{width:100%;height:100%;object-fit:cover;display:block}.v-sohbet .avc.dev{width:104px;height:104px}.v-sohbet .avc.dev svg.i{width:46px;height:46px}
+.v-sohbet .comp label.ib[hidden]{display:none}
+.v-sohbet .okul-yeni .avc{background:none!important;border:2px dashed var(--sage,#7d9b84);color:var(--forest2)}
+.v-sohbet .np-sek{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.v-sohbet .np-sek:empty{display:none}.v-sohbet .np-sek button{flex:none;border:1.5px solid var(--line);background:var(--paper);color:inherit;border-radius:99px;padding:7px 13px;font:inherit;font-size:.84rem;font-weight:600;cursor:pointer}.v-sohbet .np-sek button.on{background:var(--forest);border-color:var(--forest);color:#f4f0e4}
+.v-sohbet .np-daha{display:block;width:100%;border:0;background:none;padding:12px;font:inherit;font-weight:600;color:var(--forest2);cursor:pointer}
+.v-sohbet .ok-bilgi{display:grid;justify-items:center;gap:6px;text-align:center;padding:6px 10px 14px}.v-sohbet .ok-bilgi b{font-family:var(--serif);font-weight:500;font-size:1.35rem}.v-sohbet .ok-bilgi p{margin:0}.v-sohbet .ok-bilgi small{opacity:.75}
+.v-sohbet .oa{display:grid;gap:12px;padding:0 6px 6px}.v-sohbet .oa-ust{display:grid;justify-items:center;gap:6px}.v-sohbet .oa-foto{position:relative;width:104px;height:104px;margin:0;cursor:pointer}.v-sohbet .oa-yer{display:grid;place-items:center;width:104px;height:104px;border-radius:50%;overflow:hidden;background:var(--forest);color:#f4f0e4}.v-sohbet .oa-yer svg{width:46px;height:46px}.v-sohbet .oa-yer img{width:100%;height:100%;object-fit:cover}
+.v-sohbet .oa-kam{position:absolute;right:-2px;bottom:-2px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#6b45f5;color:#fff;border:3px solid var(--paper)}.v-sohbet .oa-kam svg{width:17px;height:17px}.v-sohbet .oa-dosya{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.v-sohbet .oa-foto:focus-within .oa-yer{outline:3px solid #6b45f5;outline-offset:2px}
+.v-sohbet .oa-kaldir{border:0;background:none;font:inherit;font-size:.84rem;font-weight:600;color:var(--err);cursor:pointer;padding:4px 10px}.v-sohbet .oa-kaldir[hidden]{display:none}.v-sohbet .oa-alan{display:grid;gap:5px;margin:0}.v-sohbet .oa-alan span{font-size:.84rem;font-weight:600}.v-sohbet .oa .setrow{padding:10px 0 0}.v-sohbet .oa .btn{margin-top:4px}
