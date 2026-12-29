@@ -8,6 +8,15 @@ self.addEventListener("fetch", e => {
   const yedek = () => caches.match(q).then(r => r || (q.mode === "navigate" ? caches.match("cevrimdisi.html") : null) || Response.error());
   // görsel ve sesler: önce önbellek (anında açılır), arkada tazelenir
   if (MEDYA.test(new URL(q.url).pathname)) { e.respondWith(caches.match(q).then(c => c || fetch(q).then(yaz).catch(yedek)).then(r => { fetch(q).then(yaz).catch(() => {}); return r; })); return; }
+  // sürüm numaralı kod (?v=12): içerik değişince numarası da değişir. İnmişse anında cihazdan açılır, arkada sessizce denetlenir; aynı dosyanın eski sürümü silinir
+  if (/\.js$/.test(new URL(q.url).pathname) && /^\?v=\d+$/.test(new URL(q.url).search)) {
+    const sakla = async r => { const c = await caches.open(K); for (const x of await c.keys(q, { ignoreSearch: true })) if (x.url !== q.url) await c.delete(x); await c.put(q, r); };
+    const al = () => fetch(q, { cache: "no-cache" }).then(r => { if (r.status === 200) { const k = r.clone(); return [r, sakla(k).catch(() => {})]; } return [r, null]; });
+    e.respondWith(caches.open(K).then(c => c.match(q)).catch(() => null).then(c => {
+      if (c) { e.waitUntil(new Promise(r => setTimeout(r, 15000)).then(al).then(x => x[1]).catch(() => {})); return c; }
+      return al().then(([r, s]) => { e.waitUntil(s); return r; }).catch(yedek); }));
+    return;
+  }
   // kod ve sayfalar: önce ağ, sunucuya sorularak (hep güncel). Önbelleğe erken düşmek eski ve yeni dosyaları karıştırıp açılışı bozuyordu; bu yüzden yalnız ağ koparsa ya da 12 sn yanıt gelmezse kullanılır
   e.respondWith(new Promise(ok => { let bitti = false; const bitir = r => { if (!bitti) { bitti = true; ok(r); } };
     const t = setTimeout(() => caches.match(q).then(r => r && bitir(r)), 12000);

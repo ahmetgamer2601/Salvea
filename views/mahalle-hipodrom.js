@@ -1,6 +1,6 @@
 // Salvea Hipodromu: geniş yarış alanı, üç yarış türü, engeller ve birlikte koşma.
 // Her şey tuvale oyunun piksel ızgarasında çizilir, dışarıdan resim indirilmez.
-import { dilimli } from "./mahalle-hiz.js?v=1";
+import { dilimli } from "./mahalle-hiz.js?v=2";
 export const HIP = { y0: 280, h: 20 };
 const T = 16, W = 2048, H = HIP.h * T, H2 = H + 72 /* çitin altındaki koru: yalnız görüntü */, OY = HIP.y0 * T, CY = 202, UST = 118, YAN = 26, BIT = 1024;
 const R0 = Math.round, eh = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }, K = (g, x, y, w, h, f) => { g.fillStyle = f; g.fillRect(x, y, w, h); };

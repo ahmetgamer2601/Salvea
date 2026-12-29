@@ -1,5 +1,5 @@
 // Çiftlikte elle yapılan işler: alet rafı, tohum serpme, orakla biçme, bilgi kartları, bahçe düzenleme ve ilk gelişte yol gösteren anlatıcı.
-import { cizim as C, veri as D, AOL } from "./mahalle-ova.js?v=2";
+import { cizim as C, veri as D, AOL } from "./mahalle-ova.js?v=3";
 import { olcek, simge } from "./mahalle-arena-cizim.js?v=2";
 import { yaz, yaziEn, satirla } from "./mahalle-uye-malzeme.js?v=3";
 const { K, E, tuval, KOY } = C, R0 = Math.round, T = 16, tr = n => Math.floor(n).toLocaleString("tr-TR");

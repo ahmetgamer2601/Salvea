@@ -35,8 +35,9 @@ export const dilimli = (uret, acele) => {
     isit: () => soz || (soz = (async () => {
       while (!bitti) {
         const h = acele(), t0 = performance.now();
-        while (!bitti && performance.now() - t0 < (h ? 40 : 6)) adim();
-        await new Promise(r => setTimeout(r, h ? 0 : 12));
+        while (!bitti && performance.now() - t0 < (h ? 40 : 4)) adim();
+        /* oyun oynanırken işlemcinin en çok beşte biri kullanılır */
+        await new Promise(r => setTimeout(r, h ? 0 : Math.max(16, (performance.now() - t0) * 4)));
       }
     })().catch(() => { it = null; soz = null; }))
   };

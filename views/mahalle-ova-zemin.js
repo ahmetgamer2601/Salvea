@@ -1,5 +1,5 @@
 // Çiftlik ekranlarının zeminleri ve kart sahneleri: dünyayla aynı el, düz ton basamakları, serpme fırça ve koyu kontur. Parlaklık ve geçiş yoktur.
-import { cizim as C } from "./mahalle-ova.js?v=2";
+import { cizim as C } from "./mahalle-ova.js?v=3";
 const { K, E, tuval, KOY } = C, mg = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }, R0 = Math.round;
 const YR = ["#d4483a", "#e8883a", "#f2c038", "#a32a34"], AH = ["#4e2c1e", "#70432c", "#a4723e", "#d8a454"];
 /** Piksel piksel düz renk boyar */

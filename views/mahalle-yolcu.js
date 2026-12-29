@@ -1,6 +1,6 @@
 // Ada yolculuğu: balonla ya da tekneyle denizi aşma sahnesi. Kalkılan ve varılan yerler oyundaki gerçek çizimlerdir.
 // Varılacak ada hazır değilse deniz uzar, hazır olunca kıyı karşıdan gelir. Dokununca yolculuk kısalır.
-import { tempo } from "./mahalle-hiz.js?v=1";
+import { tempo } from "./mahalle-hiz.js?v=2";
 const KOY = "#281822", R0 = Math.round;
 const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(R0(x), R0(y), R0(w), R0(h)); };
 const tuv = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; if (f) f(g); return c; };

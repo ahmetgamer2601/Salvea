@@ -7,7 +7,7 @@ import { SVM, SVC, veriKur } from "./mahalle-arena-veri.js?v=3";
 import { GUC, LUTUF, arKayit, kademeCek, odulVer } from "./mahalle-arena-odul.js?v=1";
 import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
 import { hayvanCiz } from "./mahalle-uye-hayvan.js?v=2";
-import { tempo } from "./mahalle-hiz.js?v=1";
+import { tempo } from "./mahalle-hiz.js?v=2";
 
 const st = document.createElement("style"); st.textContent = `.ar-s{position:absolute;inset:0;z-index:3;overflow:hidden;background:#0a0610;opacity:0;transition:opacity .3s;user-select:none;-webkit-user-select:none}.ar-s.on{opacity:1}.ar-s>canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none}
 .ar-s>button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:#0000;-webkit-touch-callout:none}.ar-s>button:focus-visible{outline:2px solid #ffe9a0;outline-offset:1px}.ar-ok{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}

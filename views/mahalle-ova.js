@@ -1,6 +1,6 @@
 // Çiftlik Ovası: çitli geniş arsalar, hayvan pazarı, makine galerisi, kooperatif, yel değirmeni ve gölet. Her ova aynı haritayı kullanır; arsalar dolunca yanındaki ova açılır.
 import { fgur, eh2 } from "./mahalle-isik.js?v=2";
-import { dilimli } from "./mahalle-hiz.js?v=1";
+import { dilimli } from "./mahalle-hiz.js?v=2";
 import * as C from "./mahalle-ova-cizim.js?v=2";
 import * as D from "./mahalle-ova-veri.js?v=2";
 const { K, E, tuval, KOY } = C, R0 = Math.round, T = 16, GW = 128, GH = 133, OX = 1024;
