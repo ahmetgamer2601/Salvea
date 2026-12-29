@@ -102,6 +102,13 @@ body.chatmode:has(.app.inchat) .dock{display:none}
 .v-sohbet .send.on{background:var(--forest);color:var(--cream)}.v-sohbet .send.on:hover{background:var(--forest2)}.v-sohbet .send:active{transform:scale(.88)}
 .v-sohbet .closed{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:var(--paper);border-top:1.5px solid var(--line);color:#5b6b61;font-size:.9rem}
 .v-sohbet .qpanel{background:var(--paper);border-top:1.5px solid var(--line);padding:10px 14px;max-height:42vh;overflow:auto;animation:drop .18s ease-out}
+/* çıkartmalar */
+.v-sohbet .comp label.ib{margin:0}
+.v-sohbet .ckpanel{flex:none;background:var(--paper);border-top:1.5px solid var(--line);padding:8px 10px;animation:drop .18s ease-out}.v-sohbet .ckpanel .ck-d{max-height:min(300px,40vh);max-width:720px;margin:0 auto}
+.v-sohbet #ckb.on{background:var(--mist)}
+.v-sohbet .bub.ckm{background:none!important;box-shadow:none;padding:2px 0}.v-sohbet .bub.ckm .ckr{width:128px;height:128px;cursor:pointer}.v-sohbet .bub.ckm .mt{float:none;display:flex;width:max-content;margin:2px 0 0 auto;padding:2px 8px;border-radius:99px;background:var(--sep,rgba(255,255,255,.78));color:var(--sep-fg,#5b6b61)}
+.v-sohbet .bub.ckm .quote{background:var(--them,#fff)}
+body>.ck-y,body>.ck-k{position:fixed}
 .v-sohbet .qitem{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:.9rem;padding:10px 12px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--cream);color:var(--ink);cursor:pointer}.v-sohbet .qitem:hover{background:var(--mist)}
 .v-sohbet .qitem.rnd{background:var(--forest);color:var(--cream);border-color:var(--forest);font-weight:600}.v-sohbet .qitem.rnd:hover{background:var(--forest2)}
 .v-sohbet .lb{position:fixed;inset:0;background:rgba(10,20,15,.9);display:grid;place-items:center;z-index:90;animation:fade .2s;cursor:zoom-out}

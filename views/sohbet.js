@@ -11,6 +11,8 @@ import { petBakim, gunlukOdul } from "../pet.js";
 import { SORULAR } from "../veri.js";
 import { ayarYukle, ayar, ayarKaydet, temaUygula, TEMALAR, BALONLAR, yerelOkundu, yerelOkunduYaz } from "../ayar.js";
 import { bildir } from "../push.js";
+import { resimEl, sahibi, bekle as ckBekle, atildi as ckAtildi } from "./cikartma.js?v=1";
+const ckEkran = () => import("./cikartma-ekran.js?v=1");   // çıkartma ekranı yalnız gerekince iner
 import { collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, doc, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const P = {
@@ -26,6 +28,7 @@ const P = {
   ban: '<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>', lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
   chat: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
   flag: '<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>', cap: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>', flame: '<path d="M12 2c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.4 1 2 2 2 0-3-1-5 1-8z"/>',
+  cik: '<path d="M20.5 13.5V7a3.5 3.5 0 0 0-3.5-3.5H7A3.5 3.5 0 0 0 3.5 7v10A3.5 3.5 0 0 0 7 20.5h6.5z"/><path d="M13.5 20.5V17a3.5 3.5 0 0 1 3.5-3.5h3.5"/><path d="M8.7 9.3v.1M14.8 9.3v.1M8.2 13c1 1.4 2.6 2 4.3 1.6"/>',
   dice: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/>'
 };
 const ic = (k, c = "") => '<svg class="i ' + c + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + P[k] + "</svg>";
@@ -45,7 +48,8 @@ export const html = `<div class="app" id="app">
 <div class="rbar" id="rbar" hidden><div class="q" id="rq"></div><button class="ib" id="rx" type="button" aria-label="Yanıtı kaldır">${ic("x")}</button></div>
 <div class="pv" id="pv" hidden><img id="pvi" alt="Seçilen fotoğraf"><span class="pvt">Fotoğraf gönderilecek. İstersen yazı da ekle.</span><button class="ib" id="pvx" type="button" aria-label="Fotoğrafı kaldır">${ic("x")}</button></div>
 <div class="qpanel" id="qpanel" hidden></div>
-<footer class="comp" id="comp"><button class="ib" id="qb" type="button" aria-label="Sohbet sorusu seç" title="Gruba sohbet sorusu at" hidden>${ic("bulb")}</button><label class="ib" for="pf" aria-label="Fotoğraf ekle">${ic("image")}</label><input type="file" id="pf" accept="image/*" hidden>
+<div class="ckpanel" id="ckpanel" hidden></div>
+<footer class="comp" id="comp"><button class="ib" id="qb" type="button" aria-label="Sohbet sorusu seç" title="Gruba sohbet sorusu at" hidden>${ic("bulb")}</button><button class="ib" id="ckb" type="button" aria-label="Çıkartmalar" title="Çıkartmalar">${ic("cik")}</button><label class="ib" for="pf" aria-label="Fotoğraf ekle">${ic("image")}</label><input type="file" id="pf" accept="image/*" hidden>
 <textarea id="txt" rows="1" maxlength="1000" placeholder="Mesaj yaz" aria-label="Mesaj"></textarea><button class="send" id="send" type="button" aria-label="Gönder">${ic("send")}</button></footer>
 <div class="closed" id="closed" hidden>${ic("lock")}<span>Bu sohbet kapandı. Dönem sona erdiği için mesajlar yalnızca okunabilir.</span></div>
 </div></section></div>
@@ -189,7 +193,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     if (unsubMsg) unsubMsg(); if (unsubDur) unsubDur(); dur = {}; clearInterval(hb);
     curId = id; msgs = []; nodes = new Map(); lastDay = ""; firstLoad = true; tumM = new Map(); ank = null; eskiBitti = false; eskiYukleniyor = false; reply = null; pend = null; kapatSheet();
     $("msgs").replaceChildren(); updReply(); updPv(); $("newp").hidden = true;
-    $("app").classList.add("inchat"); $("emp").hidden = true; $("chat").hidden = false;
+    ckKapat(); $("app").classList.add("inchat"); $("emp").hidden = true; $("chat").hidden = false;
     if (mobil() && !(history.state && history.state.sohbet)) history.pushState({ sohbet: id }, "");   // telefonun geri tuşu önce listeye dönsün
     const c = C(); $("ct").textContent = title(c); $("cavw").replaceChildren(avc(c));
     sub(); comp(); renderList();
@@ -312,6 +316,8 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   }
 
   /* ---------- Mesajları çiz ---------- */
+  // Çıkartma mesajı: resim Firestore'da değil, yalnız adresi mesajın "yanit" alanında durur (başkasının çıkartması kullanılamaz)
+  const ckOf = m => { const a = !m.silindi && m.yanit && typeof m.yanit.ck === "string" ? m.yanit.ck : ""; return a && sahibi(a) === m.uid ? a : ""; };
   function readState(m) {
     if (m.uid !== me.uid) return ""; const c = C(), mt = T(m.ts); if (!mt || m.pending) return "p";
     if (ayar().okunduGizle) return "s";
@@ -339,15 +345,16 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   function updTicks() { msgs.forEach(m => { const n = nodes.get(m.id); if (!n) return; const sig = sigOf(m); if (n._sig !== sig) { n._sig = sig; fill(n, m); } }); }
   const tikSpan = st => { const s = el("span", "tick" + (st === "r" ? " read" : "")); s.setAttribute("aria-label", st === "p" ? "Gönderiliyor" : st === "s" ? "Gönderildi" : st === "r" ? "Okundu" : "Teslim edildi"); s.innerHTML = ic(st === "p" ? "clock" : st === "s" ? "check" : "check2"); return s; };
   function fill(n, m) {
-    const c = C(), mine = m.uid === me.uid, grp = c.tur !== "dm", bot = m.uid === "salvea" || m.bot === true, b = el("div", "bub");
+    const c = C(), mine = m.uid === me.uid, grp = c.tur !== "dm", ck = ckOf(m), bot = m.uid === "salvea" || m.bot === true, b = el("div", "bub");
     if (m.silindi) { b.classList.add("del"); b.append(I("ban"), el("span", "", m.silan && m.silan !== m.uid ? "Bu mesaj rehber öğretmen tarafından silindi" : "Bu mesaj silindi")); }
     else {
       if (bot) { b.classList.add("bot"); b.append(el("span", "nm bot-nm", "Salvea" + (m.etiket ? " · " + m.etiket : ""))); }
       else if (grp && !mine) { const nm = el("button", "nm", m.ad); nm.type = "button"; nm.style.color = colorOf(m.uid); nm.onclick = () => profilGit(m.uid); b.append(nm); }
-      if (m.yanit) { const q = el("button", "quote"); q.type = "button"; const qs = el("span"); if (m.yanit.foto) qs.append(I("image", "mini")); qs.append(m.yanit.metin || (m.yanit.foto ? "Fotoğraf" : "")); q.append(el("b", "", m.yanit.ad), qs); q.onclick = () => jump(m.yanit.id); b.append(q); }
+      if (m.yanit && m.yanit.id) { const q = el("button", "quote"); q.type = "button"; const qs = el("span"); if (m.yanit.foto) qs.append(I("image", "mini")); qs.append(m.yanit.metin || (m.yanit.foto ? "Fotoğraf" : "")); q.append(el("b", "", m.yanit.ad), qs); q.onclick = () => jump(m.yanit.id); b.append(q); }
       if (m.fotoSil && (!m.foto || T(m.fotoSil) < Date.now())) { const e = el("em", "tx exp"); e.append(I("image", "mini"), "Fotoğrafın saklama süresi doldu"); b.append(e); }
       else if (m.foto) { const im = el("img", "ph"); im.src = m.foto; im.alt = "Gönderilen fotoğraf"; im.onclick = () => { $("lbi").src = m.foto; $("lb").hidden = false; }; b.append(im); }
-      if (m.metin) { if (m.metin.startsWith("💡 ")) { b.classList.add("soru"); b.append(I("bulb", "qi")); b.append(el("span", "tx", m.metin.slice(3))); } else b.append(el("span", "tx", m.metin)); }
+      if (ck) { b.classList.add("ckm"); const im = resimEl(ck, "ckr"); im.onclick = () => ckEkran().then(E => E.kartAc({ kok: document.body, adres: ck, benim: mine })).catch(() => toast("Çıkartma açılamadı.")); b.append(im); }
+      else if (m.metin) { if (m.metin.startsWith("💡 ")) { b.classList.add("soru"); b.append(I("bulb", "qi")); b.append(el("span", "tx", m.metin.slice(3))); } else b.append(el("span", "tx", m.metin)); }
     }
     const mt = el("span", "mt"); if (m.ts) mt.append(el("time", "", hm(T(m.ts)))); if (mine && !m.silindi) mt.append(tikSpan(readState(m)));
     b.append(mt);
@@ -387,7 +394,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     const onizle = el("div", "msgp"); onizle.textContent = m.metin ? m.metin.replace(/^💡 /, "").slice(0, 90) : "Fotoğraf";
     const satirlar = [onizle];
     if (!closed(c)) satirlar.push(satir("reply", "Yanıtla", null, () => { reply = m; updReply(); $("txt").focus(); }));
-    if (m.metin) satirlar.push(satir("copy", "Kopyala", null, () => kopyala(m.metin.replace(/^💡 /, ""))));
+    if (m.metin && !ckOf(m)) satirlar.push(satir("copy", "Kopyala", null, () => kopyala(m.metin.replace(/^💡 /, ""))));
     if (m.uid !== me.uid && m.uid !== "salvea" && !m.bot) satirlar.push(satir("flag", "Öğretmene bildir", "Uygunsuz bir mesajı öğretmenlerine iletir", () => onayla("Mesaj bildirilsin mi?", "Mesajın bir kopyası öğretmenlerine gider. Yanlışlıkla bildirmek sorun değil.", () => rapor(m))));
     if (m.uid === me.uid && c.tur === "dm" && !ayar().okunduGizle) { const o = c.uyeler.filter(u => u !== me.uid), rd = o.filter(u => T(c.okundu && c.okundu[u]) >= T(m.ts)).map(u => (c.uyeAd[u] || "").split(" ")[0]); satirlar.push(el("p", "bilgi", rd.length ? "Okuyanlar: " + rd.join(", ") : "Henüz okunmadı")); }
     if (!closed(c) && (m.uid === me.uid || (me.role === "teacher" && c.tur !== "dm"))) satirlar.push(satir("trash", "Herkesten sil", "Mesaj ve fotoğrafı kalıcı olarak silinir", () => del(m), true));
@@ -418,7 +425,15 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
   }
 
   /* ---------- Yazma alanı ---------- */
-  function comp() { const c = C(), k = closed(c); if (k) { const sp = $("closed").querySelector("span"); if (sp) sp.textContent = engelVar(c) ? (c.engel[me.uid] ? "Bu kişiyi engelledin. Mesaj gönderemezsin; menüden engeli kaldırabilirsin." : "Bu sohbette mesaj gönderemezsin.") : "Bu sohbet kapandı. Dönem sona erdiği için mesajlar yalnızca okunabilir."; } $("comp").hidden = k; $("closed").hidden = !k; $("qb").hidden = !c || c.tur !== "takim" || k; if (k || $("qb").hidden) $("qpanel").hidden = true; if (k) { $("rbar").hidden = true; $("pv").hidden = true; } }
+  function comp() { const c = C(), k = closed(c); if (k) { const sp = $("closed").querySelector("span"); if (sp) sp.textContent = engelVar(c) ? (c.engel[me.uid] ? "Bu kişiyi engelledin. Mesaj gönderemezsin; menüden engeli kaldırabilirsin." : "Bu sohbette mesaj gönderemezsin.") : "Bu sohbet kapandı. Dönem sona erdiği için mesajlar yalnızca okunabilir."; } $("comp").hidden = k; $("closed").hidden = !k; $("qb").hidden = !c || c.tur !== "takim" || k; if (k) ckKapat(); if (k || $("qb").hidden) $("qpanel").hidden = true; if (k) { $("rbar").hidden = true; $("pv").hidden = true; } }
+  /* ---------- Çıkartmalar ---------- */
+  function ckKapat() { const p = $("ckpanel"); p.hidden = true; p.replaceChildren(); $("ckb").classList.remove("on"); }
+  $("ckb").onclick = async () => {
+    const p = $("ckpanel"); if (!p.hidden) return ckKapat(); $("qpanel").hidden = true; const cid = curId;
+    try { const E = await ckEkran(); if (cid !== curId || !p.hidden) return; $("txt").blur(); p.replaceChildren(E.defterAc({ kok: document.body, boy: 66, kapat: ckKapat, sec: (adres, d, de) => { const s = ckBekle(); if (s) return de(s + " saniye sonra yeniden atabilirsin."); ckAtildi(); ckKapat(); send("Çıkartma", adres); } })); p.hidden = false; $("ckb").classList.add("on"); if (altta) $("msgs").scrollTop = $("msgs").scrollHeight; }
+    catch (_) { toast("Çıkartmalar açılamadı. Bağlantını kontrol et."); }
+  };
+  ctx.leave(() => document.querySelectorAll("body>.ck-y,body>.ck-k").forEach(x => x.remove()));
   function updPv() { $("pv").hidden = !pend; if (pend) $("pvi").src = pend; sendDurum(); }
   $("pvx").onclick = () => { pend = null; updPv(); };
   $("pf").onchange = async () => {
@@ -439,11 +454,12 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
     sb.addEventListener("mousedown", e => e.preventDefault());
     sb.addEventListener("touchend", e => { e.preventDefault(); sonDokun = Date.now(); send(); }, { passive: false });
     sb.onclick = () => { if (Date.now() - sonDokun < 700) return; send(); }; }
-  async function send(over) {
+  async function send(over, ck) {
     const custom = typeof over === "string", c = C(), cid = curId, text = custom ? over : $("txt").value.trim(); if (!c || (!text && (custom || !pend)) || closed(c)) return;
-    const mref = doc(collection(db, "sohbetler", cid, "mesajlar")), foto = custom ? null : pend, yn = custom ? null : reply;
-    const m = { uid: me.uid, ad: myName, metin: text, foto: foto || null, yanit: yn ? { id: yn.id, ad: yn.uid === me.uid ? "Sen" : yn.ad, metin: (yn.metin || "").slice(0, 80), foto: !!yn.foto } : null, silindi: false, ts: serverTimestamp() };
+    const mref = doc(collection(db, "sohbetler", cid, "mesajlar")), foto = custom ? null : pend, yn = custom && !ck ? null : reply;
+    const m = { uid: me.uid, ad: myName, metin: text, foto: foto || null, yanit: yn ? { id: yn.id, ad: yn.uid === me.uid ? "Sen" : yn.ad, metin: (yn.metin || "").slice(0, 80), foto: !!yn.foto, ...(ck ? { ck } : {}) } : ck ? { ad: myName, metin: "", ck } : null, silindi: false, ts: serverTimestamp() };
     if (foto) m.fotoSil = Timestamp.fromMillis(Date.now() + 7 * 864e5);   // fotoğraf 7 gün sonra otomatik silinir
+    if (ck) { reply = null; updReply(); }
     if (!custom) { $("txt").value = ""; grow(); pend = null; reply = null; updPv(); updReply(); lastTyping = 0; }
     const b = writeBatch(db);
     b.set(mref, m);
@@ -454,7 +470,7 @@ const closed = c => c.kapali === true || (c.bitisTs && T(c.bitisTs) < Date.now()
 
   /* ---------- Sohbet soruları ---------- */
   $("qb").onclick = () => {
-    const p = $("qpanel"); p.hidden = !p.hidden; if (p.hidden) return;
+    const p = $("qpanel"); ckKapat(); p.hidden = !p.hidden; if (p.hidden) return;
     const go = s => { p.hidden = true; send("💡 " + s); };
     const rnd = el("button", "qitem rnd"); rnd.type = "button"; rnd.append(I("dice"), "Rastgele bir soru at"); rnd.onclick = () => go(SORULAR[Math.floor(Math.random() * SORULAR.length)]);
     p.replaceChildren(el("small", "hint", "Bir soru seç, takım sohbetine gönderilsin:"), rnd, ...SORULAR.map(s => { const b = el("button", "qitem", s); b.type = "button"; b.onclick = () => go(s); return b; }));

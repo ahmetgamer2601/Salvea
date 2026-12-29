@@ -162,6 +162,7 @@ const B = [
     ["r", "komsu", "Defterdeki Komşular sayfası. Çevrimiçi olan herkes burada."],
     ["k", [["zar", "Oyuna çağır", "Saklambaç, halı saha, Çiz Bil ve öteki oyunlara davet gönder"], ["ev", "Evine çağır", "Komşun davetini görür ve evine gelir"], ["degis", "Takas", "İkiniz de onaylayınca eşyalar değişir"], ["pati", "Arkadaş ekle", "Kabul edince listenin başında durur"]]],
     ["p", "Bir komşunun yanına gidip Selam düğmesine basınca da aynı düğmeler çıkar."],
+    ["b", "Çıkartmalar"], ["a", ["Sohbeti aç, gülen çıkartma düğmesine bas.", "Fotoğraf makinesine dokun, bir fotoğraf seç. Biçimini ve çerçevesini belirle, istersen yazı ekle.", "Kaydettiğin çıkartma defterinde durur. Dokununca sohbete gider, başının üstünde de görünür."]], ["p", "Defterin 24 çıkartma alır ve uygulamanın sohbetinde de aynıdır. Birinin çıkartmasını beğendiysen üstüne dokun, defterine ekle. Başkasının fotoğrafını izni olmadan kullanma."],
     ["b", "Mahalle hedefi"], ["r", "mahalle", "Ürün vererek ortak yapıları birlikte bitirirsiniz."], ["p", "Yapı bitince katkı veren herkes 100 ile 500 altın arası ödül alır. Biten her yapı ürünlerinizi kalıcı olarak yüzde 2 pahalı sattırır."]] },
   { id: "komut", ad: "Sohbet komutları", ik: "soru", oz: "/saklambaç yaz, hemen oyna", ic: [
     ["r", "sohbet", "Sohbette / tuşuna basınca komutlar çıkar."],
