@@ -25,6 +25,9 @@
   // Eski telefon tarayıcısında olmayan küçük parçalar
   if (!Array.prototype.at) Object.defineProperty(Array.prototype, "at", { value: function (i) { i = Math.trunc(i) || 0; return this[i < 0 ? this.length + i : i]; }, writable: true, configurable: true });
   if (!String.prototype.replaceAll) Object.defineProperty(String.prototype, "replaceAll", { value: function (a, b) { return a instanceof RegExp ? this.replace(a, b) : this.split(a).join(b); }, writable: true, configurable: true });
+  // Ana ekrana ekleme isteği sayfa yüklenirken gelir; rehberdeki düğme kullanabilsin diye saklanır (kurulum.js)
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); window.SalveaKur = e; dispatchEvent(new Event("salvea-kur")); });
+  addEventListener("appinstalled", function () { window.SalveaKur = null; });
   window.Acilis = { hata: hata, tamam: function () { bitti = true; clearTimeout(sayac); } };
   addEventListener("error", function (e) {
     var h = e.target;

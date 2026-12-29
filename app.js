@@ -128,7 +128,7 @@ function uyariDene() {
     } catch (_) {}
   }, 4000);
 }
-window.addEventListener("salvea-rehber", () => rehberGoster(me));
+window.addEventListener("salvea-rehber", e => rehberGoster(me, !!(e.detail && e.detail.son)));
 document.addEventListener("click", e => {
   if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest("a[href]"); if (!a || a.target) return;

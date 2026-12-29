@@ -1,5 +1,6 @@
 // Görünüm: ayarlar — bildirimler ve sohbet kişiselleştirme
 import { durum, ac, kapat, guncelle, bildir } from "../push.js";
+import { kurulabilir } from "../kurulum.js";
 import { ayarYukle, ayar, ayarKaydet, temaUygula, TEMALAR, BALONLAR } from "../ayar.js";
 
 export const html = `<header class="top"><div class="tile"><img src="logo.png" alt="Salvea"></div><div><b>Ayarlar</b><span id="sc"></span></div></header>
@@ -11,7 +12,7 @@ export const html = `<header class="top"><div class="tile"><img src="logo.png" a
 <h3>Mesaj rengi</h3><div class="swg" id="bl"></div>
 <div id="okSw"></div></section>
 <section class="setcard"><h2>Sınıf hayvanı</h2><div id="pyAn"></div></section>
-<section class="setcard"><h2>Yardım</h2><p class="hint">Salvea'nın nasıl çalıştığını kısa bir turla yeniden görebilirsin.</p><div class="setbtns"><button class="btn sm ghost" id="rhBtn" type="button">Rehberi yeniden göster</button></div></section>`;
+<section class="setcard"><h2>Yardım</h2><p class="hint">Salvea'nın nasıl çalıştığını kısa bir turla yeniden görebilirsin.</p><div class="setbtns"><button class="btn sm ghost" id="rhBtn" type="button">Rehberi yeniden göster</button><button class="btn sm ghost" id="kurBtn" type="button" hidden>Ana ekrana ekle</button></div></section>`;
 export const max = "640px";
 
 export default async function mount(ctx) {
@@ -52,6 +53,7 @@ export default async function mount(ctx) {
     dugme("Bu cihazda kapat", () => kapat(me), true);
   }
   bildirimCiz();
+  $("kurBtn").hidden = !kurulabilir(); $("kurBtn").onclick = () => window.dispatchEvent(new CustomEvent("salvea-rehber", { detail: { son: true } }));
   $("rhBtn").onclick = () => window.dispatchEvent(new Event("salvea-rehber"));
 
   /* ---------- Sohbet görünümü ---------- */
