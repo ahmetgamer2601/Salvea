@@ -10,9 +10,9 @@ import { onSnapshot } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-
 const $g = id => document.getElementById(id);
 const splashKapat = () => { if (window.Acilis) Acilis.tamam(); const s = $g("splash"); if (!s) return; s.classList.add("bit"); setTimeout(() => s.remove(), 450); };
 const view = $g("view"), shell = $g("shell"), bar = $g("topbar");
-const MAHALLE_PARCA = ["mahalle-dost.js?v=2", "mahalle-sir.js?v=2", "mahalle-sanat.js?v=1", "mahalle-park.js?v=2", "mahalle-royal.js?v=14", "mahalle-arena.js?v=11", "mahalle-cami.js?v=4", "mahalle-hipodrom.js?v=3", "mahalle-ada.js?v=5", "mahalle-hiz.js?v=2", "mahalle-doga.js?v=2", "mahalle-suslu.js?v=2", "mahalle-uye.js?v=3", "mahalle-gezgin.js?v=1", "cikartma.js?v=1", "mahalle-mars.js?v=1", "mahalle-sahne.js?v=6"];
+const MAHALLE_PARCA = ["mahalle-dunya.js?v=1", "mahalle-harita.js?v=1", "mahalle-dost.js?v=2", "mahalle-sir.js?v=2", "mahalle-sanat.js?v=1", "mahalle-park.js?v=2", "mahalle-royal.js?v=14", "mahalle-arena.js?v=11", "mahalle-cami.js?v=4", "mahalle-hipodrom.js?v=4", "mahalle-ada.js?v=6", "mahalle-hiz.js?v=3", "mahalle-doga.js?v=2", "mahalle-suslu.js?v=2", "mahalle-uye.js?v=3", "mahalle-gezgin.js?v=1", "cikartma.js?v=1", "mahalle-mars.js?v=1", "mahalle-sahne.js?v=6"];
 // Mahalle büyük bir dosya: canlı bağlantı kütüphanesi yanında istenir, indirme yarıda koparsa bir kez daha denenir
-const mahalleAl = () => { const u = "./views/mahalle.js?v=90", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
+const mahalleAl = () => { const u = "./views/mahalle.js?v=91", s = "https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js";
   if (!document.querySelector(`link[href="${s}"]`)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = s; document.head.append(l); }
   /* parçalar büyük dosya inerken yanında istenir, sıra beklemez */ for (const d of MAHALLE_PARCA) { const h = "./views/" + d; if (!document.querySelector(`link[href="${h}"]`)) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = h; document.head.append(l); } }
   return import(u).catch(() => new Promise(r => setTimeout(r, 900)).then(() => import(u + "&d=1"))); };

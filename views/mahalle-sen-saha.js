@@ -1,8 +1,8 @@
 // Halı Saha: ikiye ikiden beşe beşe kadar maç. Saha, forma, süre, zorluk ve hava seçilir.
 // Topu, kalecileri ve köylüleri masanın sunucusu yürütür; herkes kendi oyuncusunu oynatır ve vuruşunu bildirir.
-import { tuval, R, KOY, kutu, daire, sa, sikis, golge, etiket, halka, satir, titre, koyluAnahtar } from "./mahalle-senlik-oyun.js?v=11";
+import { tuval, R, KOY, kutu, daire, sa, sikis, golge, etiket, halka, satir, titre, koyluAnahtar } from "./mahalle-senlik-oyun.js?v=12";
 import { simge } from "./mahalle-sanat.js?v=1";
-import { futbolcu, formaTemiz, formaS, HAZIR, DESEN, RENK, FX, FY, kr, parlak } from "./mahalle-sen-futbolcu.js?v=11";
+import { futbolcu, formaTemiz, formaS, HAZIR, DESEN, RENK, FX, FY, kr, parlak } from "./mahalle-sen-futbolcu.js?v=12";
 // ---------- Ayarlar ----------
 const SEC = { bo: ["Saha", ["Küçük", "Orta", "Büyük"], "hedef"], ks: ["Takım", ["2'ye 2", "3'e 3", "4'e 4", "5'e 5"], "kisi"], su: ["Süre", ["2 dk", "3 dk", "5 dk", "8 dk"], "saat"], hd: ["Bitiş", ["3 gol", "5 gol", "10 gol", "Süre dolunca"], "kupa"], zr: ["Zorluk", ["Kolay", "Normal", "Zor"], "is"], vk: ["Vakit", ["Gündüz", "Akşam", "Gece"], "ay"], hv: ["Hava", ["Açık", "Yağmur", "Kar"], "gunes"], zm: ["Zemin", ["Çim", "Koyu çim", "Mavi halı", "Toprak"]], bt: ["Köylüler", ["Kapalı", "Açık"]] }, ILK = { bo: 1, ks: 1, su: 1, hd: 1, zr: 1, vk: 1, hv: 0, zm: 0, bt: 1 };
 const temiz = q => { q = q && typeof q === "object" ? q : {}; const r = {}; for (const a in ILK) r[a] = Number.isInteger(q[a]) && q[a] >= 0 && q[a] < SEC[a][1].length ? q[a] : ILK[a]; const f = Array.isArray(q.f) ? q.f : []; r.f = [formaTemiz(f[0], 0), formaTemiz(f[1], 1)]; return r; };

@@ -6,7 +6,7 @@ import { SVA } from "./mahalle-arena-veri.js?v=3";
 import { GUC, EN_SV, SANS, arKayit } from "./mahalle-arena-odul.js?v=1";
 import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
 import { kilicTut } from "./mahalle-arena.js?v=11";
-import { tempo } from "./mahalle-hiz.js?v=2";
+import { tempo } from "./mahalle-hiz.js?v=3";
 const KOY = "#281822", SARI = ["#fffbe0", "#ffc83a"], BEY = ["#ffffff", "#c8d4e8"], SOL = ["#d8c8d0", "#a08c98"], KOK = document.createElement("style");
 KOK.textContent = `.ar-l{position:absolute;inset:0;z-index:1010;overflow:hidden;background:#120a16;opacity:0;transition:opacity .25s;user-select:none;-webkit-user-select:none}.ar-l.on{opacity:1}.ar-l canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}.ar-l button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:#0000}.ar-l button:focus-visible{outline:2px solid #ffe9a0;outline-offset:1px}.ar-l p{position:absolute;left:0;top:0;width:0;height:0;margin:0;overflow:hidden;opacity:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}`; document.head.append(KOK);
 const yazO = (g, s, x, y, r, k, kl) => yaz(g, s, Math.round(x - yaziEn(s, 1 + (kl ? 1 : 0)) / 2), Math.round(y), r, k, kl), SK = new Map(), E = (a, f) => { let v = SK.get(a); if (!v) { if (SK.size > 120) SK.clear(); SK.set(a, v = f()); } return v; };

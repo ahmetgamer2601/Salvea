@@ -20,6 +20,8 @@ export const tempo = yavas => {
     son = t; return Math.min(.1, g / 1000);
   };
 };
+/** Harita ekranı açıkken oyun çizilmez; o sırada hazırlık işlemcinin yarısını kullanabilir */
+export const hazirlik = { hizli: false };
 /**
  * Ağır bir hazırlığı dilim dilim yapar: oyuncu yaklaşırken arkada başlar, varınca oyun donmaz.
  * @param {() => Generator} uret sonucu döndüren üreteç; her `yield` bir dilimin sonudur
@@ -35,9 +37,9 @@ export const dilimli = (uret, acele) => {
     isit: () => soz || (soz = (async () => {
       while (!bitti) {
         const h = acele(), t0 = performance.now();
-        while (!bitti && performance.now() - t0 < (h ? 40 : 4)) adim();
+        while (!bitti && performance.now() - t0 < (h ? 40 : hazirlik.hizli ? 10 : 4)) adim();
         /* oyun oynanırken işlemcinin en çok beşte biri kullanılır */
-        await new Promise(r => setTimeout(r, h ? 0 : Math.max(16, (performance.now() - t0) * 4)));
+        await new Promise(r => setTimeout(r, h ? 0 : hazirlik.hizli ? Math.max(8, performance.now() - t0) : Math.max(16, (performance.now() - t0) * 4)));
       }
     })().catch(() => { it = null; soz = null; }))
   };
