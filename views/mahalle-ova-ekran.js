@@ -1,9 +1,9 @@
 // Çiftliğin işleri ve ekranları: ahır, depo, tarla, hayvan pazarı, makine galerisi ve kooperatif. Her yerin kendi görünüşü vardır; resim tuvalde, üstünde erişilebilir düğmeler durur.
 import { blok as blok0, gur, eh2 } from "./mahalle-isik.js?v=2";
-import { cizim as C, veri as D } from "./mahalle-ova.js?v=4";
+import { cizim as C, veri as D } from "./mahalle-ova.js?v=5";
 import { olcek, simge } from "./mahalle-arena-cizim.js?v=2";
 import { yaz, yaziEn, satirla } from "./mahalle-uye-malzeme.js?v=3";
-import { zemin as ZM, sahne, serit } from "./mahalle-ova-zemin.js?v=4";
+import { zemin as ZM, sahne, serit } from "./mahalle-ova-zemin.js?v=5";
 import { tempo } from "./mahalle-hiz.js?v=3";
 const blok = (...a) => { const B = blok0(...a), ciz = B.ciz; B.ciz = o => ciz({ ...o, duz: 1 }); return B; };
 const { K, E, tuval, KOY } = C, R0 = Math.round, BEY = ["#ffffff", "#e4dcd0"], SARI = ["#fff3c0", "#ffd257"], YES = ["#e4ffb8", "#8cd84a"], SOL = ["#c8bcb8", "#94868a"], tr = n => Math.floor(n).toLocaleString("tr-TR");
