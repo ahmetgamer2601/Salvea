@@ -1,7 +1,7 @@
 // Çiftliğin işleri ve ekranları: ahır, depo, tarla, hayvan pazarı, makine galerisi ve kooperatif. Her yerin kendi görünüşü vardır; resim tuvalde, üstünde erişilebilir düğmeler durur.
 import { blok as blok0, gur, eh2 } from "./mahalle-isik.js?v=2";
 import { cizim as C, veri as D } from "./mahalle-ova.js?v=6";
-import { olcek, simge } from "./mahalle-arena-cizim.js?v=2";
+import { olcek, simge } from "./mahalle-arena-cizim.js?v=3";
 import { yaz, yaziEn, satirla } from "./mahalle-uye-malzeme.js?v=4";
 import { zemin as ZM, sahne, serit } from "./mahalle-ova-zemin.js?v=6";
 import { tempo } from "./mahalle-hiz.js?v=4";
