@@ -1,8 +1,8 @@
 // Salvea üyelikleri: her üyeliğin kendi ruh hayvanı, kıyafeti, kılıcı, isimliği, sohbet simgesi ve hüneri vardır.
 // Üyelik yalnız oyundaki altınla alınır. Buradaki her şey piksel piksel çizilir, resim dosyası indirilmez.
-import { tuv } from "./mahalle-sanat.js?v=1";
+import { tuv } from "./mahalle-sanat.js?v=2";
 import { hayvanCiz, kilicCiz } from "./mahalle-uye-hayvan.js?v=2";
-import { levha } from "./mahalle-uye-malzeme.js?v=3"; // karşılıklı kullanım: yalnız çizim anında çağrılır
+import { levha } from "./mahalle-uye-malzeme.js?v=4"; // karşılıklı kullanım: yalnız çizim anında çağrılır
 const KOY = "#281822", R0 = Math.round, PI2 = 6.28319;
 const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(R0(x), R0(y), R0(w), R0(h)); };
 const eh = (i, j = 0) => { const n = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return n - Math.floor(n); };

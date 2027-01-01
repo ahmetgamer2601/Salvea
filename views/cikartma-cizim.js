@@ -1,5 +1,5 @@
 // Fotoğraftan pixel çıkartma: kes, renkleri azalt, çerçevele, küçük PNG yap (72x72, çoğu 2-4 KB)
-import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
+import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=4";
 export const N = 72, IC = 62, KOYU = "#281822";
 const O = N / 2, R0 = IC / 2, TAU = Math.PI * 2, hx = c => { const v = parseInt(c.slice(1), 16); return [v >> 16, v >> 8 & 255, v & 255]; }, mod = (a, b) => ((a % b) + b) % b;
 

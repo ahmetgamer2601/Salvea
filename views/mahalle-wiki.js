@@ -1,7 +1,7 @@
 // Salvea Mahallesi oyun rehberi (wiki): uygulamada #/wiki sayfası, oyunda üstte açılan pencere.
 // Bütün görseller oyunun kendisinden çekildi. Metinler sabittir ve yalnız textContent ile yazılır.
-import { simgeE as simge0 } from "./mahalle-sanat.js?v=1";
-import { camiDis } from "./mahalle-cami.js?v=4";
+import { simgeE as simge0 } from "./mahalle-sanat.js?v=2";
+import { camiDis } from "./mahalle-cami.js?v=5";
 import { bayrakCiz } from "./mahalle-mars.js?v=1";
 const simgeE = n => { if (n === "bayrak") { const c = document.createElement("canvas"), g = c.getContext("2d"); c.width = c.height = 64; bayrakCiz(g, 9, 112, 900, 1, false); return c; } if (n !== "cami") return simge0(n); const c = document.createElement("canvas"), k = camiDis(false, false); c.width = c.height = 132; c.getContext("2d").drawImage(k, 22, 30, 132, 132, 0, 0, 132, 132); return c; };
 export const html = `<div id="wk"></div>`;

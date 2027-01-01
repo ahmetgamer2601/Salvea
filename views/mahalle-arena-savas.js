@@ -1,13 +1,13 @@
 // Arena savaşı: dalgalar, kılıç serisi, kaçınma, özel güçler, öfke, sandıklar ve iki kişilik ortak savaş.
 // Dövüş yeri tuvale çizilir; tuşların resmi de tuvaldedir, üstlerinde görünmez ama erişilebilir düğmeler durur.
-import { vurusHesap, yavasla, etkiNo, etkiParca, yavasCiz, silah, kilicTut } from "./mahalle-arena.js?v=12";
+import { vurusHesap, yavasla, etkiNo, etkiParca, yavasCiz, silah, kilicTut } from "./mahalle-arena.js?v=13";
 import { AW, AH, CX, CY, RX, RY, ust, alt, icte, tuval, TEMA, havuzda, SUTUN, ESYA, KAPI, sahaKur, izleyen, seyirci, sutunCiz, esyaCiz, parmaklik, mesaleCiz, alevCiz } from "./mahalle-arena-saha.js?v=2";
 import { olcek, dikit, kilicIzi, YON, YK, halka, patlama, vurYildiz, toz, buzCiz, kayaCiz, kalkanCiz, catlak, isikL, parilti, simge, levha, tus as tusR, perde, kolTaban, kolTopuz, KADEME, sandik, sunakCiz, cinCiz, uyari, beyaz } from "./mahalle-arena-cizim.js?v=2";
 import { SVM, SVC, veriKur } from "./mahalle-arena-veri.js?v=3";
 import { GUC, LUTUF, arKayit, kademeCek, odulVer } from "./mahalle-arena-odul.js?v=1";
-import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
+import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=4";
 import { hayvanCiz } from "./mahalle-uye-hayvan.js?v=2";
-import { tempo } from "./mahalle-hiz.js?v=3";
+import { tempo } from "./mahalle-hiz.js?v=4";
 
 const st = document.createElement("style"); st.textContent = `.ar-s{position:absolute;inset:0;z-index:3;overflow:hidden;background:#0a0610;opacity:0;transition:opacity .3s;user-select:none;-webkit-user-select:none}.ar-s.on{opacity:1}.ar-s>canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none}
 .ar-s>button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:#0000;-webkit-touch-callout:none}.ar-s>button:focus-visible{outline:2px solid #ffe9a0;outline-offset:1px}.ar-ok{position:absolute;left:0;top:0;width:0;height:0;overflow:hidden;opacity:0;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}

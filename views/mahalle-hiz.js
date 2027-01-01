@@ -21,25 +21,37 @@ export const tempo = yavas => {
   };
 };
 /** Harita ekranı açıkken oyun çizilmez; o sırada hazırlık işlemcinin yarısını kullanabilir */
-export const hazirlik = { hizli: false };
+const bekle = [];
+export const hazirlik = {
+  hizli: false,
+  /** Arka plan işi sırasını bekler; oyun kareyi bitirince artan süreyi (ms) verir. `agir`: bölünemeyen parça, oyuncu dururken yapılır. */
+  sira: agir => hazirlik.hizli ? new Promise(ok => setTimeout(ok, 8, 10)) : new Promise(ok => {
+    const is = { agir, ver: ms => { clearTimeout(z); ok(ms); } };
+    const z = setTimeout(() => { const i = bekle.indexOf(is); if (i >= 0) bekle.splice(i, 1); ok(3); }, agir ? 12000 : 70);
+    bekle.push(is);
+  }),
+  /** Oyun döngüsü her karenin sonunda çağırır: kareden artan süre ve oyuncunun durup durmadığı */
+  kare: (ms, sakin) => { if (ms < 1.5 || !bekle.length) return; const i = sakin ? 0 : bekle.findIndex(q => !q.agir); if (i >= 0) bekle.splice(i, 1)[0].ver(Math.min(ms, sakin ? 8 : 4)); }
+};
 /**
  * Ağır bir hazırlığı dilim dilim yapar: oyuncu yaklaşırken arkada başlar, varınca oyun donmaz.
  * @param {() => Generator} uret sonucu döndüren üreteç; her `yield` bir dilimin sonudur
  * @param {() => boolean} acele ekran karanlıkken doğru döner, o zaman dilimler büyür
+ * @param {() => Promise} [on] üretime başlamadan önce işçide yapılacak ağır hesap
  * @returns al: hemen gerekiyorsa kalanı bitirip verir; hazir: bitti mi; isit: arkada hazırla
  */
-export const dilimli = (uret, acele) => {
+export const dilimli = (uret, acele, on) => {
   let it = null, son, bitti = false, soz = null;
   const adim = () => { const r = (it || (it = uret())).next(); if (r.done) { son = r.value; bitti = true; it = null; } };
   return {
     al: () => { while (!bitti) adim(); return son; },
     hazir: () => bitti,
-    isit: () => soz || (soz = (async () => {
+    isit: () => soz || (soz = (async () => { let pay = 3; if (on && !it && !bitti) await on();
       while (!bitti) {
         const h = acele(), t0 = performance.now();
-        while (!bitti && performance.now() - t0 < (h ? 40 : hazirlik.hizli ? 10 : 4)) adim();
-        /* oyun oynanırken işlemcinin en çok beşte biri kullanılır */
-        await new Promise(r => setTimeout(r, h ? 0 : hazirlik.hizli ? Math.max(8, performance.now() - t0) : Math.max(16, (performance.now() - t0) * 4)));
+        while (!bitti && performance.now() - t0 < (h ? 40 : pay)) adim();
+        /* oyun oynanırken yalnız karelerden artan süre kullanılır */
+        if (h) await new Promise(r => setTimeout(r, 0)); else pay = await hazirlik.sira();
       }
     })().catch(() => { it = null; soz = null; }))
   };

@@ -1,5 +1,5 @@
 // Tek parça dünya haritası: bütün bölgeler gerçek arazinin küçültülmüş hâliyle yan yana durur. Köşedeki küçük harita da aynı çizimi kullanır.
-import { YERI } from "./mahalle-dunya.js?v=1";
+import { YERI } from "./mahalle-dunya.js?v=2";
 const T = 16, R0 = Math.round, bas = (v, a, b) => Math.max(a, Math.min(b, v));
 const tuv = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; f && f(g, w, h); return c; };
 const gur = (x, y) => { let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

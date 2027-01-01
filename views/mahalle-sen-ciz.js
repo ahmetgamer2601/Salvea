@@ -1,6 +1,6 @@
 // Çiz Bil: sırayla biri çizer, ötekiler harf harf tahmin eder. Çizgiler parça parça gider, kelime masadakilere yalnız özet olarak verilir.
-import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=14";
-import { simge } from "./mahalle-sanat.js?v=1";
+import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=15";
+import { simge } from "./mahalle-sanat.js?v=2";
 import { oyIk, oyIkK } from "./mahalle-sen-ikon.js?v=3";
 import { KOLAY, ORTA, ZOR, TUR, RESIM, RENKLER } from "./mahalle-sen-ciz-kelime.js?v=2";
 const AY = ayarYap("mh_ciz2", "Oyun ayarları", { tr: ["Tur", ["1 tur", "2 tur", "3 tur"], "degis"], su: ["Süre", ["45 sn", "70 sn", "100 sn"], "saat"], kl: ["Kelimeler", ["Kolay", "Karışık", "Zor"], "defter"], ky: ["Oyuncu", ["2 kişi", "4 kişi", "6 kişi", "8 kişi"], "kisi"], ip: ["Harf ipucu", ["Kapalı", "Açık"], "bak"] }, { tr: 0, su: 1, kl: 1, ky: 1, ip: 1 });

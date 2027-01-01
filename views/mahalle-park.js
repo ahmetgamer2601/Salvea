@@ -1,5 +1,5 @@
 // Oyun Parkı: meydanın hemen güneybatısındaki iki oyun çadırı ve sohbet komutlarının yazım çözümü.
-import { portre, yarasaHD } from "./mahalle-sanat.js?v=1";
+import { portre, yarasaHD } from "./mahalle-sanat.js?v=2";
 const T = 16, mk = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; f(g); return c; }, R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const D = (g, r, x, y, a, b = a) => { g.fillStyle = r; for (let j = -b; j <= b; j++) { const w = Math.round(a * Math.sqrt(Math.max(0, 1 - j * j / (b * b)))); if (w) g.fillRect(x - w, y + j, w * 2, 1); } };
 /** Karo cinsinden: taş zemin, iki çadırın oturduğu kapalı karolar ve etkileşim noktaları */

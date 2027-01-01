@@ -1,7 +1,7 @@
 // Köydeki küçük oyunların tam ekran sahneleri: ördek vurma, evcil hayvan yarışı, balık yarışması.
 // Ödül ve kayıt işleri çağıran dosyadadır; buradan yalnız sonuç döner.
-import { tempo } from "./mahalle-hiz.js?v=3";
-import { KOY, R0, R, tuv, sa, sikis, daire, kutu, gur, kara, koyS } from "./mahalle-yolcu.js?v=4";
+import { tempo } from "./mahalle-hiz.js?v=4";
+import { KOY, R0, R, tuv, sa, sikis, daire, kutu, gur, kara, koyS } from "./mahalle-yolcu.js?v=5";
 /** Tam ekran sahne: tuval, kapatma düğmesi ve isteğe bağlı büyük düğme. X.nokta(olay, öğe) dokunulan yeri 0-1 arası verir */
 const sahne = (X, ad, { bas, dugme, bit }) => { const dv = document.createElement("div"), cv = tuv(10, 10), g = cv.getContext("2d"), Q = { dv, g, W: 0, H: 0, bitti: 0 }; dv.className = "px1"; dv.style.cssText = "position:absolute;inset:0;z-index:33;background:#1d1430;opacity:0;transition:opacity .25s;touch-action:none;overflow:hidden"; cv.style.cssText = "width:100%;height:100%;display:block;image-rendering:pixelated"; dv.setAttribute("aria-label", ad); dv.append(cv); X.kok.append(dv);
   const olc = () => { const w = dv.clientWidth || 800, h = dv.clientHeight || 400, k = Math.max(1, Math.min(h / 236, w / 300)); Q.W = Math.ceil(w / k); Q.H = Math.ceil(h / k); cv.width = Q.W; cv.height = Q.H; g.imageSmoothingEnabled = false; Q.yeni = 1; }; olc(); const ro = new ResizeObserver(olc); ro.observe(dv);

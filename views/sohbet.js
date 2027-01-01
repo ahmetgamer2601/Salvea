@@ -14,7 +14,7 @@ import { bildir } from "../push.js";
 import { okulUyesi, okulSohbetId, okulNesne, okulGizle, rehberOku, rehbereKatil, rehberTamamla } from "../okul-sohbet.js";
 import { fotoTak } from "../profil-foto.js";
 import { resimEl, sahibi, bekle as ckBekle, atildi as ckAtildi } from "./cikartma.js?v=1";
-const ckEkran = () => import("./cikartma-ekran.js?v=1");   // çıkartma ekranı yalnız gerekince iner
+const ckEkran = () => import("./cikartma-ekran.js?v=2");   // çıkartma ekranı yalnız gerekince iner
 import { collection, query, where, orderBy, limit, startAfter, getDocs, getDoc, doc, setDoc, updateDoc, writeBatch, serverTimestamp, Timestamp, deleteField } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
 
 const P = {

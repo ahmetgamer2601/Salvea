@@ -1,7 +1,8 @@
 // Canavar Arenası: köydeki kapı ve bütün dövüş yerlerinde ortak kılıç çizimi.
 // Her şey tuvale çizilir, dışarıdan resim indirilmez; ekrana yazılan metinler sabittir.
-import { tuv, kilicHD } from "./mahalle-sanat.js?v=1";
-import { RKILIC, kilicR } from "./mahalle-royal.js?v=15";
+import { tuv, tuvO, kilicHD } from "./mahalle-sanat.js?v=2";
+import { resimIste } from "./mahalle-bolge.js?v=1";
+import { RKILIC, kilicR } from "./mahalle-royal.js?v=16";
 
 const L = (g, x0, y0, x1, y1, ...c) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((r, i) => q.addColorStop(i / (c.length - 1), r)); return q; };
 const B = (g, x, y, r, ...c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); c.forEach((e, i) => q.addColorStop(i / (c.length - 1), e)); return q; };
@@ -40,8 +41,8 @@ const kapi0 = new Map();
 /** Taş arena, köydeki binalarla aynı ızgarada: her nokta tam bir piksel, renkler düz tonlu, dışı koyu çizgili.
     Kıvrımlı cephe sütun sütun hesaplanır; içeride tribün ve kum, ortada zafer kapısı. */
 const TAS = ["#4e3a30", "#7a5c42", "#a07c56", "#c4a070", "#dfc192", "#f2dfb6", "#fff4d8"], KOY = "#281822";
-const kapiPx = (acik, kis) => { const key = (acik ? 1 : 0) + "_" + (kis ? 1 : 0); let v = kapi0.get(key); if (v) return v; const m = KX, RX = 94, T1 = 46, RY = 20, N = 15, z = KZ - 4;
-  v = tuv(KW, KH, g => { const P = (x, y, f) => K(g, x, y, 1, 1, f), kt = (x, y, w, h, f, i, a) => { K(g, x - 1, y - 1, w + 2, h + 2, KOY); K(g, x, y, w, h, f); if (i) K(g, x, y, w, 1, i); if (a) { K(g, x, y + h - 1, w, 1, a); K(g, x + w - 1, y + 1, 1, h - 1, a); } };
+export const kapiPx = (acik, kis) => { const key = (acik ? 1 : 0) + "_" + (kis ? 1 : 0); let v = kapi0.get(key); if (v) return v; const m = KX, RX = 94, T1 = 46, RY = 20, N = 15, z = KZ - 4;
+  v = tuvO(KW, KH, g => { const P = (x, y, f) => K(g, x, y, 1, 1, f), kt = (x, y, w, h, f, i, a) => { K(g, x - 1, y - 1, w + 2, h + 2, KOY); K(g, x, y, w, h, f); if (i) K(g, x, y, w, 1, i); if (a) { K(g, x, y + h - 1, w, 1, a); K(g, x + w - 1, y + 1, 1, h - 1, a); } };
     // iç: arka duvar, tribün basamakları, seyirci ve kum
     for (let y = -RY; y <= RY; y++) for (let x = -RX; x <= RX; x++) { const r = Math.hypot(x / RX, y / RY); if (r > 1) continue; const b = Math.floor((1 - r) * 15), ay = Math.floor((Math.atan2(y / RY, x / RX) + 3.1416) / 6.2832 * 44) % 6 === 0; P(m + x, T1 + y, b < 1 ? TAS[5] : b < 2 ? TAS[2] : r < .47 ? (y > -7 ? (eh(x, y) < .1 ? "#d8ab62" : "#efcf8e") : "#c89a5a") : ay ? TAS[1] : b % 2 ? TAS[3] : TAS[2]); }
     for (let i = 0; i < 90; i++) { const a = Math.PI + (.04 + eh(i, 3) * .92) * Math.PI, r = .57 + (i % 4) * .1, x = Math.round(m + Math.cos(a) * RX * r), y = Math.round(T1 + Math.sin(a) * RY * r); K(g, x, y - 1, 2, 2, ["#c8323c", "#3f6fb5", "#f0b83a", "#4a9450", "#8b5cf6", "#f4f0e4"][i % 6]); K(g, x, y - 3, 2, 2, ["#f1c9a0", "#c98a5a"][i % 2]); }
@@ -80,9 +81,11 @@ const kapiPx = (acik, kis) => { const key = (acik ? 1 : 0) + "_" + (kis ? 1 : 0)
   // dış çizgi
   { const g = v.getContext("2d"), d = g.getImageData(0, 0, KW, KH), a = d.data, o = new Uint8ClampedArray(a), dol = (x, y) => x >= 0 && y >= 0 && x < KW && y < KH && a[(y * KW + x) * 4 + 3] > 0; for (let y = 0; y < KH; y++) for (let x = 0; x < KW; x++) if (!dol(x, y) && (dol(x - 1, y) || dol(x + 1, y) || dol(x, y - 1) || dol(x, y + 1))) { const i = (y * KW + x) * 4; o[i] = 40; o[i + 1] = 24; o[i + 2] = 34; o[i + 3] = 255; } for (let y = 0; y < KH; y++) for (let x = 0; x < KW; x++) { const i = (y * KW + x) * 4, u = (x - KX) / 102, w = (y - KZ + 12) / 25; if (!o[i + 3] && u * u + w * w < 1) { o[i] = 25; o[i + 1] = 20; o[i + 2] = 40; o[i + 3] = 70; } } d.data.set(o); g.putImageData(d, 0, 0); }
   kapi0.set(key, v); return v; };
-const girdap = tuv(35, 50), gg = girdap.getContext("2d"); let gT = -1;
+const girdap = tuvO(35, 50, () => {}), gg = girdap.getContext("2d"), gIm = gg.createImageData(35, 50), gP = new Uint32Array(gIm.data.buffer), GR = ["#170a2c", "#2c1258", "#5a22b0", "#9a4aff", "#dca8ff", "#ffffff"].map(r => { const n = parseInt(r.slice(1), 16); return (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0; }); let gT = -1;
 /** Kapıdaki girdap: her nokta bir piksel, beş düz ton */
-const girdapCiz = t => { const n = t * 10 | 0; if (n === gT) return girdap; gT = n; gg.clearRect(0, 0, 35, 50); for (let y = 0; y < 50; y++) for (let x = 0; x < 35; x++) { const X = x - 17, q = 49 - y; if (q > 32 ? X * X + (q - 32) ** 2 > 289 : false) continue; const Y = (y - 26) * .74, r = Math.hypot(X, Y), a = Math.sin(Math.atan2(Y, X) * 3 + r * .55 - n * .42), s = r < 3 ? 5 : r < 5 ? 4 : a > .72 ? (r < 11 ? 4 : 3) : a > .2 ? 2 : a > -.4 ? 1 : 0; K(gg, x, y, 1, 1, ["#170a2c", "#2c1258", "#5a22b0", "#9a4aff", "#dca8ff", "#ffffff"][s]); } return girdap; };
+const girdapCiz = t => { const n = t * 10 | 0; if (n === gT) return girdap; gT = n; for (let y = 0; y < 50; y++) for (let x = 0; x < 35; x++) { const X = x - 17, q = 49 - y; if (q > 32 ? X * X + (q - 32) ** 2 > 289 : false) continue; const Y = (y - 26) * .74, r = Math.hypot(X, Y), a = Math.sin(Math.atan2(Y, X) * 3 + r * .55 - n * .42), s = r < 3 ? 5 : r < 5 ? 4 : a > .72 ? (r < 11 ? 4 : 3) : a > .2 ? 2 : a > -.4 ? 1 : 0; gP[y * 35 + x] = GR[s]; } gg.putImageData(gIm, 0, 0); return girdap; };
+/** Kapının iki hâli oyuncu gelmeden arkada hazırlanır */
+export const kapiIsit = async kis => { for (const acik of [0, 1]) { const key = acik + "_" + (kis ? 1 : 0); if (kapi0.has(key)) continue; const c = await resimIste(import.meta.url, "kapiPx", [acik, kis]); if (c && !kapi0.has(key)) kapi0.set(key, c); } };
 /** X, Y: kapı eşiğinin ortası (zemin). yazi: oyunun piksel yazı çizicisi */
 export const kapiCiz = (c, X, Y, t, acik, kis, yazi, yaziW) => { X = Math.round(X); Y = Math.round(Y); const x0 = X - KX, y0 = Y - KZ; c.imageSmoothingEnabled = false; c.drawImage(kapiPx(acik, kis), x0, y0);
   if (acik) { c.drawImage(girdapCiz(t), X - 18, Y - 58); for (let i = 0; i < 9; i++) { const u = (t * .5 + i / 9) % 1, a = i * 2.4; K(c, Math.round(X + Math.cos(a) * (6 + u * 18)), Math.round(Y - 10 - u * 50), 2, 2, i % 3 ? "#c98aff" : "#ffe9ff"); } K(c, X - 17, Y - 9, 34, 1, "#c98aff"); }

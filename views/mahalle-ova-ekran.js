@@ -1,10 +1,10 @@
 // Çiftliğin işleri ve ekranları: ahır, depo, tarla, hayvan pazarı, makine galerisi ve kooperatif. Her yerin kendi görünüşü vardır; resim tuvalde, üstünde erişilebilir düğmeler durur.
 import { blok as blok0, gur, eh2 } from "./mahalle-isik.js?v=2";
-import { cizim as C, veri as D } from "./mahalle-ova.js?v=5";
+import { cizim as C, veri as D } from "./mahalle-ova.js?v=6";
 import { olcek, simge } from "./mahalle-arena-cizim.js?v=2";
-import { yaz, yaziEn, satirla } from "./mahalle-uye-malzeme.js?v=3";
-import { zemin as ZM, sahne, serit } from "./mahalle-ova-zemin.js?v=5";
-import { tempo } from "./mahalle-hiz.js?v=3";
+import { yaz, yaziEn, satirla } from "./mahalle-uye-malzeme.js?v=4";
+import { zemin as ZM, sahne, serit } from "./mahalle-ova-zemin.js?v=6";
+import { tempo } from "./mahalle-hiz.js?v=4";
 const blok = (...a) => { const B = blok0(...a), ciz = B.ciz; B.ciz = o => ciz({ ...o, duz: 1 }); return B; };
 const { K, E, tuval, KOY } = C, R0 = Math.round, BEY = ["#ffffff", "#e4dcd0"], SARI = ["#fff3c0", "#ffd257"], YES = ["#e4ffb8", "#8cd84a"], SOL = ["#c8bcb8", "#94868a"], tr = n => Math.floor(n).toLocaleString("tr-TR");
 const ST = document.createElement("style"); ST.textContent = `.cf-l{position:absolute;inset:0;z-index:1010;overflow:hidden;background:#1c120e;opacity:0;transition:opacity .2s;user-select:none;-webkit-user-select:none}.cf-l.on{opacity:1}.cf-l canvas{position:absolute;left:0;top:0;display:block;image-rendering:pixelated}.cf-l button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:#0000}.cf-l button:focus-visible{outline:2px solid #ffe9a0;outline-offset:1px}.cf-l p{position:absolute;left:0;top:0;width:0;height:0;margin:0;overflow:hidden;opacity:0;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}`; document.head.append(ST);

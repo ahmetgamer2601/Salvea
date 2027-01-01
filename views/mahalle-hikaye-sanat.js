@@ -1,5 +1,5 @@
 // Hikâye çizimleri: köylü portreleri (96x112, ifadeli) ve hareketli sahneler (480x270). Hiçbir resim dosyası indirilmez.
-import { piks, tuv } from "./mahalle-sanat.js?v=1";
+import { piks, tuv, tuvO } from "./mahalle-sanat.js?v=2";
 export const SW = 480, SH = 270;
 const L = (g, x0, y0, x1, y1, ...c) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((r, i) => q.addColorStop(c.length > 1 ? i / (c.length - 1) : 0, r)); return q; };
 const B = (g, x, y, r, ...c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); c.forEach((e, i) => q.addColorStop(i / (c.length - 1), e)); return q; };
@@ -161,7 +161,7 @@ export const sahneVar = n => !!SAHNE[n];
 /** Sahneyi t anındaki haliyle g'ye çizer */
 const PW = SW / 2, PH = SH / 2, pikselK = {}; let kucuk = null;
 /** Sahnenin duran kısmı bir kez köyün piksel boyutuna iner, renkleri sınırlı bir palete oturur */
-const pikselT = n => pikselK[n] || (pikselK[n] = tuv(PW, PH, g => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(tabanV(n), 0, 0, PW, PH); const I = g.getImageData(0, 0, PW, PH), d = I.data, h = d.slice(), B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], A = 17, W4 = PW * 4; for (let i = 0, p = 0; i < d.length; i += 4, p++) { const X = p % PW, S = [0, 1, 2].map(j => { const q = i + j, o = h[q]; return o + (o * 4 - (X ? h[q - 4] : o) - (X < PW - 1 ? h[q + 4] : o) - (h[q - W4] ?? o) - (h[q + W4] ?? o)) * .3; }), m = Math.max(1, S[0] * .3 + S[1] * .59 + S[2] * .11), e = B4[(X & 3) + ((p / PW | 0) & 3) * 4] / 16 - .47, k = Math.max(0, Math.round(m / A + e * .8) * A) / m; for (let j = 0; j < 3; j++) d[i + j] = (m + (S[j] - m) * 1.120) * k; } g.putImageData(I, 0, 0); }));
+const pikselT = n => pikselK[n] || (pikselK[n] = tuvO(PW, PH, g => { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(tabanV(n), 0, 0, PW, PH); const I = g.getImageData(0, 0, PW, PH), d = I.data, h = d.slice(), B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], A = 17, W4 = PW * 4; for (let i = 0, p = 0; i < d.length; i += 4, p++) { const X = p % PW, S = [0, 1, 2].map(j => { const q = i + j, o = h[q]; return o + (o * 4 - (X ? h[q - 4] : o) - (X < PW - 1 ? h[q + 4] : o) - (h[q - W4] ?? o) - (h[q + W4] ?? o)) * .3; }), m = Math.max(1, S[0] * .3 + S[1] * .59 + S[2] * .11), e = B4[(X & 3) + ((p / PW | 0) & 3) * 4] / 16 - .47, k = Math.max(0, Math.round(m / A + e * .8) * A) / m; for (let j = 0; j < 3; j++) d[i + j] = (m + (S[j] - m) * 1.120) * k; } g.putImageData(I, 0, 0); }));
 export const sahneCiz = (g, n, t) => { if (!kucuk) kucuk = tuv(PW, PH); const q = kucuk.getContext("2d"); q.setTransform(1, 0, 0, 1, 0, 0); q.globalAlpha = 1; q.drawImage(pikselT(n), 0, 0); q.save(); q.scale(.5, .5); SAHNE[n].c(q, t); q.restore(); g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(kucuk, 0, 0, SW, SH); };
 /** Portrenin sahne ışığı: "r,g,b" */
 export const sahneTon = n => SAHNE[n].ton;

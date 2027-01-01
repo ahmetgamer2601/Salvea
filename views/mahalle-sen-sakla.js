@@ -1,8 +1,8 @@
 // Saklambaç: saklananlar bir eşyaya dönüşür, ebe kar topuyla vurarak gerçek eşyaların arasından onları ayıklar.
 // Eşyaların yeri masanın sayısından (S.th) hesaplanır, herkeste aynıdır. İsabete masanın sunucusu karar verir.
-import { tuval, R, KOY, kutu, daire, sikis, sec, karistir, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=14";
-import { esyaKare, ates, konturlu, kutle, oval } from "./mahalle-kamp.js?v=19";
-import { simge } from "./mahalle-sanat.js?v=1";
+import { tuval, R, KOY, kutu, daire, sikis, sec, karistir, golge, etiket, halka, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=15";
+import { esyaKare, ates, konturlu, kutle, oval } from "./mahalle-kamp.js?v=20";
+import { simge } from "./mahalle-sanat.js?v=2";
 const AY = ayarYap("mh_sakla", "Oyun ayarları", { rl: ["Sen", ["Kura", "Saklan", "Ebe"], "sak"], su: ["Süre", ["1,5 dk", "2,5 dk", "4 dk"], "saat"], tp: ["Kar topu", ["Az", "Normal", "Bol"], "kartopu"], ky: ["Oyuncu", ["4 kişi", "6 kişi", "8 kişi", "10 kişi"], "kisi"], eb: ["Ebe", ["Bir ebe", "İki ebe"], "goz"], bl: ["Vurulan", ["Ebe olur", "İzler"], "degis"], zr: ["Zorluk", ["Kolay", "Normal", "Usta"], "yildiz"] }, { rl: 0, su: 1, tp: 1, ky: 2, eb: 0, bl: 0, zr: 1 });
 export const ayarOku = AY.oku, ayarPanel = AY.panel, dolum = (n, A) => { A = AY.temiz(A); return A.bt ? Math.max(n, [4, 6, 8, 10][A.ky]) : n; };
 const SW = 960, SH = 600, SAKLAN = 20000, CAN = 2, MENZIL = 175, ATES = [476, 300];

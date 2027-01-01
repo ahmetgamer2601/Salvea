@@ -1,6 +1,6 @@
 // Üyelik ekranının malzemeleri: her üyeliğin kendi sahnesi, levhası, yuvası, yazısı ve kahramanı. Hepsi ışıkla boyanır.
 import { blok, boya, gur, fgur, hucre, eh2 } from "./mahalle-isik.js?v=2";
-import { uyeArma } from "./mahalle-uye.js?v=3";
+import { uyeArma } from "./mahalle-uye.js?v=4";
 const KOY = "#281822", sik = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), tuval = (w, h, f) => { const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext("2d"); g.imageSmoothingEnabled = false; if (f) f(g); return c; };
 const SK = new Map(), S = (ad, f) => { let c = SK.get(ad); if (!c) { if (SK.size > 700) SK.clear(); c = f(); SK.set(ad, c); } return c; };
 

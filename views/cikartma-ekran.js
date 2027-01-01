@@ -1,7 +1,7 @@
 // Çıkartma ekranları: defter (seç ve at), kesim masası (fotoğraftan çıkartma yap), kart (başkasının çıkartmasını al)
-import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=3";
+import { yaz, yaziEn } from "./mahalle-uye-malzeme.js?v=4";
 import { YER, MAKS, defter, ekle, sil, kaldir, resim, sahibi, hataYaz } from "./cikartma.js?v=1";
-import { N, BICIM, CERCEVE, KOYU, maske, yolMaske, ornek, uret, goster, kaydet } from "./cikartma-cizim.js?v=1";
+import { N, BICIM, CERCEVE, KOYU, maske, yolMaske, ornek, uret, goster, kaydet } from "./cikartma-cizim.js?v=2";
 
 const el = (t, c, ...i) => { const e = document.createElement(t); if (c) e.className = c; if (t === "button") e.type = "button"; e.append(...i); return e; };
 const tuval = (w, h, f) => { const c = el("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); f(g, (r, x, y, a, b) => { g.fillStyle = r; g.fillRect(x, y, a, b); }); return c; };
