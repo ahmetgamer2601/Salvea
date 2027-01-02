@@ -1,6 +1,6 @@
 // Arena savaşı: dalgalar, kılıç serisi, kaçınma, özel güçler, öfke, sandıklar ve iki kişilik ortak savaş.
 // Dövüş yeri tuvale çizilir; tuşların resmi de tuvaldedir, üstlerinde görünmez ama erişilebilir düğmeler durur.
-import { vurusHesap, yavasla, etkiNo, etkiParca, yavasCiz, silah, kilicTut } from "./mahalle-arena.js?v=14";
+import { vurusHesap, yavasla, etkiNo, etkiParca, yavasCiz, silah, kilicTut } from "./mahalle-arena.js?v=15";
 import { AW, AH, CX, CY, RX, RY, ust, alt, icte, tuval, TEMA, havuzda, SUTUN, ESYA, KAPI, sahaKur, izleyen, seyirci, sutunCiz, esyaCiz, parmaklik, mesaleCiz, alevCiz } from "./mahalle-arena-saha.js?v=2";
 import { olcek, dikit, kilicIzi, YON, YK, halka, patlama, vurYildiz, toz, buzCiz, kayaCiz, kalkanCiz, catlak, isikL, parilti, simge, levha, tus as tusR, perde, kolTaban, kolTopuz, KADEME, sandik, sunakCiz, cinCiz, uyari, beyaz } from "./mahalle-arena-cizim.js?v=3";
 import { SVA, SVM, SVC, veriKur } from "./mahalle-arena-veri.js?v=3";
