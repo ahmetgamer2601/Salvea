@@ -1,9 +1,9 @@
 // Şenlik Adası oyunlarının ortak masası: oyuncu toplama, eşzamanlı oynama, boş yerleri köylülerle doldurma, sonuç ve ödül.
 // Her oyuncu yalnız kendi konumunu ve hareketini yazar; ortak durumu masanın sunucusu olan oyuncu yürütür. O ayrılırsa sıradaki devralır.
-import { STIL as kampStil, KOYLU } from "./mahalle-kamp.js?v=20";
+import { STIL as kampStil, KOYLU } from "./mahalle-kamp.js?v=21";
 import { simge, simgeE as simge0 } from "./mahalle-sanat.js?v=2";
 import { oyIk } from "./mahalle-sen-ikon.js?v=3";
-import { altinYazi } from "./mahalle-royal.js?v=16";
+import { altinYazi } from "./mahalle-royal.js?v=17";
 import { tempo } from "./mahalle-hiz.js?v=4";
 export const tuval = (w, h, f, oku) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d", oku ? { willReadFrequently: true } : undefined); g.imageSmoothingEnabled = false; if (f) f(g); return c; };
 export const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -31,13 +31,13 @@ const joyZ = () => `url(${tuval(108, 108, g => { g.imageSmoothingEnabled = false
 // ad, kısa söz, kişi, en çok oyuncu, dosya, üç adım, başlık resmi
 const simgeE = n => oyIk(n) || simge0(n);
 export const OYUNLAR = {
-  p: { ad: "Saklambaç", al: "Bir eşyaya dönüş, ebeye yakalanma!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-sakla.js?v=13"), nasil: [["sak", "Eşyaya dönüş, kıpırdama"], ["kartopu", "Ebe kar topuyla vurur"], ["kupa", "Süre bitene dek bulunma"]] },
-  h: { ad: "Halı Saha", al: "Formanı seç, takımını kur, golünü at!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-saha.js?v=15"), nasil: [["kos", "Topa koş, ayağına al"], ["degis", "Pas ver, boşa çık"], ["kupa", "Gücünü ayarla, gol at"]] },
-  s: { ad: "Son Kalan", al: "Bastığın zemin düşer. Ayakta kalan son kişi ol!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-kalan.js?v=15"), nasil: [["kos", "Durma, zemin çöker"], ["yildiz", "Dönen kolun üstünden atla"], ["kupa", "Sona kalan kazanır"]] },
-  c: { ad: "Çiz Bil", al: "Biri çizer, herkes tahmin eder.", ks: "1-8 kişi", en: 8, dos: () => import("./mahalle-sen-ciz.js?v=15"), nasil: [["defter", "Sıra sende: kelimeyi çiz"], ["sohbet", "Tahminini yaz"], ["yildiz", "Erken bilen çok puan alır"]] },
-  g: { ad: "Gece Okulu", al: "Beş anahtarı bul, bekçiye yakalanmadan çık!", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-gece.js?v=15"), nasil: [["bak", "Dolaplara bak, anahtar ara"], ["sak", "Bekçi gelince saklan"], ["kilit", "Beş anahtarla kapıyı aç"]] },
-  k: { ad: "Köfteci", al: "Pişir, hazırla, yetiştir. Müşteri bekliyor!", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-kofte.js?v=15"), nasil: [["para1", "Fişteki siparişe bak"], ["ekmek", "Ekmeği doldur, köfteyi pişir"], ["kos", "Pencereden servis et"]] },
-  f: { ad: "Fotoğraf Kabini", al: "Arkadaşlarınla poz ver, fotoğrafı indir.", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-foto.js?v=15"), nasil: [["dans", "Pozunu ve aksesuarını seç"], ["goz", "Üç, iki, bir… çek!"], ["hediye", "Şeridi indir, paylaş"]] }
+  p: { ad: "Saklambaç", al: "Bir eşyaya dönüş, ebeye yakalanma!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-sakla.js?v=14"), nasil: [["sak", "Eşyaya dönüş, kıpırdama"], ["kartopu", "Ebe kar topuyla vurur"], ["kupa", "Süre bitene dek bulunma"]] },
+  h: { ad: "Halı Saha", al: "Formanı seç, takımını kur, golünü at!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-saha.js?v=16"), nasil: [["kos", "Topa koş, ayağına al"], ["degis", "Pas ver, boşa çık"], ["kupa", "Gücünü ayarla, gol at"]] },
+  s: { ad: "Son Kalan", al: "Bastığın zemin düşer. Ayakta kalan son kişi ol!", ks: "1-10 kişi", en: 10, dos: () => import("./mahalle-sen-kalan.js?v=16"), nasil: [["kos", "Durma, zemin çöker"], ["yildiz", "Dönen kolun üstünden atla"], ["kupa", "Sona kalan kazanır"]] },
+  c: { ad: "Çiz Bil", al: "Biri çizer, herkes tahmin eder.", ks: "1-8 kişi", en: 8, dos: () => import("./mahalle-sen-ciz.js?v=16"), nasil: [["defter", "Sıra sende: kelimeyi çiz"], ["sohbet", "Tahminini yaz"], ["yildiz", "Erken bilen çok puan alır"]] },
+  g: { ad: "Gece Okulu", al: "Beş anahtarı bul, bekçiye yakalanmadan çık!", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-gece.js?v=16"), nasil: [["bak", "Dolaplara bak, anahtar ara"], ["sak", "Bekçi gelince saklan"], ["kilit", "Beş anahtarla kapıyı aç"]] },
+  k: { ad: "Köfteci", al: "Pişir, hazırla, yetiştir. Müşteri bekliyor!", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-kofte.js?v=16"), nasil: [["para1", "Fişteki siparişe bak"], ["ekmek", "Ekmeği doldur, köfteyi pişir"], ["kos", "Pencereden servis et"]] },
+  f: { ad: "Fotoğraf Kabini", al: "Arkadaşlarınla poz ver, fotoğrafı indir.", ks: "1-4 kişi", en: 4, dos: () => import("./mahalle-sen-foto.js?v=16"), nasil: [["dans", "Pozunu ve aksesuarını seç"], ["goz", "Üç, iki, bir… çek!"], ["hediye", "Şeridi indir, paylaş"]] }
 };
 const MASA = 4, OLU = 15000, SUS = 7000;
 const CSS = `.sn9 .kp-ns canvas{width:42px;height:42px}.sn9 .kp-i.tk .kp-k{min-height:210px}.sn-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}.sn-l>button{position:relative;height:138px;padding:0;border:10px solid transparent;border-image:var(--fg) 16/10px;background:#0e1236 padding-box;overflow:hidden;cursor:pointer;font:inherit;color:#fff;text-align:left}.sn-l>button>canvas:first-child{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.sn-l .y{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 5px;background:linear-gradient(#0e123600,#0e1236e8 45%)}.sn-l .y b{display:block;font-size:20px;color:#ffe27a;text-shadow:0 2px 0 #38200e}.sn-l .y small{font-size:13px;font-weight:600}.sn-l>button:active{transform:translateY(2px)}

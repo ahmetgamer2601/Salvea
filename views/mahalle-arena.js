@@ -2,7 +2,7 @@
 // Her şey tuvale çizilir, dışarıdan resim indirilmez; ekrana yazılan metinler sabittir.
 import { tuv, tuvO, kilicHD } from "./mahalle-sanat.js?v=2";
 import { resimIste } from "./mahalle-bolge.js?v=1";
-import { RKILIC, kilicR } from "./mahalle-royal.js?v=16";
+import { RKILIC, kilicR } from "./mahalle-royal.js?v=17";
 
 const L = (g, x0, y0, x1, y1, ...c) => { const q = g.createLinearGradient(x0, y0, x1, y1); c.forEach((r, i) => q.addColorStop(i / (c.length - 1), r)); return q; };
 const B = (g, x, y, r, ...c) => { const q = g.createRadialGradient(x, y, 0, x, y, r); c.forEach((e, i) => q.addColorStop(i / (c.length - 1), e)); return q; };

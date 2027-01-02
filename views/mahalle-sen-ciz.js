@@ -1,5 +1,5 @@
 // Çiz Bil: sırayla biri çizer, ötekiler harf harf tahmin eder. Çizgiler parça parça gider, kelime masadakilere yalnız özet olarak verilir.
-import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=15";
+import { tuval, R, KOY, kutu, daire, sa, sikis, sec, karistir, golge, ayarYap, titre } from "./mahalle-senlik-oyun.js?v=16";
 import { simge } from "./mahalle-sanat.js?v=2";
 import { oyIk, oyIkK } from "./mahalle-sen-ikon.js?v=3";
 import { KOLAY, ORTA, ZOR, TUR, RESIM, RENKLER } from "./mahalle-sen-ciz-kelime.js?v=2";
