@@ -1,4 +1,6 @@
 // Arenanın verileri: canavarlar, yedi bölge ve savaş müzikleri.
+import { BOSS as BO1 } from "./mahalle-arena-boss1.js?v=1";
+import { BOSS as BO2 } from "./mahalle-arena-boss2.js?v=1";
 export const SVM = {
   balcik: { ad: "Balçık", hp: 32, dm: 7, sp: 26, r: 7, co: [3, 6], w: 18, h: 16 },
   yarasa: { ad: "Yarasa", hp: 22, dm: 6, sp: 58, r: 6, co: [4, 8], w: 22, h: 16, fly: 1 },
@@ -52,23 +54,27 @@ Object.assign(SVM, {
   ejder: { ad: "Fırtına Ejderi", hp: 2100, dm: 29, sp: 38, r: 18, co: [700, 950], w: 80, h: 64, fly: 1, boss: 1, ai: "ejder", mu: "ejder" }
 });
 Object.assign(SVC, { ayazkurt: "#a8d8f8", kardan: "#f0f8ff", karruh: "#8fe0ff", buzsav: "#7ab8e0", yeti: "#d4e4f2", skarab: "#4ac8c8", mumya: "#d8c69c", kobra: "#c89a2c", kumruh: "#e0b860", firavun: "#e8b030", harpi: "#8a98d8", gargoyl: "#7a809a", simruh: "#5a6ab8", firmuhafiz: "#4a58a0", ejder: "#4a5cc0" });
+/** İkinci bosslar: akılları, kalkanları ve yer işaretleri kendi dosyalarındadır */
+export const BO9 = { ...BO1, ...BO2 }; for (const t in BO9) { SVM[t] = { w: 56, h: 56, mu: t, ...BO9[t].v, boss: 1, ai: t }; SVC[t] = BO9[t].renk; }
+/** n. bossta hangisi gelir: bölgenin iki bossu sırayla; bölge sayısı tek olduğundan sonsuz savaşın her turunda öbürü gelir */
+export const bossSec = (A, dalga) => A.boss2 && Math.floor(dalga / 5) % 2 === 0 ? A.boss2 : A.boss;
 /** Çizim boylarını ve son zorluk çarpanlarını bir kez işler. boy: ad -> [en, boy] */
 let hazir = false; export const veriKur = boy => { if (hazir) return; hazir = true; for (const t in SVM) { const q = SVM[t], b = boy(t); q.hp = Math.round(q.hp * (q.boss ? 1.95 : 1.95)); q.dm = Math.round(q.dm * (q.boss ? 1.65 : 1.72)); q.sp = Math.round(q.sp * 1.2); q.r = Math.round(q.r * 1.2); q.w = b[0]; q.h = b[1]; }
   SVM.cin = { ad: "Hazine Cini", hp: 190, dm: 0, sp: 92, r: 10, w: 36, h: 38, ai: "cin" }; SVC.cin = "#86cc4a"; };
 export const SVA = [
-  { id: "orman", ad: "Gölge Orman", alt: "Yosunlu taşlar, aç kurtlar", ac: "Kök Dev · başlangıç bölgesi", need: 0, cr: ["#7ad6ff", "#c9a6ff"], ff: "210,255,120", mu: "orman", boss: "dev", zs: 1, dz: 1, hk: "",
+  { id: "orman", ad: "Gölge Orman", alt: "Yosunlu taşlar, aç kurtlar", ac: "Kök Dev · başlangıç bölgesi", need: 0, cr: ["#7ad6ff", "#c9a6ff"], ff: "210,255,120", mu: "orman", boss: "dev", boss2: "orumana", zs: 1, dz: 1, hk: "",
     sp: (sk, r) => { if (sk < 4) return r < .65 ? "balcik" : "yarasa"; if (sk < 10) return r < .35 ? "balcik" : r < .6 ? "yarasa" : "kurt"; if (sk >= 14 && r > .82) return "buyucu"; return r < .25 ? "balcik" : r < .45 ? "yarasa" : r < .72 ? "kurt" : "iskelet"; } },
-  { id: "batak", ad: "Çürük Bataklık", alt: "Çamur seni yavaşlatır, sis her şeyi gizler", ac: "Bataklık Cadısı · çamur yavaşlatır", need: 1, cr: ["#9fffd0", "#7dffa0"], ff: "120,255,170", mu: "batak", boss: "cadi", zs: 1.25, dz: 1.15, hk: "s",
+  { id: "batak", ad: "Çürük Bataklık", alt: "Çamur seni yavaşlatır, sis her şeyi gizler", ac: "Bataklık Cadısı · çamur yavaşlatır", need: 1, cr: ["#9fffd0", "#7dffa0"], ff: "120,255,170", mu: "batak", boss: "cadi", boss2: "hidra", zs: 1.25, dz: 1.15, hk: "s",
     sp: (sk, r) => sk < 3 ? (r < .7 ? "sulu" : "yarasa") : sk < 9 ? (r < .4 ? "sulu" : r < .65 ? "yarasa" : "zombi") : (sk >= 12 && r > .8 ? "hayalet" : r < .3 ? "sulu" : r < .55 ? "zombi" : r < .8 ? "yarasa" : "kurt") },
-  { id: "mezar", ad: "Unutulmuş Mezarlık", alt: "Ölüler uyumuyor", ac: "Kemik Kral · ölü ordusu", need: 3, cr: ["#9fd0ff", "#c9d6ff"], ff: "170,200,255", mu: "mezar", boss: "kral", zs: 1.5, dz: 1.3, hk: "",
+  { id: "mezar", ad: "Unutulmuş Mezarlık", alt: "Ölüler uyumuyor", ac: "Kemik Kral · ölü ordusu", need: 3, cr: ["#9fd0ff", "#c9d6ff"], ff: "170,200,255", mu: "mezar", boss: "kral", boss2: "suvari", zs: 1.5, dz: 1.3, hk: "",
     sp: (sk, r) => sk < 3 ? (r < .6 ? "iskelet" : "yarasa") : sk < 9 ? (r < .4 ? "iskelet" : r < .7 ? "zombi" : "hayalet") : (sk >= 10 && r > .82 ? "buyucu" : r < .3 ? "iskelet" : r < .55 ? "zombi" : r < .8 ? "hayalet" : "kurt") },
-  { id: "volkan", ad: "Kor Dağı", alt: "Lav akar, yere basmak ölümdür", ac: "Magma Golem · lav havuzları yakar", need: 5, cr: ["#ffb84a", "#ff6a1a"], ff: "255,150,60", mu: "volkan", boss: "golem", zs: 1.8, dz: 1.45, hk: "l",
+  { id: "volkan", ad: "Kor Dağı", alt: "Lav akar, yere basmak ölümdür", ac: "Magma Golem · lav havuzları yakar", need: 5, cr: ["#ffb84a", "#ff6a1a"], ff: "255,150,60", mu: "volkan", boss: "golem", boss2: "anka", zs: 1.8, dz: 1.45, hk: "l",
     sp: (sk, r) => sk < 3 ? (r < .65 ? "magma" : "kor") : sk < 9 ? (r < .35 ? "magma" : r < .65 ? "kurtK" : "kor") : (r < .25 ? "magma" : r < .5 ? "kurtK" : r < .75 ? "kor" : "iskelet") },
-  { id: "buzul", ad: "Ayaz Zirvesi", alt: "Buzda ayağın kayar", ac: "Ayaz Yeti", need: 8, cr: ["#e8fbff", "#8fe0ff"], ff: "235,250,255", mu: "buzul", boss: "yeti", zs: 2.1, dz: 1.52, hk: "b",
+  { id: "buzul", ad: "Ayaz Zirvesi", alt: "Buzda ayağın kayar", ac: "Ayaz Yeti", need: 8, cr: ["#e8fbff", "#8fe0ff"], ff: "235,250,255", mu: "buzul", boss: "yeti", boss2: "kralice", zs: 2.1, dz: 1.52, hk: "b",
     sp: (sk, r) => sk < 3 ? (r < .6 ? "ayazkurt" : "karruh") : sk < 9 ? (r < .35 ? "ayazkurt" : r < .65 ? "karruh" : "kardan") : (r < .3 ? "ayazkurt" : r < .52 ? "karruh" : r < .78 ? "kardan" : "buzsav") },
-  { id: "piramit", ad: "Kayıp Piramit", alt: "Bataklık kum içine çeker", ac: "Lanetli Firavun", need: 12, cr: ["#ffe08a", "#5ae8e0"], ff: "255,220,130", mu: "piramit", boss: "firavun", zs: 2.45, dz: 1.64, hk: "s",
+  { id: "piramit", ad: "Kayıp Piramit", alt: "Bataklık kum içine çeker", ac: "Lanetli Firavun", need: 12, cr: ["#ffe08a", "#5ae8e0"], ff: "255,220,130", mu: "piramit", boss: "firavun", boss2: "solucan", zs: 2.45, dz: 1.64, hk: "s",
     sp: (sk, r) => sk < 3 ? (r < .6 ? "skarab" : "kumruh") : sk < 9 ? (r < .35 ? "skarab" : r < .7 ? "mumya" : "kumruh") : (r < .28 ? "skarab" : r < .55 ? "mumya" : r < .78 ? "kobra" : "kumruh") },
-  { id: "firtina", ad: "Fırtına Kalesi", alt: "Gökten yıldırım iner", ac: "Fırtına Ejderi", need: 17, cr: ["#8ac8ff", "#ffe05a"], ff: "190,215,255", mu: "firtina", boss: "ejder", zs: 2.85, dz: 1.76, hk: "y",
+  { id: "firtina", ad: "Fırtına Kalesi", alt: "Gökten yıldırım iner", ac: "Fırtına Ejderi", need: 17, cr: ["#8ac8ff", "#ffe05a"], ff: "190,215,255", mu: "firtina", boss: "ejder", boss2: "titan", zs: 2.85, dz: 1.76, hk: "y",
     sp: (sk, r) => sk < 3 ? (r < .6 ? "harpi" : "gargoyl") : sk < 9 ? (r < .35 ? "harpi" : r < .7 ? "gargoyl" : "simruh") : (r < .26 ? "harpi" : r < .52 ? "gargoyl" : r < .76 ? "simruh" : "firmuhafiz") }
 ];
 { const ek = (i, fn) => { const o = SVA[i].sp; SVA[i].sp = (sk, r) => fn(sk, Math.random()) || o(sk, r); };

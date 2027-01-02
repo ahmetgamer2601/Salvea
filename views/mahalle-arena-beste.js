@@ -1,5 +1,7 @@
 // Salvea arenası: savaş müziği. Dört ana tema on beş bölge ve boss için kendi perdesinde, kendi hızında çalınır.
 // Müzik savaşı dinler: kapıda tedirgin, kalabalıkta davullu, bossta korolu; canın azalınca kalp atışı girer.
+import { BOSS as BO1 } from "./mahalle-arena-boss1.js?v=1";
+import { BOSS as BO2 } from "./mahalle-arena-boss2.js?v=1";
 import { tiniKur } from "./mahalle-tini.js?v=1";
 import { oku, akor } from "./mahalle-beste.js?v=1";
 
@@ -15,6 +17,7 @@ const TEMA = { orman: ["akin", 0, 138], batak: ["pusu", -1, 92], mezar: ["pusu",
 // on altılık adımlarda davul: seviye arttıkça sıklaşır
 const DV = [[1, 0, 0, 0, 0, 0, 0, 0, 0, 0, .5, 0, 0, 0, 0, 0], [1, 0, 0, 0, 0, 0, .5, 0, .8, 0, 0, 0, 0, 0, .5, 0], [1, 0, 0, .6, 0, 0, .7, 0, .9, 0, .5, .5, 0, 0, .7, .5], [1, 0, .5, .6, 0, .5, .7, 0, 1, 0, .6, .6, 0, .5, .8, .7]];
 
+for (const B of [BO1, BO2]) for (const t in B) TEMA[t] = B[t].muz;
 export const savasKur = (ac, hedef, { hafif = false } = {}) => {
   const T = tiniKur(ac), ana = ac.createGain(), yk = ac.createGain(); yk.gain.value = .85; yk.connect(ana); ana.gain.value = 1.3; ana.connect(hedef); const yan = T.salon(yk, 1.5, hafif); let tm = TEMA.orman, ad = "", nx = 0, b = 0, sv = 0;
   const v = (a, n, t, d, g, ek) => T.cal(a, n, { t: Math.max(ac.currentTime + .004, t + (Math.random() - .5) * .007), d, v: g * (.92 + Math.random() * .16), hedef: ana, yan, yv: .25, ...ek }), al = (n, k) => { let x = n + k; while (x > 47) x -= 12; while (x < 36) x += 12; return x; };
